@@ -72,6 +72,7 @@
   .res { position:fixed; left:calc(env(safe-area-inset-left,0px) + 10px); top:calc(env(safe-area-inset-top,0px) + 62px); display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
   .res .fq { display:flex; align-items:center; gap:6px; font-size:12px; background:rgba(255,253,248,.92); border:2px solid var(--ink); border-radius:12px; padding:3px 9px; font-weight:900; }
   .res .fq { font-family:Nunito, sans-serif; color:var(--ink); cursor:pointer; display:flex !important; } .res .fq .bar { display:block; width:58px; height:8px; border-radius:8px; background:#E5DCC8; overflow:hidden; } .res .fq .bar b { display:block; height:100%; background:var(--green); transition:width .3s; }
+  #mo-pill { position:absolute; left:calc(100% + 6px); top:0; } #mo-pill[hidden] { display:none !important; } #mo-pill .bar { width:40px; } #mo-pill > span { white-space:nowrap; }
   .res .fq.hit { animation:hit .45s; } @keyframes hit { 20% { transform:translateX(-5px); background:#F3B5A8; } 60% { transform:translateX(5px); background:#F3B5A8; } }
   .res button { background:rgba(255,253,248,.94); border:2px solid var(--ink); border-radius:12px; padding:4px 9px; font:900 13px Nunito, sans-serif; color:var(--ink); text-align:left; cursor:pointer; box-shadow:0 2px 0 var(--ink); }
   .res button.ok { background:var(--gold); animation:bob 1s ease-in-out infinite; } .res button.bad { background:var(--red); color:#fff; }
@@ -111,6 +112,13 @@
   .running { background:#FFF4DC; border:2px dashed var(--gold); border-radius:16px; padding:10px 12px; margin-bottom:10px; font-weight:800; display:flex; gap:10px; align-items:center; }
   .running .t { flex:1; }
 
+  #veille { position:fixed; inset:0; z-index:8; background:rgba(43,37,53,.55); color:#FFFDF8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:24px; font-size:15px; backdrop-filter:blur(2px); }
+  #veille[hidden] { display:none; } #veille b { font-size:22px; } #veille span { opacity:.9; line-height:1.4; } #veille .vz { font-size:46px; animation: vz 2.4s ease-in-out infinite; }
+  @keyframes vz { 50% { transform: translateY(-6px); opacity:.7; } }
+  .privbox p { font-size:14px; line-height:1.45; margin:0 0 8px; } .privbox a { color:var(--red); font-weight:800; }
+  .metbox .mor b { font-size:15px; } .metbox .bar { height:9px; border-radius:9px; background:#E8DCC6; overflow:hidden; margin:6px 0 10px; } .metbox .bar i { display:block; height:100%; background:linear-gradient(90deg,#C9573F,#E3A73C,#5E8F3E); }
+  .metbox .dol { background:#FFF4E0; border-radius:12px; padding:8px 10px; font-size:13px; margin-bottom:8px; } .metbox .dol p { margin:4px 0 0; line-height:1.35; } .metbox .dol.ok { background:#E9F3DE; } .metbox .pl { font-size:13px; margin:0 0 6px; }
+  .chapbox { text-align:center; } .chapbox .cic { font-size:44px; } .chapbox .cwho { font-weight:900; color:var(--red); margin:4px 0; } .chapbox .ctxt { font-size:15px; line-height:1.5; font-style:italic; margin:0 0 10px; } .chapbox .cgoal { font-size:13px; background:#FFF4E0; border-radius:12px; padding:8px 10px; margin:0 0 8px; }
   .modal { position:fixed; inset:0; background:rgba(43,37,53,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
   .card { width:min(440px,100%); max-height:92vh; overflow:auto; background:var(--cream); border:2.5px solid var(--ink); border-radius:24px; box-shadow:0 6px 0 var(--ink); padding:20px; position:relative; }
   .card h2 { font-family:Fraunces, Georgia, serif; font-size:28px; line-height:1.05; margin:4px 40px 6px 0; color:var(--blue); text-wrap:balance; }
@@ -291,14 +299,14 @@
   <button class="pill rents" id="b-rents" type="button" hidden>🪙 <b id="rents">0</b><small id="rents-s">loyers</small></button>
   <div class="pill cause" id="cause-pill"><small>Cagnotte de la saison (démo)</small><div class="bar"><b id="causebar"></b></div><span id="cause">0,00 €</span></div>
 </div>
-<div class="res" id="res"><button class="fq" id="fq-pill" type="button" title="Fréquentation"><span>👥 Fréquentation</span><span class="bar"><b id="freqbar"></b></span><b id="freq">60</b></button><button type="button" id="c-field">🌾 <b></b></button><button type="button" id="c-mill">⚙️ <b></b></button><button type="button" id="c-oven">🔥 <b></b></button><button type="button" id="c-shop">🥖 <b></b></button><button type="button" id="c-mkt" hidden>🥕 <b></b></button><button type="button" id="c-farm" hidden>🐔 <b></b></button><button type="button" id="c-cake" hidden>🧁 <b></b></button><button type="button" id="c-bq" hidden>👕 <b></b></button><button type="button" id="c-mairie">🏛️ <b></b></button></div>
+<div class="res" id="res"><button class="fq" id="fq-pill" type="button" title="Fréquentation"><span>👥 Fréquentation</span><span class="bar"><b id="freqbar"></b></span><b id="freq">60</b></button><button class="fq" id="mo-pill" type="button" title="Moral du village" hidden><span id="mo-ic">🙂 Moral</span><span class="bar"><b id="morbar"></b></span><b id="mor">60</b></button><button type="button" id="c-field">🌾 <b></b></button><button type="button" id="c-mill">⚙️ <b></b></button><button type="button" id="c-oven">🔥 <b></b></button><button type="button" id="c-shop">🥖 <b></b></button><button type="button" id="c-mkt" hidden>🥕 <b></b></button><button type="button" id="c-farm" hidden>🐔 <b></b></button><button type="button" id="c-cake" hidden>🧁 <b></b></button><button type="button" id="c-bq" hidden>👕 <b></b></button><button type="button" id="c-mairie">🏛️ <b></b></button></div>
 <div class="side">
   <button class="rb gold" id="b-up" type="button"><span>🔨</span>Améliorer<i class="n" id="up-n" hidden></i></button>
   <button class="rb blue" id="b-map" type="button"><span>🗺️</span>Carte</button>
   <button class="rb" id="b-od" type="button"><span>📋</span><span style="font-size:8.5px;line-height:1.1">Commandes</span><i class="n" id="od-n" hidden></i></button>
   <button class="rb" id="b-shop" type="button"><span>🛒</span>Boutique</button>
   <button class="rb gold" id="b-build" type="button"><span>🏗️</span>Construire</button>
-  <button class="rb" id="b-ad" type="button"><span>▶️</span>+20</button>
+  <button class="rb" id="b-ad" type="button"><span>▶️</span>Pub</button>
   <button class="rb" id="b-village" type="button"><span>🏘️</span>Village</button>
   <button class="rb" id="b-quests" type="button"><span>📜</span>Quêtes<i class="n" id="q-n" hidden></i></button>
   <button class="rb" id="b-menu" type="button"><span>☰</span>Plus<i class="n" id="menu-n" hidden></i></button>
@@ -314,7 +322,7 @@
   <div class="card home">
     <div class="kick">Beta 14 · titre provisoire</div>
     <h1>Petite France</h1>
-    <p class="lead">Bâtis ton village français, maison après maison, de 10 à 3 000 habitants. Une partie de ce que rapporte le jeu remplit une vraie cagnotte.</p>
+    <p class="lead">Bâtis ton village français, maison après maison, de 10 à 3 000 habitants. Redonne vie au patrimoine, une pierre après l’autre.</p>
     <div id="home-cont" hidden>
       <button class="btn gold wide" id="b-cont" type="button">Continuer ma partie</button>
       <p class="cap" id="home-info"></p>
@@ -331,7 +339,7 @@
     <button class="btn ghost wide" id="b-restore" type="button" style="margin-top:8px">💾 Reprendre une partie avec un code</button>
     <p class="hint">📱 Glisse pour te promener, pince pour zoomer, touche pour agir.<br>💻 ZQSD ou flèches, ou clic. Molette : zoom.</p>
     <label class="tog" style="display:none"><input type="checkbox" id="lefty"> Joystick à gauche (pour les gauchers)</label>
-    <label class="tog"><input type="checkbox" id="fast"> Mode présentation (minuteurs 10 fois plus courts)</label>
+    <label class="tog" id="fast-row"><input type="checkbox" id="fast"> Mode présentation (minuteurs 10 fois plus courts)</label>
   </div>
 </div>
 
@@ -374,14 +382,15 @@
   <div class="card">
     <button class="x" data-close="shop" type="button" aria-label="Fermer">×</button>
     <div class="kick">Boutique</div>
-    <h2>Va plus vite. Aide pour de vrai.</h2>
-    <div class="item best"><div class="ic">🎟️</div><div class="t"><b>Pass de saison · 9,99 € la saison</b><span>Un seul achat pour 3 mois. Minuteurs 2 fois plus courts, devanture dorée, ton nom sur le mur des bienfaiteurs. 20 % vont à la cagnotte. Jamais actif pendant l'épreuve.</span></div><button class="btn" data-buy="pass" data-price="9.99" type="button">Prendre</button></div>
+    <h2>Va plus vite, soutiens le jeu.</h2>
+    <div class="item best"><div class="ic">🎟️</div><div class="t"><b>Pass de saison · 9,99 € la saison</b><span>Un seul achat pour 3 mois. Minuteurs 2 fois plus courts, devanture dorée, ton nom sur le mur des bienfaiteurs. Jamais actif pendant l'épreuve.</span></div><button class="btn" data-buy="pass" data-price="9.99" type="button">Prendre</button></div>
     <div class="item" id="trial-row"><div class="ic">⏳</div><div class="t"><b>Essayer le Pass · 3 jours offerts</b><span>Gratuit, sans engagement. Il s'arrête tout seul.</span></div><button class="btn gold" id="b-trial" type="button">Essayer</button></div>
     <div class="item"><div class="ic">🎁</div><div class="t"><b>Pack de départ · 1,99 €</b><span>+80 écus d’or, vitesse ×2 pendant 1 heure. Une seule fois.</span></div><button class="btn" data-buy="starter" data-price="1.99" type="button">Prendre</button></div>
-    <div class="item"><div class="ic">🥖</div><div class="t"><b>Un pain suspendu · 2 €</b><span>100 % pour la cagnotte. Ton nom s'affiche sur le mur des bienfaiteurs, à la mairie.</span></div><button class="btn red" data-buy="suspendu" data-price="2" type="button">Offrir</button></div>
-    <div class="item"><div class="ic">▶️</div><div class="t"><b>Regarder une pub · gratuit</b><span>+20 écus d’or et quelques centimes pour la cagnotte. Toujours au choix, jamais forcée.</span></div><button class="btn ghost" id="b-ad2" type="button">Voir</button></div>
-    <div class="promise"><b>Notre promesse.</b> Pas de coffre au hasard. Des prix en euros, sans monnaie cachée. Les écus d’or ne se vendent jamais en tas. Tout ce qui va à la cagnotte est publié.</div>
-    <p class="cap" id="cap">Dépensé ce mois-ci : 0,00 € · Démo : rien n'est débité</p>
+    <div class="item" data-cause><div class="ic">🥖</div><div class="t"><b>Un pain suspendu · 2 €</b><span>100 % pour la cagnotte. Ton nom s'affiche sur le mur des bienfaiteurs, à la mairie.</span></div><button class="btn red" data-buy="suspendu" data-price="2" type="button">Offrir</button></div>
+    <div class="item"><div class="ic">▶️</div><div class="t"><b>Regarder une pub · gratuit</b><span>Des écus d’or en échange d’une courte pub. Toujours au choix, jamais forcée.</span></div><button class="btn ghost" id="b-ad2" type="button">Voir</button></div>
+    <div class="promise"><b>Notre promesse.</b> Pas de coffre au hasard. Des prix en euros, sans monnaie cachée. Les écus d’or ne se vendent jamais en tas.</div>
+    <button class="btn ghost wide" id="b-restore-buy" type="button" style="margin-top:8px">♻️ Restaurer mes achats</button>
+    <p class="cap" id="cap"></p>
   </div>
 </div>
 
@@ -398,7 +407,7 @@
     <div class="season"><i style="background:#9C9384">3</i>La mairie<span>Bientôt</span></div>
     <div class="season"><i style="background:#9C9384">4</i>L'église<span>Bientôt</span></div>
     <div class="season"><i style="background:#9C9384">5</i>Le château<span>Bientôt</span></div>
-    <p style="margin-top:10px;font-size:13px">Chaque saison dure 3 mois et aide un vrai lieu. Ici, les montants sont fictifs (démo).</p>
+    <p style="margin-top:10px;font-size:13px">Chaque saison apporte de nouveaux lieux à restaurer.</p>
   </div>
 </div>
 
@@ -417,7 +426,7 @@
 <div class="modal" id="intro" hidden><div class="card introc"><div class="kick" id="in-k"></div><div class="in-ic" id="in-ic"></div><h2 id="in-t"></h2><p id="in-p"></p><div class="dots" id="in-dots"></div><div class="in-btns"><button class="btn ghost" id="in-skip" type="button">Passer</button><button class="btn gold" id="in-next" type="button">Suivant</button></div></div></div>
 <div class="modal" id="win" hidden><div class="card" style="text-align:center"><div class="kick">Petite France</div><h2>3 000 habitants !</h2><p>Ton village est devenu une vraie ville, la plus belle de la région. Bientôt, une nouvelle région t'attend.</p><button class="btn gold wide" id="win-ok" type="button">Continuer à embellir</button></div></div>
 <div class="placebar" id="placebar" hidden><p id="pl-t"></p><div><button class="btn ghost" id="pl-x" type="button">✕</button><button class="btn ghost" id="pl-rot" type="button">↻</button><button class="btn gold" id="pl-ok" type="button">Poser</button></div></div>
-<div class="modal" id="admodal" hidden><div class="ad"><div class="kick">Publicité · démo</div><b id="ad-n">5</b><p style="color:#bbb;margin:0;font-weight:700">Merci ! Ta récompense arrive.</p></div></div>
+<div class="modal" id="admodal" hidden><div class="ad"><div class="kick">Publicité d’essai</div><b id="ad-n">5</b><p style="color:#bbb;margin:0;font-weight:700">Merci ! Ta récompense arrive.</p></div></div>
 <script type="module">
 import * as THREE from './lib/three.module.min.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
@@ -456,7 +465,7 @@ const boosted = () => S.pass || now() < S.boostUntil || now() < (S.trialUntil ||
 const dur = (ms) => Math.round(ms * (boosted() ? 0.5 : 1) * (fast ? 0.1 : 1));
 function gain(xp, coins) {
   const before = level();
-  S.xp += xp * XPK * (fast ? 3 : 1); if (coins) { led('🎁 Récompenses', coins); S.coins += coins; } dirty = true;
+  S.xp += xp * XPK * (fast ? 3 : 1) * MK('xp'); if (coins) { led('🎁 Récompenses', coins); S.coins += coins; } dirty = true;
   const after = level();
   if (after > before) { SFX.level(); burst(player.position.x, player.position.y + 1.6, player.position.z, ['#E3A73C', '#2F4B7C', '#C9573F', '#FFFDF8'], 26, 6); buzz(40);
     toast('Niveau ' + after + ' !', after === 2 ? 'Regarde « Améliorer » : il y a du nouveau.' : after === 3 ? 'Le chemin du château s\'ouvre, sur la colline.' : after === 4 ? 'Les clients viennent plus nombreux.' : (lvNews(after) || 'Continue comme ça.')); }
@@ -1524,14 +1533,14 @@ function ups() {
   if (L2.bq > 0) a.push({ ic: '👕', t: L2.bq ? 'Boutique de vêtements · niveau ' + L2.bq : 'Ouvrir la boutique de vêtements', s: L2.bq < 3 ? '2 laines = 1 pull, vendu ' + BQPR[L2.bq + 1] + ' écus d’or. Elle tricote et vend toute seule.' : 'Au maximum.', cost: L2.bq < 3 ? BQCOST[L2.bq] : null, buy: () => { L2.bq++; pop(bqG); } });
   { const sl = S.lv.stock || 0; a.push({ ic: '🏚️', t: 'Grenier et réserves · niveau ' + (sl + 1), s: sl < 5 ? 'Pendant ton absence, l\'équipe vend jusqu\'à ' + 2 * STOCK[sl] + ' baguettes. Niveau suivant : ' + 2 * STOCK[sl + 1] + ', et ' + STOCK[sl + 1] + ' blés et pains en réserve.' : 'Au maximum : ' + 2 * STOCK[5] + ' baguettes vendues pendant ton absence.', cost: sl < 5 ? STOCKCOST[sl] : null, buy: () => { S.lv.stock = sl + 1; } }); }
   { const ms = S.masons || 1; a.push({ ic: '🧱', t: 'Équipe de maçons · ' + ms + (ms > 1 ? ' équipes' : ' équipe'), s: ms < 5 ? 'Une équipe de plus : un chantier de maison de plus en même temps.' : 'Au maximum.', cost: ms < 5 ? MASONCOST[ms] : null, buy: () => { S.masons = ms + 1; } }); }
-  if (!S.hired.marcel && (S.popMax || S.pop || 0) >= FARM_POP) a.push({ ic: '🚜', t: 'Embaucher Marcel, l’agriculteur, et son tracteur', s: 'Il cultive au tracteur les six grandes parcelles derrière la ferme : tournesol et lavande pour la coopérative, blé payé et versé au grenier. Rapporte gros, et ' + FARM_BONUS + ' habitants s’installent au village.', cost: FARM_COST, buy: () => { S.hired.marcel = true; farmStart(); } });
+  if (!S.hired.marcel && (S.popMax || S.pop || 0) >= FARM_POP) a.push({ ic: '🚜', t: 'Embaucher Gilbert, l’agriculteur, et son tracteur', s: 'Il cultive au tracteur les six grandes parcelles derrière la ferme : tournesol et lavande pour la coopérative, blé payé et versé au grenier. Rapporte gros, et ' + FARM_BONUS + ' habitants s’installent au village.', cost: FARM_COST, buy: () => { S.hired.marcel = true; farmStart(); } });
   if (MOV.ecole && MOV.ecole.placed && !S.hired.rose) a.push({ ic: '👩‍🏫', t: 'Embaucher Mlle Rose, l’institutrice', s: 'L’école ouvre : la cantine rapporte, et les familles s’installent (+8 % d’habitants dans les maisons).', cost: 1200, buy: () => { S.hired.rose = true; } });
-  if (MOV.garage && MOV.garage.placed && !S.hired.lucien) a.push({ ic: '🧑‍🔧', t: 'Embaucher Lucien, le mécano', s: 'Le garage ouvre : réparations et pleins rapportent, plus de voitures viennent, et 40 habitants s’installent.', cost: 900, buy: () => { S.hired.lucien = true; } });
+  if (MOV.garage && MOV.garage.placed && !S.hired.lucien) a.push({ ic: '🧑‍🔧', t: 'Embaucher Dédé, le garagiste', s: 'Le garage ouvre : réparations et pleins rapportent, plus de voitures viennent, et 40 habitants s’installent.', cost: 900, buy: () => { S.hired.lucien = true; } });
   if (MOV.superette && MOV.superette.placed && !S.hired.huguette) a.push({ ic: '👩‍🦳', t: 'Embaucher Huguette, l’épicière', s: 'La supérette ouvre : elle vend ton pain et les produits du village, et 30 habitants s’installent.', cost: 1000, buy: () => { S.hired.huguette = true; } });
-  if (MOV.poste && MOV.poste.placed && !S.hired.josette) a.push({ ic: '👩‍🦰', t: 'Embaucher Josette, la factrice', s: 'La Poste ouvre : le guichet rapporte, Josette livre à vélo les colis et les cartes postales, et 20 habitants s’installent.', cost: 700, buy: () => { S.hired.josette = true; toast('📮 La Poste est ouverte', 'Josette enfourche son vélo jaune. Les colis du village arriveront à bon port.'); } });
-  if (MOV.caserne && MOV.caserne.placed && !S.hired.fernand) a.push({ ic: '🧑‍🚒', t: 'Embaucher le capitaine Fernand', s: 'La caserne ouvre : le camion rouge intervient sur les feux, les chats perchés et les nids de guêpes, et 30 habitants s’installent.', cost: 1500, buy: () => { S.hired.fernand = true; toast('🚒 La caserne est ouverte', 'Le capitaine Fernand astique le camion. Au moindre souci, il est là.'); } });
+  if (!S.metMig && MOV.poste && MOV.poste.placed && !S.hired.josette) a.push( /* depuis les métiers (28/11/2026), Josette et Fernand se nomment au conseil municipal */{ ic: '👩‍🦰', t: 'Embaucher Josette, la factrice', s: 'La Poste ouvre : le guichet rapporte, Josette livre à vélo les colis et les cartes postales, et 20 habitants s’installent.', cost: 700, buy: () => { S.hired.josette = true; toast('📮 La Poste est ouverte', 'Josette enfourche son vélo jaune. Les colis du village arriveront à bon port.'); } });
+  if (!S.metMig && MOV.caserne && MOV.caserne.placed && !S.hired.fernand) a.push({ ic: '🧑‍🚒', t: 'Embaucher le capitaine Fernand', s: 'La caserne ouvre : le camion rouge intervient sur les feux, les chats perchés et les nids de guêpes, et 30 habitants s’installent.', cost: 1500, buy: () => { S.hired.fernand = true; toast('🚒 La caserne est ouverte', 'Le capitaine Fernand astique le camion. Au moindre souci, il est là.'); } });
   if (reserveOn() && !S.garde) a.push({ ic: '🧑‍🌾', t: 'Gaspard, le garde forestier', s: 'Il veille sur la réserve naturelle : plus aucun animal ne s\'en échappe.', cost: 1500, buy: () => { S.garde = true; } });
-  if ((S.popMax || S.pop || 0) >= 60) { const nf = S.fetes || 0, fc = feteCost(nf); a.push({ ic: '🎉', t: 'Fête du village' + (nf ? ' · ' + nf + ' donnée' + (nf > 1 ? 's' : '') : ''), s: 'Bal, lampions et grande tablée sur la place. +' + feteRenom(fc) + ' de renommée, et +5 % de beauté pendant une heure. Une fête toutes les 20 minutes au plus.', cost: fc, wait: (S.feteNext || 0) > now() ? 'Dans ' + Math.ceil((S.feteNext - now()) / 60000) + ' min' : '', buy: () => { S.feteNext = now() + 1200000; S.feteB = now() + 3600000; S.fetes = nf + 1; S.renom = (S.renom || 0) + feteRenom(fc); S.feteUntil = now() + 240000; toast('🎉 Fête du village', 'Renommée : ' + fmt(S.renom) + ' ⭐'); }, noXp: true }); }
+  if ((S.popMax || S.pop || 0) >= 60) { const nf = S.fetes || 0, fc = feteCost(nf); a.push({ ic: '🎉', t: 'Fête du village' + (nf ? ' · ' + nf + ' donnée' + (nf > 1 ? 's' : '') : ''), s: 'Bal, lampions et grande tablée sur la place. +' + feteRenom(fc) + ' de renommée, et +5 % de beauté pendant une heure. Une fête toutes les 20 minutes au plus.', cost: fc, wait: (S.feteNext || 0) > now() ? 'Dans ' + Math.ceil((S.feteNext - now()) / 60000) + ' min' : '', buy: () => { S.feteNext = now() + 1200000; S.feteB = now() + 3600000 * MK('feteDur'); S.fetes = nf + 1; S.renom = (S.renom || 0) + Math.round(feteRenom(fc) * MK('fete')); S.feteUntil = now() + 240000; toast('🎉 Fête du village', 'Renommée : ' + fmt(S.renom) + ' ⭐'); }, noXp: true }); }
   { const o = nextHouseUp(), nf = S.city ? S.city.items.filter((it) => it.t === 'h' && it.l >= 1 && it.l < 3 && !(it.end > 0)).length : 0; if (o) a.push({ ic: '🌷', t: 'Embellir les maisons · ' + nf + ' à embellir', s: (o.it.l === 1 ? 'Fleurir' : 'Faire une maison de maître de') + ' « ' + HOUSE_T[o.it.m].n + ' » : +' + Math.round(HOUSE_T[o.it.m].cap * 0.3) + ' habitants et de la beauté.' + (busyMasons() >= S.masons ? ' Maçons occupés.' : ''), cost: o.c, wait: busyMasons() >= S.masons ? 'Maçons occupés' : '', buy: () => upHouse(o), noXp: true }); }
   if (!S.dog) a.push({ ic: '🐕', t: 'Médor, le chien du village', s: 'Il fait la tournée des maisons et te rapporte les loyers toutes les 3 minutes.', cost: 150, buy: () => { S.dog = true; dog.position.copy(DOGHOME); } });
   a.forEach((u) => { const req = upLv(u); if (req && u.cost !== null && !u.wait && level() < req) { u.wait = '🔒 Niveau ' + req; u.s += ' · Se débloque au niveau ' + req + '.'; } }); /* les étapes se débloquent au fil des niveaux (Romain, 25/11/2026) */
@@ -1627,7 +1636,7 @@ function newOrder() { const pain = 3 + Math.floor(Math.random() * (3 + Math.min(
   return { who: ONAMES[Math.floor(Math.random() * ONAMES.length)], pain, veg, coins: Math.round((pain * PRICES[S.lv.shop - 1] + veg * PROD[Math.max(0, Math.min(3, S.lv.mk - 1))].p) * ECO.ordPay) + 5, xp: 4 + pain }; }
 const canDeliver = (o) => S.pain >= o.pain && S.stall.length >= (o.veg || 0) && S.cake >= (o.cake || 0);
 function tickOrders(n) { if (S.started && !S.over && S.q >= 8 && S.orders.length < 3 && n > (S.orderAt || 0)) { S.orders.push(newOrder()); S.orderAt = n + (fast ? 8000 : 1000 * Math.max(ECO.ordMin, ECO.ordK / Math.max(48, S.pop || 0))); dirty = true; } }
-function payOrder(o) { S.pain -= o.pain; S.stall.splice(0, o.veg || 0); S.cake -= (o.cake || 0); led('📋 Commandes livrées', o.coins); S.coins += o.coins; S.freq = Math.min(100, S.freq + 2); S.livrees = (S.livrees || 0) + 1; gain(o.xp); SFX.coin(); buzz(30); burst(player.position.x, player.position.y + 1.6, player.position.z, ['#E3A73C', '#F3CF7A', '#FFFDF8'], 16, 6); dirty = true; }
+function payOrder(o) { S.pain -= o.pain; S.stall.splice(0, o.veg || 0); S.cake -= (o.cake || 0); const oc = Math.round(o.coins * MK('boucher')); led('📋 Commandes livrées', oc); S.coins += oc; S.freq = Math.min(100, S.freq + 2); S.livrees = (S.livrees || 0) + 1; gain(o.xp); SFX.coin(); buzz(30); burst(player.position.x, player.position.y + 1.6, player.position.z, ['#E3A73C', '#F3CF7A', '#FFFDF8'], 16, 6); dirty = true; }
 function deliver(i) { const o = S.orders[i]; if (!o || !canDeliver(o)) { SFX.no(); return; } payOrder(o); S.orders.splice(i, 1); S.orderAt = Math.max(S.orderAt || 0, now() + (fast ? 5000 : 18000)); renderOrders(); toast('Commande livrée !', '+' + o.coins + ' écus d’or · fréquentation +2'); }
 function orderText(o) { return o.pain + ' baguettes (tu en as ' + S.pain + ')' + (o.veg ? ' + ' + o.veg + ' cagette' + (o.veg > 1 ? 's' : '') + ' (' + S.stall.length + ')' : '') + (o.cake ? ' + ' + o.cake + ' gâteau' + (o.cake > 1 ? 'x' : '') + ' (' + S.cake + ')' : ''); }
 function renderOrders() {
@@ -1664,15 +1673,16 @@ function tapMairie() {
   if (!S.mairieVu) { S.mairieVu = 1; dirty = true; } /* la quête « passe me voir » : même si la mairie a été bâtie avant (PA, 24/11/2026) */ ensureDay(); const l = level(), lt = LETTERS[(S.day.letter - 1) % LETTERS.length];
   const pre = document.createElement('div'); pre.className = 'letter'; pre.innerHTML = '<i></i><span></span>'; pre.querySelector('i').textContent = 'Lettre du jour · ' + lt[0]; pre.querySelector('span').textContent = lt[1];
   const opts = [];
+  if (metPlaces() > 0) { const fr = metPlaces() - metS().length; opts.push({ t: '🏛️ Conseil municipal' + (fr > 0 ? ' · ' + fr + ' place' + (fr > 1 ? 's' : '') + ' libre' + (fr > 1 ? 's' : '') : ''), s: 'Moral du village : ' + Math.round(moral()) + ' / 100' + (doleances().length ? ' · ' + doleances().length + ' doléance' + (doleances().length > 1 ? 's' : '') : ' · aucune doléance') + '. Choisis les métiers qui font vivre le village.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); conseilSheet(); } }); }
   opts.push({ t: S.day.basket ? 'Panier du jour · déjà ouvert' : '🧺 Panier du jour', s: '+' + BASKET.coins + ' écus d’or, ' + BASKET.ble + ' blés, ' + BASKET.farine + ' sac de farine. Revient demain.', btn: S.day.basket ? 'Pris' : 'Ouvrir', ok: !S.day.basket, run: () => { S.day.basket = true; S.coins += BASKET.coins; S.ble += BASKET.ble; S.farine += BASKET.farine; dirty = true; SFX.coin(); buzz(20); toast('Panier du jour', '+' + BASKET.coins + ' écus d’or, ' + BASKET.ble + ' blés, 1 farine'); tapMairie(); } });
   DAILY.forEach((d, i) => { const o = d.mk(l), done = S.day.done.indexOf(i) >= 0, ok = !done && canDeliver(o);
     opts.push({ t: d.ic + ' Commande du jour · ' + d.tier + (done ? ' · livrée ✓' : ''), s: o.who + ' : ' + orderText(o) + ' · +' + o.coins + ' ' + C, btn: done ? 'Livrée' : 'Livrer', ok, run: () => { payOrder(o); S.day.done.push(i); toast('Commande du jour livrée !', '+' + o.coins + ' écus d’or'); tapMairie(); } }); });
-  opts.push({ t: '🧱 Le mur des bienfaiteurs', s: (S.donors || 0) + ' pain' + ((S.donors || 0) > 1 ? 's' : '') + ' suspendu' + ((S.donors || 0) > 1 ? 's' : '') + ' offert' + ((S.donors || 0) > 1 ? 's' : '') + (S.pass ? ' · ton nom y est, merci pour le Pass' : '') + '.', btn: 'Offrir', ok: true, run: () => { closeSheet(); updateCap(); $('shop').hidden = false; } });
+  if (CAUSE.on) opts.push({ t: '🧱 Le mur des bienfaiteurs', s: (S.donors || 0) + ' pain' + ((S.donors || 0) > 1 ? 's' : '') + ' suspendu' + ((S.donors || 0) > 1 ? 's' : '') + ' offert' + ((S.donors || 0) > 1 ? 's' : '') + (S.pass ? ' · ton nom y est, merci pour le Pass' : '') + '.', btn: 'Offrir', ok: true, run: () => { closeSheet(); updateCap(); $('shop').hidden = false; } });
   openSheet('La mairie', 'Le cœur du village. Les commandes du jour changent chaque matin.', opts, null, pre);
 }
 
 /* ---------------- the farm ---------------- */
-function penCollect(k, w) { const Pn = PEN[k], st = S.pen[k]; if (!(st.n > 0)) return false; const n = st.n; st.n = 0;
+function penCollect(k, w) { const Pn = PEN[k], st = S.pen[k]; if (!(st.n > 0)) return false; const n = Math.round(st.n * MK('ferme')); st.n = 0; /* la vétérinaire : +20 % */
   if (k === 'hen') S.eggs += n; else if (k === 'sheep') S.wool += n; else { const bag = w ? w.bagV : S.vcarry; for (let i = 0; i < n; i++) bag.push(4); }
   gain(2 * n); dirty = true; floatAt(Pn.g, '+' + n + ' ' + Pn.e); SFX.pick(3); buzz(12); burst(Pn.x, 0.8, Pn.z, ['#FFFDF8', '#F3CF7A'], w ? 3 : 8); return true; }
 function penGo(k) { if (S.lv[k] < 1) return openUp(); if (GOD && S.hired.lucie) { if (!penCollect(k)) toast(PEN[k].name, 'Rien à ramasser pour l\'instant.'); return; } goTo(penAt(k, 0.4, -2.9)[0], penAt(k, 0.4, -2.9)[1], 0.5, () => { if (!penCollect(k)) toast(PEN[k].name, 'Rien à ramasser pour l\'instant.'); }); }
@@ -1948,34 +1958,30 @@ function closeSheet() { $('sheet').hidden = true; clearInterval(sheetTimer); }
 function openSkip(title, sub, end, skip) { openSheet(title, sub, [], { end, skip }); }
 $('sheet-x').addEventListener('click', closeSheet);
 
-function buy(item, euro) {
-  S.spent += euro; dirty = true; record(item, euro);
-  toast('Merci !', 'Démo : rien n\'est débité (' + euros(euro) + ').');
-  updateCap();
-  return true;
-}
+/* les achats passent par storeBuy (3g-boutique.js) : vrais achats dans l'app, essai dans le navigateur */
 function record(item, euro) {
   if (!db) return;
   db.collection('clics_paywall').doc().set({ item, euro, level: level(), coins: Math.floor(S.coins), user: uid || '', at: new Date().toISOString(), beta: 13 }).catch(() => {});
 }
-function updateCap() { $('cap').textContent = 'Dépensé ce mois-ci : ' + euros(S.spent) + ' · Démo : rien n\'est débité'; $('trial-row').hidden = !!(S.trialUsed || S.pass); }
+function updateCap() { $('cap').textContent = APP ? 'Paiement sécurisé par ' + (PLAT === 'ios' ? 'l’App Store' : 'Google Play') + '. Le Pass se renouvelle tous les 3 mois, résiliable à tout moment dans les réglages du store.' : 'Version d’essai : rien n’est débité.'; $('trial-row').hidden = !!(S.trialUsed || S.pass || APP); }
 document.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => {
   const it = b.getAttribute('data-buy'), e = parseFloat(b.getAttribute('data-price'));
   if (it === 'starter' && S.starter) return toast('Déjà pris', 'Le pack de départ ne se prend qu\'une fois.');
   if (it === 'pass' && S.pass) return toast('Pass actif', 'Tes minuteurs sont déjà 2 fois plus courts.');
-  if (!buy(it, e)) return;
-  if (it === 'pass') { S.pass = true; S.cagnotte += e * 0.2; }
-  if (it === 'starter') { S.starter = true; S.coins += 80; S.boostUntil = now() + 3600000; }
-  if (it === 'suspendu') { S.cagnotte += e; S.donors++; }
-  dirty = true;
+  storeBuy(it).then((ok) => { if (!ok) return;
+    if (it === 'pass') { S.pass = true; if (CAUSE.on) S.cagnotte += e * CAUSE.pct / 100; toast('🎟️ Pass de saison actif', 'Tes minuteurs sont 2 fois plus courts. Merci !'); }
+    if (it === 'starter') { S.starter = true; S.coins += 80; S.boostUntil = now() + 3600000; toast('🎁 Pack de départ', '+80 écus d’or et vitesse ×2 pendant 1 heure.'); }
+    dirty = true; updateCap(); });
 }));
 $('b-trial').addEventListener('click', () => { if (S.trialUsed) return; S.trialUsed = true; S.trialUntil = now() + 3 * 86400000; dirty = true; record('essai_pass', 0); updateCap(); toast('Pass offert pendant 3 jours', 'Minuteurs 2 fois plus courts. Il s\'arrête tout seul.'); });
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { $(b.getAttribute('data-close')).hidden = true; }));
 $('b-shop').addEventListener('click', () => { updateCap(); $('shop').hidden = false; });
 function watchAd(cb) {
-  $('shop').hidden = true; $('admodal').hidden = false; let n = typeof cb === 'function' ? 20 : 5; $('ad-n').textContent = n;
-  const iv = setInterval(() => { n--; $('ad-n').textContent = n; if (n <= 0) { clearInterval(iv); $('admodal').hidden = true; if (typeof cb === 'function') { S.cagnotte += 0.02; record('ad', 0); dirty = true; return cb(); } S.coins += 20; S.cagnotte += 0.02; dirty = true; record('ad', 0); toast('+20 écus d’or', 'Et 0,02 € de plus dans la cagnotte (démo).'); } }, 1000);
+  $('shop').hidden = true;
+  adShow(() => { dirty = true; if (typeof cb === 'function') return cb(); const g = adReward(); S.coins += g; led('▶️ Pub regardée', g); SFX.coin(); toast('+' + fmt(g) + ' écus d’or', 'Merci d’avoir regardé jusqu’au bout.'); });
 }
+/* la récompense d'une pub suit la taille du village (20 écus au début n'avaient plus de sens à 1 000 habitants) */
+function adReward() { return Math.round(20 * Math.max(1, villageMul())); }
 $('b-ad').addEventListener('click', watchAd); $('b-ad2').addEventListener('click', watchAd);
 let toastT = null;
 function toast(t, s) { rich($('toast-t'), t); rich($('toast-s'), s); $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, 2800); }
@@ -2080,12 +2086,12 @@ const Q = [
   { who: 'M. Bonnefoy, le maire', av: 'B', c: '#4E5D78', t: 'La grande fête : 3 000 habitants et le château restauré.', say: 'Mes amis, le jury du concours national vient dimanche ! Trois mille habitants, un château comme neuf… Préparez les lampions, je prépare mon discours.', build: 1, goal: () => { if ((S.pop || 0) >= 3000 && S.cst >= 5) { if (!S.finale) finaleShow(); return true; } return false; }, xp: 300, coins: 3000 },
   { who: 'M. Bonnefoy, le maire', av: 'B', c: '#4E5D78', t: 'Continue d\'embellir le village : la prochaine région arrive bientôt.', say: 'Mes amis, notre village est sauvé. Je vais pouvoir prendre ma retraite. Non, je plaisante, je me représente.', goal: () => false, xp: 0, coins: 0 },
 ];
-/* la fin de l'histoire (Romain, 24/11/2026) : à 3 000 habitants et le château restauré, la grande fête, et le titre de plus beau village de France */
+/* la fin de l'histoire (Romain, 24/11/2026) : à 3 000 habitants et le château restauré, la grande fête, et le titre de Village de l'année (pas « plus beau village de France » : marque déposée) */
 function finaleShow() { S.finale = now(); dirty = true; SFX.done();
   const cols = [['#E3A73C', '#F3CF7A', '#FFFDF8'], ['#C9573F', '#F0A6B8', '#FFFDF8'], ['#2F4B7C', '#7FB5C9', '#FFFDF8']];
   for (let k = 0; k < 14; k++) setTimeout(() => { try { burst(target.x + (Math.random() - 0.5) * 18, 10 + Math.random() * 5, target.z + (Math.random() - 0.5) * 12, cols[k % 3], 26, 7); SFX.coin(); } catch (e) {} }, 400 + k * 520);
   const nm = (typeof vil === 'function' ? vil().n : 'Petite France'), maisons = S.city ? S.city.items.filter((it) => it.t === 'h').length : 0;
-  setTimeout(() => openSheet('🏆 ' + nm + ', plus beau village de France', 'Les cloches du père Anselme sonnent à toute volée, la fanfare joue sur la place. Le jury du concours national a parlé : ' + nm + ' est élu plus beau village de France.', [
+  setTimeout(() => openSheet('🏆 ' + nm + ', Village de l’année', 'Les cloches du père Anselme sonnent à toute volée, la fanfare joue sur la place. Le jury du concours national a parlé : ' + nm + ' est élu Village de l’année.', [
     { t: '👥 ' + fmt(S.pop || 0) + ' habitants, ' + maisons + ' maisons', s: 'Il y a quelques semaines, il n’y avait qu’une boulangerie, un champ et dix habitants.', btn: '🎉', ok: true, run: () => {} },
     { t: '🏰 Le château de Rocheval restauré', s: 'La comtesse ouvre ses jardins à tout le village. Elle a même retrouvé le dentier de l’arrière-grand-oncle.', btn: '🎉', ok: true, run: () => {} },
     { t: '🥖 Mamie Odette', s: '« Cinquante ans que j’attendais de revoir le village comme ça. Tu peux être fier, petit. »', btn: '🎉', ok: true, run: () => {} },
@@ -4000,7 +4006,7 @@ const ecoleG = group(ECOLEP[0], ECOLEP[1], 0, 'ecole', 'ecole'), garageG = group
 const ecoleRect = [ECOLEP[0] - 0.9, ECOLEP[1] - 1.7, 3.9, 2.2], garageRect = [GARAGEP[0], GARAGEP[1] - 1.5, 3.4, 2.4]; rects.push(ecoleRect, garageRect);
 STN.ecole = [ECOLEP[0] - 0.9, ECOLEP[1] + 1.6, 1.6]; STN.garage = [GARAGEP[0] - 0.9, GARAGEP[1] + 2.0, 1.6];
 movable('ecole', { lvl: 22, n: 'L’école communale', ic: '🏫', pivot: [ECOLEP[0], ECOLEP[1]], objs: [ecoleG], fp: [10, 8], pts: [ptA(ECOLEP), ptA(STN.ecole)], cols: [ecoleRect], c: 6000, need: () => ((S.pop || 0) < 400 ? '400 habitants' : ''), desc: 'La classe unique, la cour et le préau. Embauche Mlle Rose, l’institutrice (Améliorer) : la cantine rapporte, et les familles s’installent (+8 % d’habitants). +20 beauté.' });
-movable('garage', { lvl: 18, n: 'Le garage du village', ic: '🔧', pivot: [GARAGEP[0], GARAGEP[1]], objs: [garageG], fp: [8, 8], pts: [ptA(GARAGEP), ptA(STN.garage)], cols: [garageRect], c: 4500, need: () => ((S.pop || 0) < 250 ? '250 habitants' : ''), desc: 'L’atelier et sa pompe à essence. Embauche Lucien, le mécano (Améliorer) : réparations et pleins rapportent, plus de voitures viennent au village, et 40 habitants s’installent.' });
+movable('garage', { lvl: 18, n: 'Le garage du village', ic: '🔧', pivot: [GARAGEP[0], GARAGEP[1]], objs: [garageG], fp: [8, 8], pts: [ptA(GARAGEP), ptA(STN.garage)], cols: [garageRect], c: 4500, need: () => ((S.pop || 0) < 250 ? '250 habitants' : ''), desc: 'L’atelier et sa pompe à essence. Embauche Dédé, le garagiste (Améliorer) : réparations et pleins rapportent, plus de voitures viennent au village, et 40 habitants s’installent.' });
 const ecoleLab = label(ecoleG, 6.2), garageLab = label(garageG, 5.6);
 /* la supérette (Romain, 24/11/2026) : l'épicerie du village. Même mécanique que le garage (Huguette, l'épicière, à embaucher ; une caisse ; des habitants en plus),
    et elle relie la chaîne : elle achète une baguette toutes les 3 minutes à la boulangerie, et vend mieux les œufs, le lait et les légumes du village s'ils existent. */
@@ -4195,27 +4201,34 @@ function houseLinked(it) { const [w, d] = itemFp(it); if (!roadNet) roadNet = ro
 function computeLinks() { roadNet = roadNetwork(); links = S.city.items.map((it) => it.t === 'h'); } /* 18/11/2026 : plus besoin de rue pour habiter une maison (Romain : le panneau « travaux » donnait l'impression qu'elle n'était jamais finie) ; les rues embellissent */
 /* un beau décor cher rapporte plus de beauté qu'un petit massif (jusqu'à +25 %) */
 const decoB = (d) => d.b * (1 + 0.25 * Math.min(1, Math.max(0, (d.c - 40) / 360)));
-function beauty() { let b = 0; const home = MOV.chezmoi && MOV.chezmoi.placed ? MOV.chezmoi : null; S.city.items.forEach((it) => { if (it.free) return; if (it.t === 'd' && DECOS[it.k]) b += (it.mon ? DECOS[it.k].b * 1.5 : decoB(DECOS[it.k])) * (home && Math.hypot(it.x - home.x, it.z - home.z) < 8 ? 2 : 1); else if (it.t === 'h') b += [0, 0, 3, 8][it.l || 0]; });
-  PROD_KEYS.forEach((k) => { if (MOV[k].placed && SERV_BEAUTY[k]) b += SERV_BEAUTY[k]; }); b += Math.min(60, Object.keys(S.city.roads).length * 0.1); return (S.feteB || 0) > now() ? b * 1.05 : b; } /* une fête embellit le village pendant une heure */
-const rentMult = () => 1 + Math.min(1.5, beauty() / 150);
-function capOf(it) { if (it.t !== 'h') return 0; const l = it.end > 0 ? (it.l || 1) - 1 : it.l || 1; return HOUSE_T[it.m].cap * [0, 1, 1.3, 1.6][l]; } // pendant qu'on l'embellit, elle garde les habitants de son niveau précédent
+function beauty() { let b = 0; const home = MOV.chezmoi && MOV.chezmoi.placed ? MOV.chezmoi : null; S.city.items.forEach((it) => { if (it.free) return; if (it.t === 'd' && DECOS[it.k]) b += (it.mon ? DECOS[it.k].b * 1.5 : decoB(DECOS[it.k])) * MKD(DECOS[it.k], it.mon) * (home && Math.hypot(it.x - home.x, it.z - home.z) < 8 ? 2 : 1); else if (it.t === 'h') b += [0, 0, 3, 8][it.l || 0]; });
+  PROD_KEYS.forEach((k) => { if (MOV[k].placed && SERV_BEAUTY[k]) b += SERV_BEAUTY[k]; }); b += Math.min(60, Object.keys(S.city.roads).length * 0.1); return ((S.feteB || 0) > now() ? b * 1.05 : b) * MK('beaute'); } /* une fête embellit le village pendant une heure */
+const rentMult = () => { const b = beauty(), r = b / (capTotal() + 1); return (1 + Math.min(1.5, b / 150) + Math.min(0.5, 0.5 * Math.max(0, r - 1))) * MK('loyer'); }; /* la beauté au-delà de la capacité compte encore (rapport de Camille, 29/11/2026 : le village fleuri n'apportait plus rien après 1 h 30) */ /* × moral et apicultrice (3h-metiers.js) */
+function capOf(it) { if (it.t !== 'h' || it.wq) return 0; const l = it.end > 0 ? (it.l || 1) - 1 : it.l || 1; return HOUSE_T[it.m].cap * [0, 1, 1.3, 1.6][l]; } // pendant qu'on l'embellit, elle garde les habitants de son niveau précédent
 function capTotal() { if (!links) computeLinks(); return S.city.items.reduce((a, it, i) => a + (links[i] ? capOf(it) : 0), 0); }
 function servCap() { for (const [n, k, lb] of SERV) { const ok = k === 'chateau' ? S.cst >= 3 : MOV[k].placed; if (!ok) return [n, k, lb]; } return [Infinity, null, '']; }
-function popTarget() { const cap = capTotal(), b = beauty(), fill = 0.4 + 0.6 * Math.min(1, b / (cap + 1)); return Math.min(Math.max(10, 10 + cap * fill), servCap()[0]) + (S.hired && S.hired.marcel ? 80 : 0) + (ecoleOpen() ? Math.round(0.08 * cap * fill) : 0) + (garageOpen() ? 40 : 0) + (superOpen() ? 30 : 0) + (posteOpen() ? 20 : 0) + (caserneOpen() ? 30 : 0); } /* + les familles de l'école, + le garage */ /* + les familles de la ferme de Marcel, l'agriculteur */ /* les dix anciens du village n'ont pas besoin de maison */
+function popTarget() { const cap = capTotal(), b = beauty(), fill = 0.4 + 0.6 * Math.min(1, b / (cap + 1)); return Math.round((Math.min(Math.max(10, 10 + cap * fill), servCap()[0]) + (S.hired && S.hired.marcel ? 80 : 0) + (ecoleOpen() ? Math.round(0.08 * cap * fill * MK('ecole')) : 0) + (garageOpen() ? 40 : 0) + (superOpen() ? 30 : 0) + (posteOpen() ? 20 : 0) + (caserneOpen() ? 30 : 0)) * MK('pop')); } /* + les familles de l'école, + le garage */ /* + les familles de la ferme de Marcel, l'agriculteur */ /* les dix anciens du village n'ont pas besoin de maison */
 function cityBoost() { return 0.7 + Math.min(3, (S.pop || 0) / 150); }
 const busyMasons = () => S.city.items.filter((it) => it.end > 0).length;
+/* la file de chantiers (Romain, 28/11/2026 : « 4 maisons max limité par les maçons, c'est frustrant ») : quand toutes les équipes
+   travaillent, on peut quand même poser des maisons, payées tout de suite ; elles attendent (it.wq = durée du chantier en ms) et
+   démarrent seules, dans l'ordre, dès qu'une équipe se libère. Le rythme ne change pas : seulement plus besoin de revenir au bon moment. */
+const QMAX = 6, queuedH = () => S.city.items.filter((it) => it.t === 'h' && it.wq > 0).length;
+function startQueue(n) { let free = (S.masons || 1) - busyMasons(); if (free <= 0) return; const q = S.city.items.filter((it) => it.t === 'h' && it.wq > 0).sort((a, b) => (a.wqAt || 0) - (b.wqAt || 0));
+  for (const it of q) { if (free <= 0) break; it.end = n + it.wq; it.l = 1; it.tt = n; delete it.wq; delete it.wqAt; if (it.wc) gain(Math.ceil(it.wc / 10)); free--; dirty = true; links = null; } }
 // équilibrage 16/11 (beta14/equilibrage/simu.py) : le prix suit la taille du village, la durée grandit doucement et plafonne
-const timeMul = () => Math.min(6, 1 + 0.08 * (S.cbuilds || 0));
+const timeMul = () => Math.min(10, 1 + 0.12 * (S.cbuilds || 0)); /* économie V3 (28/11/2026) : plafond ×10 au lieu de ×6, la fin de partie allait 2 fois trop vite (3 000 hab. en 29 h au banc) */
 const RENT_K = 0.02; // écus d’or par habitant logé et par minute, avant le bonus de beauté
 
 function tickCity(n, dt) {
-  if (!cityReady) return; const rm = rentMult();
+  if (!cityReady) return; const rm = rentMult(); startQueue(n);
   S.city.items.forEach((it, i) => { if (it.t !== 'h') return; const g = cityObjs[i]; if (!g) return; const v = g.userData.v;
     if (it.end > 0 && n >= it.end) { it.end = 0; it.l = Math.max(1, it.l || 0); it.tt = n; S.cbuilds = (S.cbuilds || 0) + 1; links = null; dirty = true; gain(10 + HOUSE_T[it.m].cap); burst(it.x, 3, it.z, ['#E3A73C', '#2F4B7C', '#C9573F', '#FFFDF8'], 18, 6); toast('✅ ' + HOUSE_T[it.m].n + ' : chantier terminé', links && !links[i] ? 'Relie-la à une rue pour que des habitants s\'y installent.' : 'De nouveaux habitants arrivent.'); }
     if (it.l > 0 && !(it.end > 0)) { const dtm = Math.max(0, (n - (it.tt || n)) / 60000); it.rent = Math.min(capOf(it) * RENT_K * rm * 120, (it.rent || 0) + capOf(it) * RENT_K * rm * dtm * (links && links[i] ? 1 : 0) * (it.rep > n ? 0 : impMul('h' + i))); } it.tt = n; /* une maison en feu ou en réparation ne paie pas de loyer */
-    const key = (it.l || 0) + '|' + (it.end > 0) + '|' + (it.rep > n); if (v.look !== key) { v.look = key; v.sc.visible = it.end > 0 || it.rep > n; v.fl.visible = it.l >= 2; v.gd.visible = it.l >= 3; }
+    const key = (it.l || 0) + '|' + (it.end > 0) + '|' + (it.rep > n) + '|' + (it.wq > 0); if (v.look !== key) { v.look = key; v.sc.visible = it.end > 0 || it.rep > n || it.wq > 0; v.fl.visible = it.l >= 2; v.gd.visible = it.l >= 3; }
     const lb = g.userData.lb;
     if (it.end > 0) setLabel(lb, '🏗️ ' + clock(it.end - n), 'timer');
+    else if (it.wq > 0) setLabel(lb, '⏳ en attente', 'timer');
     else if (it.rep > n) setLabel(lb, '🔧 ' + clock(it.rep - n), 'timer');
     else if ((it.rent || 0) >= 5 && zoom < 40) setLabel(lb, '🪙 +' + Math.floor(it.rent), 'coin'); /* de loin, un seul bouton « loyers » au lieu de cinquante pastilles */
     else setLabel(lb, '', ''); });
@@ -4242,14 +4255,15 @@ function collectRents() { let tot = 0; S.city.items.forEach((it, i) => { if (it.
 $('b-rents').addEventListener('click', () => { const M = MOV.mairie && MOV.mairie.placed && STN.mairie ? STN.mairie : null, x = M ? M[0] : STN.shop[0], z = M ? M[1] : STN.shop[1]; walkCollect(x, z, () => collectRents(), M ? M[2] || 2 : 1.8); if (!QUIET) toast('🪙 Les loyers', M ? 'Le boulanger va les ramasser à la mairie.' : 'Le boulanger va les ramasser à la boulangerie.'); });
 /* ---- tapping a house in play mode: rent, level up ---- */
 /* embellir l'existant, depuis « Améliorer » : la maison la moins chère à fleurir (ou à passer maison de maître) */
-function upHouseCost(it) { return Math.round(housePrice(it.m) * (it.l === 1 ? 0.5 : 1)); }
+function upHouseCost(it) { return Math.round(housePrice(it.m) * (it.l === 1 ? 0.5 * MK('fleurir') : 1)); }
 function nextHouseUp() { let best = -1, bc = 1e18; if (!S.city) return null; S.city.items.forEach((it, i) => { if (it.t !== 'h' || it.end > 0 || !(it.l >= 1) || it.l >= 3) return; const c = upHouseCost(it); if (c < bc) { bc = c; best = i; } }); return best < 0 ? null : { i: best, it: S.city.items[best], c: bc }; }
-function upHouse(o) { const it = o.it, T = HOUSE_T[it.m]; it.end = now() + dur(T.t * 60000 * (it.l === 1 ? 1 : 2) * timeMul()); it.l++; dirty = true; floatAt(cityObjs[o.i], it.l === 2 ? '🌷' : '✨'); }
+function upHouse(o) { const it = o.it, T = HOUSE_T[it.m]; it.end = now() + dur(T.t * 60000 * (it.l === 1 ? 1 : 2) * timeMul() * MK('chantier')); it.l++; dirty = true; floatAt(cityObjs[o.i], it.l === 2 ? '🌷' : '✨'); }
 function tapCityHouse(i) {
   if (!S.started) return; const it = S.city.items[i]; if (!it) return; const T = HOUSE_T[it.m];
   if (Math.floor(it.rent || 0) >= 1) { const f = itemFp(it); walkCollect(it.x, it.z, () => { const r = Math.floor(it.rent || 0); if (r < 1) return; it.rent -= r; led('🏠 Loyers', r); S.coins += r; dirty = true; floatAt(cityObjs[i], '+' + r + ' ' + C); burst(it.x, 2.5, it.z, ['#E3A73C', '#F3CF7A'], 8, 4); SFX.coin(); }, Math.max(f[0], f[1]) / 2 + 0.8); } /* le loyer se ramasse en arrivant devant la maison */
+  if (it.wq > 0) { const pos = S.city.items.filter((o) => o.t === 'h' && o.wq > 0 && (o.wqAt || 0) <= (it.wqAt || 0)).length; return openSheet(T.n + ' · en attente', 'Elle est n° ' + pos + ' dans la file de chantiers. Elle démarrera toute seule dès qu\'une équipe de maçons se libère (' + longT(it.wq) + ' de chantier).', [{ t: '🧱 Embaucher une équipe', s: 'Plus d\'équipes, plus de chantiers en même temps : ☰ Améliorer → Équipe de maçons.', btn: 'Voir', ok: true, run: () => { closeSheet(); try { openUp(); } catch (e) {} } }]); }
   if (it.end > 0) { const prime = Math.round((20 + Math.max(0, it.end - now()) / 60000 * 30) * villageMul()); return openSheet(T.n + ' · chantier', 'Les maçons travaillent.', [{ t: '💰 Prime aux maçons', s: 'Le temps de chantier restant est divisé par deux.', btn: prime + ' ' + C, ok: S.coins >= prime, run: () => { if (S.coins < prime) return; led('🏠 Maisons', -prime); S.coins -= prime; it.end = now() + (it.end - now()) / 2; dirty = true; closeSheet(); } }], { end: () => it.end, skip: () => { it.end = now(); } }); }
-  const cost = Math.round(housePrice(it.m) * (it.l === 1 ? 0.5 : 1)), tm = dur(T.t * 60000 * (it.l === 1 ? 1 : 2) * timeMul());
+  const cost = upHouseCost(it), tm = dur(T.t * 60000 * (it.l === 1 ? 1 : 2) * timeMul() * MK('chantier'));
   const opts = it.l < 3 ? [{ t: (it.l === 1 ? '🌷 La fleurir' : '✨ En faire une maison de maître') + ' · ' + cost + ' ' + C, s: longT(tm) + ' de chantier · +' + Math.round(T.cap * 0.3) + ' habitants' + (busyMasons() >= S.masons ? ' · maçons occupés' : ''), btn: 'Bâtir', ok: S.coins >= cost && busyMasons() < S.masons,
     run: () => { led('🏠 Maisons', -cost); S.coins -= cost; it.end = now() + tm; it.l++; dirty = true; closeSheet(); } }] : [];
   opts.push({ t: '✋ Déplacer cette maison', s: 'La déplacer, la tourner ou la démolir.', btn: 'Déplacer', ok: true, run: () => { closeSheet(); amenager(i); } });
@@ -4394,8 +4408,10 @@ function clearRuelles(x, z, w, d) { let back = 0; for (let ix = tileOf(x - w / 2
 function confirmPlace() { const s = PLC; if (!s || !plFree()) return; const cost = plCost(); if (S.coins < cost) return;
   if (s.t === 'h' || s.t === 'p' || s.t === 'mp' || (s.t === 'mi' && S.city.items[s.i] && S.city.items[s.i].t === 'h')) { const [w, d] = plSize(s.r); clearRuelles(s.x, s.z, w, d); }
   { const mid = s.mon || (s.t === 'mi' && S.city.items[s.i] ? S.city.items[s.i].mon : null); if (mid) { const Q = quartierAt(s.x, s.z); if (!Q || Q.id !== mid) return toast('🗿 Ce monument appartient à un autre quartier', 'Pose-le dans ' + qName(QUARTIERS.find((q) => q.id === mid)) + '.'); } }
-  if (s.t === 'h') { if (busyMasons() >= S.masons) return toast('Tes maçons sont occupés', 'Attends la fin du chantier, ou embauche une équipe dans « Améliorer ».');
-    led('🏠 Maisons', -cost); S.coins -= cost; dropGhost(s.g); S.city.items.push({ t: 'h', m: s.m, x: s.x, z: s.z, r: s.r, l: 1, end: now() + dur(HOUSE_T[s.m].t * 60000 * timeMul()), rent: 0, tt: now() }); gain(Math.ceil(cost / 10)); }
+  if (s.t === 'h') { const wait = busyMasons() >= S.masons; if (wait && queuedH() >= QMAX) return toast('La file de chantiers est pleine', QMAX + ' maisons attendent déjà les maçons. Attends qu\'un chantier se termine, ou embauche une équipe dans « Améliorer ».');
+    led('🏠 Maisons', -cost); S.coins -= cost; dropGhost(s.g); const tm = dur(HOUSE_T[s.m].t * 60000 * timeMul() * MK('chantier'));
+    S.city.items.push(wait ? { t: 'h', m: s.m, x: s.x, z: s.z, r: s.r, l: 0, wq: tm, wqAt: now(), wc: cost, end: 0, rent: 0, tt: now() } : { t: 'h', m: s.m, x: s.x, z: s.z, r: s.r, l: 1, end: now() + tm, rent: 0, tt: now() }); if (!wait) gain(Math.ceil(cost / 10)); /* en file : l'XP vient au démarrage du chantier (sinon poser/démolir donnait de l'XP gratuite) */
+    if (wait) toast('⏳ Ajoutée à la file de chantiers', 'Tes maçons sont occupés : elle démarrera toute seule dès qu\'une équipe se libère (' + (queuedH()) + ' en attente).'); }
   else if (s.t === 'd') { if (!s.mon && S.rdeco && S.rdeco[s.k] > 0) S.rdeco[s.k]--; led('🌳 Décor', -cost); S.coins -= cost; dropGhost(s.g); const ni = { t: 'd', k: s.k, x: s.x, z: s.z, r: s.r }; let bonus = 0; if (s.mon) { ni.mon = s.mon; const old = S.city.items.find((o) => o.mon === s.mon); if (old) S.city.items.splice(S.city.items.indexOf(old), 1); const L = landS(); L.monXp = L.monXp || {}; if (!L.monXp[s.mon]) { L.monXp[s.mon] = 1; bonus = 20; } } S.city.items.push(ni); gain(Math.ceil(cost / 12) + bonus); }
   else if (s.t === 'p') { led('🏛️ Bâtiments', -cost); S.coins -= cost; S.city.prods[s.k] = [s.x, s.z, s.r, 1]; MOV[s.k].on(); gain(Math.ceil(cost / 8)); toast('✅ ' + MOV[s.k].n, MOV[s.k].desc); }
   else if (s.t === 'mp') S.city.prods[s.k] = [s.x, s.z, s.r, 1];
@@ -4441,9 +4457,9 @@ $('sel-move').addEventListener('click', () => { const s = SEL; if (!s) return; $
   else { const it = S.city.items[s.i]; PLC = { t: 'mi', i: s.i, g: cityObjs[s.i], x: it.x, z: it.z, r: it.r || 0, col: rects.find((c) => c.city && Math.abs(c[0] - it.x) < 0.01 && Math.abs(c[1] - it.z) < 0.01) }; }
   SEL = null; showPlace(); });
 $('sel-rot').addEventListener('click', () => { const s = SEL; if (!s) return; $('sel-move').click(); if (PLC) { PLC.r = (PLC.r + Math.PI / 2) % (Math.PI * 2); showPlace(); } });
-$('sel-del').addEventListener('click', () => { const s = SEL; if (!s || s.t !== 'mi') return; const it = S.city.items[s.i], back = it.t === 'h' ? Math.round(HOUSE_T[it.m].c / 2) : it.mon || it.free ? 0 : Math.round((DECOS[it.k] ? DECOS[it.k].c : 0) / 2);
+$('sel-del').addEventListener('click', () => { const s = SEL; if (!s || s.t !== 'mi') return; const it = S.city.items[s.i], back = it.t === 'h' && it.wq > 0 ? (it.wc || 0) : it.t === 'h' ? Math.round(HOUSE_T[it.m].c / 2) : it.mon || it.free ? 0 : Math.round((DECOS[it.k] ? DECOS[it.k].c : 0) / 2);
   const nm = it.t === 'h' ? HOUSE_T[it.m].n : DECOS[it.k] ? DECOS[it.k].n : 'cette construction'; /* on demande toujours avant de démolir (Romain, 19/11/2026) */
-  openSheet('Êtes-vous sûr ?', 'Démolir « ' + nm + ' » ? ' + (it.t === 'h' ? 'Ses habitants partiront. ' : '') + (back ? 'Tu récupères ' + fmt(back) + ' ' + C + ', la moitié du prix.' : 'Rien n’est remboursé.') + ' On ne peut pas revenir en arrière.', [
+  openSheet('Êtes-vous sûr ?', 'Démolir « ' + nm + ' » ? ' + (it.t === 'h' ? 'Ses habitants partiront. ' : '') + (back ? 'Tu récupères ' + fmt(back) + ' ' + C + (it.wq > 0 ? ', tout le prix : le chantier n’a pas commencé.' : ', la moitié du prix.') : 'Rien n’est remboursé.') + ' On ne peut pas revenir en arrière.', [
     { t: '🗑️ Oui, démolir', s: nm, btn: 'Démolir', ok: true, run: () => { closeSheet(); if (SEL !== s || S.city.items[s.i] !== it) return; demolish(s, back); } },
     { t: 'Non, garder', s: 'Ne rien changer.', btn: 'Garder', ok: true, run: closeSheet } ]); });
 function demolish(s, back) {
@@ -4515,7 +4531,7 @@ const buildUnlocked = () => S.q >= 6 || (S.city && S.city.items.length > 2) || l
 
 /* ================= a 30-second guide before the first game ================= */
 const INTRO = () => [
-  ['🏡', 'Bienvenue à Petite France', 'Un village à faire revivre. Ton but : passer de <b>10 à 3 000 habitants</b> en bâtissant le plus beau village de France.'],
+  ['🏡', 'Bienvenue à Petite France', 'Un village à faire revivre. Ton but : passer de <b>10 à 3 000 habitants</b> et faire de ton village le plus beau du pays.'],
   ['🥖', 'Le pain fait vivre le village', 'Récolte le <b>blé</b>, porte-le au <b>moulin</b>, cuis la farine au <b>four</b>, pose les baguettes en <b>vitrine</b>. Tes ventes s\'empilent en <b>écus d’or</b> au-dessus de la boutique : passe les ramasser !'],
   ['🏗️', 'Construis ton village', 'Avec <b>🏗️ Construire</b> : des maisons, des rues pour les desservir, puis de la décoration. Plus le village est beau, plus il attire du monde. Tout se débloque petit à petit.'],
   ['🧭', 'Tout au doigt', '<b>Glisse</b> pour te promener dans le village, <b>pince</b> pour zoomer, <b>touche</b> un bâtiment pour agir. Glisse le doigt sur le champ pour récolter. 🔭 montre tout le village, 🎯 ramène à la boulangerie.'],
@@ -4571,6 +4587,8 @@ $('v-quit').addEventListener('click', () => endVisit(false)); $('v-build').addEv
 const barOk = () => S.started && !VISIT.on;
 $('b-village').addEventListener('click', () => { if (!barOk()) return; openSheet('🏘️ ' + vil().n, 'Voir ton village, le visiter, s’y amuser.', [
   { t: '📊 Tableau de bord', s: 'Ce qui rentre, ce qui sort, ce qu’il reste à ramasser et qui s’occupe de quoi.', btn: 'Voir', ok: true, run: () => { closeSheet(); tableau(); } },
+  { t: '📖 L’histoire du village', s: 'Les chapitres et les lettres de M. Vautrin.', btn: 'Lire', ok: true, run: () => { closeSheet(); histoireSheet(); } },
+  { t: '🏛️ Conseil municipal', s: 'Les métiers du village, le moral, les doléances.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); conseilSheet(); } },
   { t: '🔓 Prochains déblocages', s: 'Ce que chaque niveau va ouvrir, et le carnet des interventions.', btn: 'Voir', ok: true, run: () => { closeSheet(); unlockSheet(); } },
   { t: '🗺️ Carte des quartiers', s: 'Les quartiers ouverts, ceux à ouvrir, et leurs terrains.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); $('b-map').click(); } },
   { t: '🚶 Visiter le village', s: 'La caméra descend dans les rues et se promène de maison en maison, comme un habitant.', btn: 'Visiter', ok: true, run: () => { closeSheet(); startVisit(); } },
@@ -4585,7 +4603,8 @@ $('b-menu').addEventListener('click', () => { if (!barOk()) return; openSheet('�
   { t: '🎵 Son et musique' + (SND.mute ? ' · coupée' : ''), s: 'Couper la musique, régler son volume, choisir : selon le quartier, selon l’heure, ou toujours la même.', btn: 'Régler', ok: true, run: () => { closeSheet(); sonSheet(); } },
   { t: '💾 Sauvegarde', s: 'Ta partie s’enregistre toute seule. Copie un code pour la reprendre sur un autre appareil.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); saveSheet(); } },
   { t: '🛒 Boutique', s: 'Pass de saison et offres.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); $('b-shop').click(); } },
-  { t: '▶️ +20 écus d’or', s: 'Regarder une publicité (démo).', btn: 'Voir', ok: true, run: () => { closeSheet(); $('b-ad').click(); } } ]); });
+  { t: '▶️ +' + fmt(adReward()) + ' écus d’or', s: 'Regarder une publicité, si tu veux.', btn: 'Voir', ok: true, run: () => { closeSheet(); $('b-ad').click(); } },
+  { t: '🔒 Confidentialité', s: 'Statistiques, publicités, achats.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); privSheet(); } } ]); });
 
 /* ================= le livre de comptes et le tableau de bord (Eugénie, 21/11/2026) =================
    Chaque entrée ou sortie d'écus d'or est rangée par quart d'heure, sur 24 heures. Ce qui n'est pas étiqueté va dans « Autres ». */
@@ -4615,7 +4634,7 @@ function tableau() { if (!S.started || VISIT.on) return; ledB(); const el = docu
     ['🧾 La caisse', 'margot', 'Margot sert les clients et ramasse la caisse.', 'Personne : tu ramasses la caisse toi-même. Embauche Margot.']];
   if (S.lv.mk > 0) team.push(['🥬 Le potager et l’étal', 'paul', 'Paul cultive et garnit l’étal du marché.', 'Personne : tu récoltes le potager toi-même. Embauche Paul.']);
   if (S.lv.hen + S.lv.cow + S.lv.sheep > 0) team.push(['🐑 Les animaux', 'lucie', 'Lucie ramasse les œufs, le lait et la laine.', 'Personne : tu passes toi-même à l’enclos. Embauche Lucie.']);
-  if (S.hired.marcel || (S.popMax || S.pop || 0) >= FARM_POP) team.push(['🚜 Les grandes cultures', 'marcel', 'Marcel récolte et ressème au tracteur les six parcelles.', 'Personne : embauche Marcel, l’agriculteur (' + FARM_COST + ' écus, dans Améliorer ou au hangar).']);
+  if (S.hired.marcel || (S.popMax || S.pop || 0) >= FARM_POP) team.push(['🚜 Les grandes cultures', 'marcel', 'Gilbert récolte et ressème au tracteur les six parcelles.', 'Personne : embauche Gilbert, l’agriculteur (' + FARM_COST + ' écus, dans Améliorer ou au hangar).']);
   if (S.lv.cake > 0) team.push(['🧁 Les gâteaux', 'camille', 'Camille prépare les gâteaux.', 'Personne : touche la pâtisserie pour cuire. Embauche Camille.']);
   const teamH = team.map(([n, k, yes, no]) => { const busy = S.hired[k] && S.tasks[k]; return '<div class="tm ' + (S.hired[k] && !busy ? 'ok' : 'no') + '"><i>' + (S.hired[k] ? busy ? '⏳' : '✅' : '✋') + '</i><div><b>' + n + '</b><span>' + (S.hired[k] ? busy ? NAME[k] + ' est en mission : son poste attend son retour.' : yes : no) + '</span></div></div>'; }).join('');
   const rph = Math.round(rentPerHour());
@@ -4670,7 +4689,7 @@ const shareK = (n) => (n <= 1 ? 1 : (2 - Math.pow(0.5, n - 1)) / n); // la part 
 const FED_MS = 240000; // un restaurant est « approvisionné » s'il a eu son pain il y a moins de 4 minutes
 const fedOk = (t) => now() - (t || 0) < dur(FED_MS);
 function bizFed(it) { return !FOOD[it.k] || fedOk(it.fed); }
-function bizRate(it) { const B2 = BIZ[it.k]; if (!B2) return 0; return (B2.base + B2.perPop * (S.pop || 0)) * prixM(it.k) * (nearWater(it.x, it.z) ? 1.25 : 1) * shareK(bizCount(it.k)) * (bizFed(it) ? 1 : 0.3) * (1 - (UPKEEP[it.k] || 0)) * impMul('b' + S.city.items.indexOf(it)); } /* écus d'or par heure, frais déduits */
+function bizRate(it) { const B2 = BIZ[it.k]; if (!B2) return 0; return MKB(it) * (B2.base + B2.perPop * (S.pop || 0)) * prixM(it.k) * (nearWater(it.x, it.z) ? 1.25 : 1) * shareK(bizCount(it.k)) * (bizFed(it) ? 1 : 0.3) * (1 - (UPKEEP[it.k] || 0)) * impMul('b' + S.city.items.indexOf(it)); } /* écus d'or par heure, frais déduits */
 // les restaurants viennent chercher leur pain à la boulangerie (le plus affamé d'abord) ; le boulanger encaisse la baguette au prix du comptoir
 let feedT = 0;
 function tickFeed(dt) { if ((feedT += dt) < 2) return; feedT = 0; const n = now(), need = [];
@@ -4681,7 +4700,7 @@ function tickFeed(dt) { if ((feedT += dt) < 2) return; feedT = 0; const n = now(
 /* le bistrot de Gégé (Romain, 22/11/2026) : café, pastis, jambon-beurre. Il a enfin une caisse : elle se remplit selon les habitants et le prix choisi,
    et s'il y a du pain en vitrine à la boulangerie, il en achète une baguette toutes les 3 minutes pour ses jambon-beurre (+30 % de ventes). */
 const BISTRO_CAP = 4; let bistroBread = 0;
-function bistroRate() { if (!MOV.bistrot || !MOV.bistrot.placed) return 0; return (600 + 1.6 * (S.pop || 0)) * prixM('bistrot') * (fedOk(S.bifed) ? 1.3 : 0.4) * impMul('bistrot'); } /* écus d'or par heure */
+function bistroRate() { if (!MOV.bistrot || !MOV.bistrot.placed) return 0; return (600 + 1.6 * (S.pop || 0)) * prixM('bistrot') * (fedOk(S.bifed) ? 1.3 : 0.4) * impMul('bistrot') * MK('cafetier'); } /* écus d'or par heure */
 function collectBistro() { const v = Math.floor(S.bitill || 0); if (v < 1) return 0; S.bitill -= v; led('☕ Bistrot', v); S.coins += v; dirty = true; SFX.coin(); floatAt(bistrot, '+' + v + ' ' + C); burst(BISTROTP[0], 3, BISTROTP[1] + 3, ['#E3A73C', '#F3CF7A'], 12, 4); return v; }
 /* la réserve naturelle et ses visites guidées (Romain, 22/11/2026) : une caisse qui se remplit selon les habitants, +40 % avec le garde forestier */
 const RES_CAP = 4;
@@ -4694,11 +4713,11 @@ const ECOLE_CAP = 4, GARAGE_CAP = 4, SUPER_CAP = 4;
 const superOpen = () => !!(MOV.superette && MOV.superette.placed && S.hired && S.hired.huguette);
 // ce que le village produit et qu'elle met en rayon : chaque produit présent ajoute 10 %
 const superGoods = () => (S.lv.hen > 0 ? 1 : 0) + (S.lv.cow > 0 ? 1 : 0) + (S.lv.mk > 0 ? 1 : 0);
-function superRate() { return superOpen() ? (120 + 0.6 * (S.pop || 0)) * prixM('superette') * (fedOk(S.sufed) ? 1.25 : 0.5) * (1 + 0.1 * superGoods()) * impMul('superette') : 0; } /* écus d'or par heure */
+function superRate() { return superOpen() ? (120 + 0.6 * (S.pop || 0)) * prixM('superette') * (fedOk(S.sufed) ? 1.25 : 0.5) * (1 + 0.1 * superGoods()) * impMul('superette') * MK('epiciere') : 0; } /* écus d'or par heure */
 function collectSuper() { const v = Math.floor(S.sutill || 0); if (v < 1) return 0; S.sutill -= v; led('🧺 Supérette', v); S.coins += v; dirty = true; SFX.coin(); floatAt(superG, '+' + v + ' ' + C); return v; }
 const posteOpen = () => !!(MOV.poste && MOV.poste.placed && S.hired && S.hired.josette), caserneOpen = () => !!(MOV.caserne && MOV.caserne.placed && S.hired && S.hired.fernand);
 const POSTE_CAP = 4;
-function posteRate() { return posteOpen() ? (60 + 0.25 * (S.pop || 0)) * prixM('poste') : 0; } /* timbres, colis et mandats au guichet, écus d'or par heure */
+function posteRate() { return posteOpen() ? (60 + 0.25 * (S.pop || 0)) * prixM('poste') * MK('factrice') : 0; } /* timbres, colis et mandats au guichet, écus d'or par heure */
 function collectPoste() { const v = Math.floor(S.potill || 0); if (v < 1) return 0; S.potill -= v; led('📮 Poste', v); S.coins += v; dirty = true; SFX.coin(); floatAt(posteG, '+' + v + ' ' + C); return v; }
 posteLab.act = () => { if (!MOV.poste.placed) return openBuildAt('poste'); if ((S.potill || 0) >= 1) walkCollect(STN.poste[0], STN.poste[1], () => collectPoste(), 1.6); else gerer('poste'); };
 caserneLab.act = () => { if (!MOV.caserne.placed) return openBuildAt('caserne'); try { impCaserne(); } catch (e) {} };
@@ -4739,7 +4758,7 @@ const GERE = {
   market: { n: '🥕 Le marché', sells: 'Les cagettes du potager, sur l’étal.', unit: () => Math.max(1, Math.round(PROD[Math.max(0, Math.min(3, S.lv.mk - 1))].p * prixM('market'))) + ' ' + C + ' la cagette', till: () => Math.floor(S.mtill || 0), collect: () => (collectMarket() ? 1 : 0), cat: '🥕 Marché', who: 'paul', whoY: 'Paul cultive et garnit l’étal.', whoN: 'Personne au potager : embauche Paul pour garnir l’étal tout seul.', lv: () => S.lv.mk, on: () => S.lv.mk > 0 },
   bq: { n: '👕 La boutique de vêtements', sells: 'Des pulls tricotés avec la laine des moutons.', unit: () => Math.round(BQPR[Math.max(1, S.lv.bq)] * prixM('bq')) + ' ' + C + ' le pull', till: () => Math.floor(S.btill || 0), collect: () => (collectBq() ? 1 : 0), cat: '👕 Boutique de vêtements', who: 'lucie', whoY: 'Lucie apporte la laine.', whoN: 'Personne pour la laine : embauche Lucie.', lv: () => S.lv.bq, on: () => S.lv.bq > 0 },
   ecole: { n: '🏫 L’école communale', sells: 'La cantine et la garderie : un repas chaud à midi, le goûter après la classe.', unit: () => 'environ ' + fmt(Math.round(ecoleRate())) + ' ' + C + ' par heure', till: () => Math.floor(S.etill || 0), collect: () => (collectEcole() ? 1 : 0), cat: '🏫 École', who: 'rose', ok: () => !!S.hired.rose, whoY: 'Mlle Rose fait la classe ; les familles s’installent au village (+8 % d’habitants dans les maisons).', whoN: 'Pas d’institutrice : l’école reste fermée. Embauche Mlle Rose dans « Améliorer ».', on: () => MOV.ecole && MOV.ecole.placed },
-  garage: { n: '🔧 Le garage du village', sells: 'Réparations, vidanges et pleins d’essence pour les voitures du village et des visiteurs.', unit: () => 'environ ' + fmt(Math.round(garageRate())) + ' ' + C + ' par heure', till: () => Math.floor(S.gtill || 0), collect: () => (collectGarage() ? 1 : 0), cat: '🔧 Garage', who: 'lucien', ok: () => !!S.hired.lucien, whoY: 'Lucien répare et fait le plein ; plus de voitures viennent au village (+40 habitants).', whoN: 'Pas de mécano : le garage reste fermé. Embauche Lucien dans « Améliorer ».', on: () => MOV.garage && MOV.garage.placed },
+  garage: { n: '🔧 Le garage du village', sells: 'Réparations, vidanges et pleins d’essence pour les voitures du village et des visiteurs.', unit: () => 'environ ' + fmt(Math.round(garageRate())) + ' ' + C + ' par heure', till: () => Math.floor(S.gtill || 0), collect: () => (collectGarage() ? 1 : 0), cat: '🔧 Garage', who: 'lucien', ok: () => !!S.hired.lucien, whoY: 'Dédé répare et fait le plein ; plus de voitures viennent au village (+40 habitants).', whoN: 'Pas de mécano : le garage reste fermé. Embauche Dédé dans « Améliorer ».', on: () => MOV.garage && MOV.garage.placed },
   superette: { n: '🧺 La supérette', sells: 'Le pain de ta boulangerie, les œufs, le lait et les légumes du village, l’épicerie de tous les jours.', unit: () => 'environ ' + fmt(Math.round(superRate())) + ' ' + C + ' par heure' + (fedOk(S.sufed) ? ' (pain frais livré)' : ' · sans pain frais, elle vend moitié moins') + (superGoods() ? ' · ' + superGoods() + ' produit' + (superGoods() > 1 ? 's' : '') + ' du village en rayon (+' + 10 * superGoods() + ' %)' : ' · œufs, lait, légumes : +10 % chacun'), till: () => Math.floor(S.sutill || 0), collect: () => (collectSuper() ? 1 : 0), cat: '🧺 Supérette', who: 'huguette', ok: () => !!S.hired.huguette, whoY: 'Huguette tient la caisse et garnit les rayons ; 30 habitants de plus s’installent au village.', whoN: 'Pas d’épicière : la supérette reste fermée. Embauche Huguette dans « Améliorer ».', on: () => MOV.superette && MOV.superette.placed },
   poste: { n: '📮 La Poste', sells: 'Timbres, colis et mandats au guichet ; Josette fait la tournée à vélo.', unit: () => 'environ ' + fmt(Math.round(posteRate())) + ' ' + C + ' par heure', till: () => Math.floor(S.potill || 0), collect: () => (collectPoste() ? 1 : 0), cat: '📮 Poste', who: 'josette', ok: () => !!S.hired.josette, whoY: 'Josette tient le guichet et livre les colis et les cartes postales ; 20 habitants de plus s’installent au village.', whoN: 'Pas de factrice : la Poste reste fermée. Embauche Josette dans « Améliorer ».', on: () => MOV.poste && MOV.poste.placed },
   bistrot: { n: '☕ Le bistrot de Gégé', sells: 'Café, pastis et jambon-beurre au comptoir et en terrasse. Il achète son pain à ta boulangerie.', unit: () => 'environ ' + fmt(Math.round(bistroRate())) + ' ' + C + ' par heure' + (fedOk(S.bifed) ? ' (pain frais livré)' : ' · sans pain frais, il vend peu'), till: () => Math.floor(S.bitill || 0), collect: () => (collectBistro() ? 1 : 0), cat: '☕ Bistrot', who: 'gege', auto: true, whoY: 'Gégé tient le comptoir. Sa caisse se remplit sur ' + BISTRO_CAP + ' heures au plus.', whoN: '', on: () => MOV.bistrot && MOV.bistrot.placed } };
@@ -4797,7 +4816,7 @@ function ilotAt(x, z) { const Q = quartierAt(x, z); if (!Q) return null; let i =
 const landS = () => S.land || (S.land = { open: { bourg: 1 }, own: {}, names: {} });
 function landOwned(x, z) { const I = ilotAt(x, z); return !I || !!landS().own[I.key]; }
 const qOpen = (Q) => !!landS().open[Q.id], qName = (Q) => landS().names[Q.id] || Q.n, qOwned = (Q) => Q.ilots.filter((I) => landS().own[I.key]).length;
-const ilotPrice = (I) => Math.round(ILOT_BASE[I.q.tier] * 1.6 * villageMul() / 10) * 10;
+const ilotPrice = (I) => Math.round(ILOT_BASE[I.q.tier] * 1.6 * villageMul() * MK('terrain') / 10) * 10;
 // what still stands between the player and a quarter ('' = it can be opened)
 function qLock(Q) { const pop = Math.floor(S.pop || 0); if (pop < TIER_POP[Q.tier]) return TIER_POP[Q.tier] + ' habitants';
   const sib = QUARTIERS.some((o) => o.tier === Q.tier && o !== Q && qOpen(o)); const nx = TIER_POP[Q.tier + 1]; if (sib && nx !== undefined && pop < nx) return nx + ' habitants'; return ''; } /* le dernier palier n'a pas de suivant : plus de « undefined habitants » (24/11/2026) */
@@ -5210,7 +5229,7 @@ function trTapVoie(x, z) { const w = ROADM.v, p = vSnap(w, x, z), X = vCtx();
    faire venir du monde), puis, de temps en temps, une petite trouvaille à aller chercher. Les missions font gagner des écus d’or dès le début
    et obligent à se promener dans toute la carte. Un « ❗ » au-dessus du personnage dit qu'il a quelque chose à demander. */
 const NPC = {
-  bourg: { who: 'Firmin, le facteur', av: 'F', c: '#3E6EA8', look: ['#3E6EA8', '#FFFDF8', 'cap'], obj: ['✉️', 'une lettre recommandée'], hi: 'Firmin, facteur depuis 1987. Je connais toutes les boîtes aux lettres. Et tous les chiens.', more: [['📦', 'un colis'], ['🧦', 'une chaussette'], ['🗞️', 'le journal du maire']] },
+  bourg: { who: 'Firmin, le facteur retraité', av: 'F', c: '#3E6EA8', look: ['#3E6EA8', '#FFFDF8', 'cap'], obj: ['✉️', 'une lettre recommandée'], hi: 'Firmin, facteur de 1987 à l’an dernier. Maintenant, je forme Josette, la nouvelle factrice. Je connais toutes les boîtes aux lettres. Et tous les chiens.', more: [['📦', 'un colis'], ['🧦', 'une chaussette'], ['🗞️', 'le journal du maire']] },
   campagne: { who: 'Ginette, la laitière', av: 'G', c: '#B98A3A', look: ['#E9D8B4', '#5E8F3E', null, '#8A5A30'], obj: ['🪣', 'son seau à lait'], hi: 'Ginette ! Mes vaches me connaissent par mon prénom. Moi, je les confonds toutes.', more: [['🥚', 'un œuf échappé'], ['🧀', 'un fromage'], ['🐓', 'le coq fugueur']] },
   quais: { who: 'Capitaine Yvon', av: 'Y', c: '#2F4B7C', look: ['#2F4B7C', '#FFFDF8', 'cap', '#DDDDDD'], obj: ['🧢', 'sa casquette de marinier'], hi: 'Capitaine Yvon, marinier. Trente ans sur ce canal, et jamais tombé à l\'eau. Enfin, presque jamais.', more: [['⚓', 'une petite ancre'], ['🪢', 'une amarre'], ['🐟', 'un poisson trop curieux']] },
   hautbourg: { who: 'Maître Delorme, notaire', av: 'D', c: '#4A4A5A', look: ['#4A4A5A', '#FFFDF8', null, '#9A9A9A'], obj: ['👓', 'ses lunettes'], hi: 'Maître Delorme. Je ne signe rien sans mes lunettes, et je ne trouve jamais mes lunettes.', more: [['🖋️', 'son stylo plume'], ['📜', 'un vieux testament'], ['🔑', 'la clé du cadastre']] },
@@ -5233,7 +5252,7 @@ const misS = () => S.mis || (S.mis = {});
 const qById = (id) => QUARTIERS.find((q) => q.id === id);
 const qUnlocked = (Q) => (Math.max(S.popMax || 0, S.pop || 0)) >= TIER_POP[Q.tier] || Q.tier === 0;
 const inQ = (Q, x, z) => x >= Q.x0 && x < Q.x1 && z >= Q.z0 && z < Q.z1;
-const housesIn = (Q) => S.city ? S.city.items.filter((it) => it.t === 'h' && !(it.end > 0) && inQ(Q, it.x, it.z)).length : 0;
+const housesIn = (Q) => S.city ? S.city.items.filter((it) => it.t === 'h' && !(it.end > 0) && !(it.wq > 0) && inQ(Q, it.x, it.z)).length : 0;
 const misReward = (Q, base) => Math.round(base * (Q.tier + 1) * (1 + Math.max(S.popMax || 0, S.pop || 0) / 500));
 /* la mission en cours d'un personnage : 0 = objet perdu, 1 = du pain, 2 = des habitants, 3+ = trouvailles */
 function missionOf(id) { const Q = qById(id), N = NPC[id], m = misS()[id] || (misS()[id] = { k: 0 }); if (!Q || !N || !qUnlocked(Q)) return null;
@@ -5325,7 +5344,7 @@ const CROP = { wheat: { n: 'blé', ic: '🌾', v: 35, ble: 10 }, sun: { n: 'tour
 const farmS = () => { if (!S.farm || !Array.isArray(S.farm.p) || S.farm.p.length !== GRANDES.length) S.farm = { p: GRANDES.map(() => ({ s: 'pret', end: 0 })), till: 0 }; return S.farm; };
 const farmOn = () => !!(S.hired && S.hired.marcel);
 const farmCap = () => 3000 + 10 * (S.pop || 0);
-const cropValue = (k) => Math.round(CROP[k].v * (1 + (S.pop || 0) / 800));
+const cropValue = (k) => Math.round(CROP[k].v * (1 + (S.pop || 0) / 800) * MK('agriculteur'));
 
 /* ---- le tracteur et son conducteur ---- */
 const tractor = new THREE.Group(); scene.add(tractor); tractor.visible = false; tractor.userData.dyn = true;
@@ -5356,15 +5375,15 @@ function harvestField(i) { const F = GRANDES[i], st = farmS(), p = st.p[i], C = 
   st.till = Math.min(farmCap(), (st.till || 0) + v); let extra = '';
   if (C.ble && typeof stockCap === 'function') { const add = Math.min(C.ble, Math.max(0, stockCap() - (S.ble || 0))); if (add > 0) { S.ble = (S.ble || 0) + add; extra = ' · +' + add + ' blés au grenier'; } }
   p.s = 'pousse'; p.end = now() + dur(FARM_GROW); fieldGrow(i, 0); dirty = true; gain(3); floatAt(tractor, C.ic + ' +' + v + ' ' + C.n + extra); }
-function farmStart() { const st = farmS(); st.p.forEach((p) => { p.s = 'pret'; p.end = 0; }); TR.x = HANGAR[0] - 3.5; TR.z = HANGAR[1]; TR.path = []; TR.job = null; dirty = true; toast('🚜 Marcel est arrivé avec son tracteur', 'Il récolte les grandes parcelles et ressème aussitôt. Passe au hangar pour encaisser la coopérative.'); }
+function farmStart() { const st = farmS(); st.p.forEach((p) => { p.s = 'pret'; p.end = 0; }); TR.x = HANGAR[0] - 3.5; TR.z = HANGAR[1]; TR.path = []; TR.job = null; dirty = true; toast('🚜 Gilbert est arrivé avec son tracteur', 'Il récolte les grandes parcelles et ressème aussitôt. Passe au hangar pour encaisser la coopérative.'); }
 function collectFarm() { const st = farmS(), v = Math.floor(st.till || 0); if (v < 1) return false; led('🚜 Grandes cultures', v); S.coins += v; st.till = 0; dirty = true; floatAt(HANGAR_G, '+' + v + ' ' + C); SFX.coin(); burst(HANGAR[0], 3, HANGAR[1], ['#E3A73C', '#F3CF7A'], 12, 4); return true; }
 function farmSheet() { if (!S.started) return; const st = farmS(), pop = Math.floor(S.pop || 0), on = farmOn(), opts = [];
   if (on) opts.push({ t: '🪙 Encaisser la coopérative', s: Math.floor(st.till || 0) + ' écus d’or dans la caisse (elle se remplit jusqu’à ' + farmCap() + '). Le boulanger va au hangar.', btn: 'Y aller', ok: (st.till || 0) >= 1, run: () => { closeSheet(); walkCollect(HANGAR[0] - 4, HANGAR[1], collectFarm, 1.5); } });
-  else opts.push({ t: '🚜 Embaucher Marcel, l’agriculteur', s: pop < FARM_POP ? 'Il faut ' + FARM_POP + ' habitants (tu en as ' + pop + ').' : 'Il cultive les six grandes parcelles au tracteur et ' + FARM_BONUS + ' habitants s’installent au village.', btn: FARM_COST + ' ' + C, ok: pop >= FARM_POP && S.coins >= FARM_COST,
+  else opts.push({ t: '🚜 Embaucher Gilbert, l’agriculteur', s: pop < FARM_POP ? 'Il faut ' + FARM_POP + ' habitants (tu en as ' + pop + ').' : 'Il cultive les six grandes parcelles au tracteur et ' + FARM_BONUS + ' habitants s’installent au village.', btn: FARM_COST + ' ' + C, ok: pop >= FARM_POP && S.coins >= FARM_COST,
     run: () => { if (S.coins < FARM_COST || farmOn()) return; led('👩‍🍳 Employés', -FARM_COST); gain(Math.ceil(FARM_COST / 8)); S.coins -= FARM_COST; S.hired.marcel = true; farmStart(); closeSheet(); } });
   const rows = GRANDES.map((F, i) => { const p = st.p[i], C2 = CROP[F.kind]; return C2.ic + ' ' + C2.n + ' : ' + (!on ? 'en friche, à reprendre' : p.s === 'pousse' ? 'pousse, prêt dans ' + Math.max(1, Math.ceil((p.end - now()) / 60000)) + ' min' : p.s === 'recolte' ? 'récolte en cours' : 'prêt à récolter'); });
   opts.push({ t: '📋 Les six parcelles', s: rows.join(' · '), btn: 'Y aller', ok: true, run: () => { closeSheet(); goTo(HANGAR[0] - 4, HANGAR[1], 1.5, null); } });
-  openSheet('🚜 Les grandes cultures', on ? 'Marcel récolte et ressème au tracteur. Une récolte de blé ≈ ' + cropValue('wheat') + ' écus, tournesol ≈ ' + cropValue('sun') + ', lavande ≈ ' + cropValue('lav') + '.' : 'Six parcelles de blé, de tournesol et de lavande, derrière la ferme.', opts); }
+  openSheet('🚜 Les grandes cultures', on ? 'Gilbert récolte et ressème au tracteur. Une récolte de blé ≈ ' + cropValue('wheat') + ' écus, tournesol ≈ ' + cropValue('sun') + ', lavande ≈ ' + cropValue('lav') + '.' : 'Six parcelles de blé, de tournesol et de lavande, derrière la ferme.', opts); }
 const hangarLabel = label(HANGAR_G, 4.6); hangarLabel.act = () => (farmOn() && (farmS().till || 0) >= 1 ? walkCollect(HANGAR[0] - 4, HANGAR[1], collectFarm, 1.5) : farmSheet());
 
 /* ---- chaque image ---- */
@@ -5374,7 +5393,7 @@ function tickCultures(dt, n) { if (!S.started || !GRANDES.length) return; const 
     st.p.forEach((p, i) => { if (!on) { fieldGrow(i, 1); return; } if (p.s === 'pousse') { if (n >= p.end) { p.s = 'pret'; fieldGrow(i, 1); } else fieldGrow(i, Math.round(Math.max(0, 1 - (p.end - n) / dur(FARM_GROW)) * 20) / 20); } else if (p.s === 'pret') fieldGrow(i, 1); });
     const t = Math.floor(st.till || 0), pop = Math.floor(S.pop || 0);
     if (on && t >= 1) setLabel(hangarLabel, '🪙 +' + t + ' coopérative', 'coin'); else if (on) setLabel(hangarLabel, '🚜 Grandes cultures', ''); else if (pop >= FARM_POP) setLabel(hangarLabel, '🚜 Embaucher un agriculteur · ' + FARM_COST + ' ' + C, S.coins >= FARM_COST ? 'ready' : ''); else setLabel(hangarLabel, '🔒 Agriculteur · ' + FARM_POP + ' habitants', 'lock');
-    setLabel(farmLabel, on ? 'Marcel' : '', 'name');
+    setLabel(farmLabel, on ? 'Gilbert' : '', 'name');
     if (on && t >= 1 && Math.hypot(player.position.x - HANGAR[0], player.position.z - HANGAR[1]) < 4.5) collectFarm(); }
   tractor.visible = on; if (!on) return;
   if (TR.path.length) { const q = TR.path[0], dx = q[0] - TR.x, dz = q[1] - TR.z, d = Math.hypot(dx, dz), sp = (TR.harv >= 0 ? 2.6 : 4.5) * dt;
@@ -5862,7 +5881,7 @@ function letterFound(i) { if (letS()[i]) return; letS()[i] = Date.now(); dirty =
 const tresorG = new THREE.Group(); tresorG.userData.dyn = true; tresorG.visible = false; scene.add(tresorG);
 { mesh(new THREE.BoxGeometry(0.9, 0.5, 0.6), '#7A5634', 0, 0.25, 0, tresorG); mesh(new THREE.BoxGeometry(0.94, 0.08, 0.64), '#E3A73C', 0, 0.5, 0, tresorG); const gl = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.8, 24), new THREE.MeshBasicMaterial({ color: '#F3CF7A', transparent: true, opacity: 0.8, depthWrite: false })); gl.rotation.x = -Math.PI / 2; gl.position.y = 0.05; tresorG.add(gl); }
 const tresorL = label(tresorG, 1.4); tresorL.act = () => tresorOpen();
-function tresorOpen() { if (S.tresor || letCount() < 6) return; S.tresor = Date.now(); dirty = true; const v = Math.round(2500 * (1 + (S.popMax || S.pop || 0) / 800)); led('💰 Trésor des Rocheval', v); S.coins += v; gain(40);
+function tresorOpen() { if (S.tresor || letCount() < 6) return; S.tresor = Date.now(); dirty = true; const v = Math.round(2500 * (1 + (S.popMax || S.pop || 0) / 800) * MK('tresor')); led('💰 Trésor des Rocheval', v); S.coins += v; gain(40);
   SFX.done(); buzz(120); for (let k = 0; k < 4; k++) setTimeout(() => burst(tresorG.position.x, 1, tresorG.position.z, ['#E3A73C', '#F3CF7A', '#FFFDF8'], 22, 6), k * 350);
   talk({ who: 'Le trésor des Rocheval', av: '💰', c: '#E3A73C', say: 'Sous la troisième pierre : un coffre, des pièces d’or et un mot d’Aliénor. « Pour le village, qui saura en faire quelque chose de beau. » +' + fmt(v) + ' écus d’or !' });
   setTimeout(() => giveGift('coffre_tresor', 'Le coffre d’Aliénor est à toi.'), 2500); }
@@ -6268,7 +6287,10 @@ const IMP_T = {
   chat: { ic: '🐱', lab: '🐱 Miaou !', svc: 'pomp', exp: 480000, mult: 1, w: 2, t: '🐱 Un chat perché', self: '🪜 Prendre l’échelle', selfS: 'Ton boulanger grimpe lui-même. Récompense réduite.' },
   guepes: { ic: '🐝', lab: '🐝 Des guêpes !', svc: 'pomp', exp: 480000, mult: 0.5, w: 2, t: '🐝 Un nid de guêpes', self: '🧯 Enfumer le nid moi-même', selfS: 'Ton boulanger s’en charge, bien couvert. Récompense réduite.' },
   colis: { ic: '📦', lab: '📦 Colis urgent', svc: 'poste', exp: 480000, mult: 1, w: 2, t: '📦 Un colis urgent', self: '📦 Le porter moi-même', selfS: 'Ton boulanger fait la livraison à pied. Récompense réduite.' },
-  carte: { ic: '💌', lab: '💌 Courrier', svc: null, exp: 600000, mult: 1, w: 1.5, t: '💌 Une carte postale' }
+  carte: { ic: '💌', lab: '💌 Courrier', svc: null, exp: 600000, mult: 1, w: 1.5, t: '💌 Une carte postale' },
+  /* les imprévus des métiers absents (3h-metiers.js) : ils n'arrivent que si personne au conseil ne s'en charge */
+  vol: { ic: '👜', lab: '👜 Au voleur !', svc: null, exp: 300000, mult: 0.5, w: 2, t: '👜 Un vol à la tire', self: '🏃 Courir après le voleur', selfS: 'Ton boulanger le rattrape au coin de la rue. Sans gendarme, c’est à toi de jouer.', need: () => !met('gendarme') && (S.pop || 0) >= 250 },
+  grippe: { ic: '🤧', lab: '🤧 Atchoum !', svc: null, exp: 420000, mult: 0, w: 2, t: '🤧 La grippe', self: '🍵 Porter une tisane', selfS: 'Ton boulanger apporte tisane et soupe. Sans infirmière, c’est à toi de jouer.', need: () => !met('infirmiere') && (S.pop || 0) >= 200 }
 };
 function impMul(key) { try { for (const I of IMP.list) if (I.key === key && I.st !== 'done') return IMP_T[I.k].mult; } catch (e) {} return 1; }
 const impOvenFire = () => { try { return IMP.list.some((I) => I.k === 'four' && I.st !== 'done'); } catch (e) { return false; } };
@@ -6279,26 +6301,28 @@ function impTop(o) { const b = new THREE.Box3().setFromObject(o); return b.isEmp
 function impTaken(key) { return IMP.list.some((I) => I.key === key && I.st !== 'done'); }
 function impHouse() { const n = now(), L = []; (S.city.items || []).forEach((it, i) => { if (it.t === 'h' && it.l > 0 && !(it.end > 0) && !(it.rep > n) && cityObjs[i] && !impTaken('h' + i)) L.push(i); }); return L.length ? impPick(L) : -1; }
 function impTarget(k) {
-  if (k === 'feu' || k === 'colis') { const i = impHouse(); return i < 0 ? null : { key: 'h' + i, obj: cityObjs[i], fam: impPick(IMP_FAM) }; }
+  if (k === 'feu' || k === 'colis' || k === 'grippe') { const i = impHouse(); return i < 0 ? null : { key: 'h' + i, obj: cityObjs[i], fam: impPick(IMP_FAM) }; }
   if (k === 'four') return (S.fournees || 0) > 15 && !impTaken('oven') ? { key: 'oven', obj: oven } : null;
   if (k === 'chat') { const L = []; S.city.items.forEach((it, i) => { const D = it.t === 'd' && DECOS[it.k]; if (D && D.cat === 'nature' && D.fp[0] === 1 && cityObjs[i] && !impTaken('d' + i) && /arbre|tilleul|marronnier|platane|chene|chêne|cerisier|pommier|bouleau|magnolia|ginkgo|sapin|pin|peuplier|olivier|saule|judee|érable|erable/i.test(it.k + D.n)) L.push(i); }); if (!L.length) return null; const i = impPick(L); return { key: 'd' + i, obj: cityObjs[i], fam: impPick(IMP_FAM), chat: impPick(IMP_CHAT) }; }
   if (k === 'guepes') { const L = []; if (MOV.bistrot && MOV.bistrot.placed && !impTaken('bistrot')) L.push({ key: 'bistrot', obj: MOV.bistrot.objs[0].ob, nom: 'le bistrot de Gégé' }); if (superOpen() && !impTaken('superette')) L.push({ key: 'superette', obj: superG, nom: 'la supérette' });
     S.city.items.forEach((it, i) => { if (it.t === 'd' && BIZ[it.k] && /guinguette|cafe_parc/.test(it.k) && cityObjs[i] && !impTaken('b' + i)) L.push({ key: 'b' + i, obj: cityObjs[i], nom: BIZ[it.k].n.toLowerCase() }); }); return L.length ? impPick(L) : null; }
+  if (k === 'vol') { const L = []; if (MOV.bistrot && MOV.bistrot.placed && !impTaken('bistrot')) L.push({ key: 'bistrot', obj: MOV.bistrot.objs[0].ob, nom: 'le bistrot de Gégé' }); if (superOpen() && !impTaken('superette')) L.push({ key: 'superette', obj: superG, nom: 'la supérette' });
+    S.city.items.forEach((it, i) => { if (it.t === 'd' && BIZ[it.k] && cityObjs[i] && !impTaken('b' + i)) L.push({ key: 'b' + i, obj: cityObjs[i], nom: BIZ[it.k].n.toLowerCase() }); }); return L.length ? impPick(L) : null; }
   if (k === 'carte') { if (impTaken('carte')) return null; const at = posteOpen() ? posteG : MOV.mairie && MOV.mairie.placed ? mairie : shop; return { key: 'carte', obj: at, carte: impPick(IMP_CARTE) }; }
   return null;
 }
 function impSpawn() {
   const max = (S.pop || 0) >= 1000 ? 3 : 2; if (IMP.list.filter((I) => I.st !== 'done').length >= max) return false;
-  const ks = Object.keys(IMP_T).filter((k) => !IMP.list.some((I) => I.k === k && I.st !== 'done')); let tot = 0; ks.forEach((k) => { tot += IMP_T[k].w; });
+  const ks = Object.keys(IMP_T).filter((k) => !IMP.list.some((I) => I.k === k && I.st !== 'done') && (!IMP_T[k].need || IMP_T[k].need())); let tot = 0; ks.forEach((k) => { tot += IMP_T[k].w; });
   for (let tries = 0; tries < 6 && ks.length; tries++) { let r = Math.random() * tot, k = ks[0]; for (const q of ks) { r -= IMP_T[q].w; if (r <= 0) { k = q; break; } }
     const tg = impTarget(k); if (!tg) continue;
     const I = Object.assign({ id: ++IMP.seq, k, t0: now(), st: 'wait' }, tg); IMP.list.push(I); impFx(I); impLabel(I); impAnnounce(I); return true; }
   return false;
 }
 function impAnnounce(I) { const T = IMP_T[I.k], svcOk = T.svc === 'pomp' ? caserneOpen() : T.svc === 'poste' ? posteOpen() : true;
-  const where = I.k === 'feu' ? 'chez les ' + I.fam : I.k === 'four' ? 'au four de la boulangerie' : I.k === 'chat' ? 'le chat des ' + I.fam : I.k === 'guepes' ? 'à ' + I.nom : I.k === 'colis' ? 'pour les ' + I.fam : 'au courrier';
-  const head = { feu: '🔥 Au feu, ', four: '💨 Le four fume, ', chat: '🐱 Un chat perché : ', guepes: '🐝 Des guêpes ', colis: '📦 Un colis urgent ', carte: '💌 Une carte postale est arrivée ' }[I.k];
-  toast(head + where + ' !', I.k === 'carte' ? 'Touche la bulle 💌 pour la lire.' : svcOk ? 'Touche la bulle pour envoyer ' + (T.svc === 'pomp' ? 'les pompiers.' : 'Josette, la factrice.') : 'Touche la bulle : sans ' + (T.svc === 'pomp' ? 'caserne' : 'Poste') + ', c’est à toi de t’en occuper.'); buzz(60); }
+  const where = I.k === 'feu' ? 'chez les ' + I.fam : I.k === 'four' ? 'au four de la boulangerie' : I.k === 'chat' ? 'le chat des ' + I.fam : I.k === 'guepes' ? 'à ' + I.nom : I.k === 'colis' ? 'pour les ' + I.fam : I.k === 'vol' ? 'à ' + I.nom : I.k === 'grippe' ? 'chez les ' + I.fam : 'au courrier';
+  const head = { feu: '🔥 Au feu, ', four: '💨 Le four fume, ', chat: '🐱 Un chat perché : ', guepes: '🐝 Des guêpes ', colis: '📦 Un colis urgent ', carte: '💌 Une carte postale est arrivée ', vol: '👜 Au voleur ', grippe: '🤧 La grippe ' }[I.k];
+  toast(head + where + ' !', I.k === 'carte' ? 'Touche la bulle 💌 pour la lire.' : I.k === 'chat' && met('veterinaire') ? 'Paulette, la vétérinaire, arrive dans une minute. Tu peux aussi y aller toi-même.' : !T.svc ? 'Touche la bulle : personne au conseil ne s’en charge, c’est à toi de jouer.' : svcOk ? 'Touche la bulle pour envoyer ' + (T.svc === 'pomp' ? 'les pompiers.' : 'Josette, la factrice.') : 'Touche la bulle : sans ' + (T.svc === 'pomp' ? 'caserne' : 'Poste') + ', c’est à toi de t’en occuper.'); buzz(60); }
 
 /* ---- ce qu'on voit sur place ---- */
 const IMPG = { flame: new THREE.ConeGeometry(0.5, 1.9, 6), puff: new THREE.IcosahedronGeometry(0.6, 0), bee: new THREE.SphereGeometry(0.06, 5, 4), box: new THREE.BoxGeometry(0.5, 0.4, 0.5) };
@@ -6322,17 +6346,18 @@ function impLabel(I) { let l = IMP.labs.find((q) => !q.busy); if (!l) { l = labe
 function impClear(I) { I.st = 'done'; if (I.fx) { scene.remove(I.fx); I.fx = null; } if (I.lab) { setLabel(I.lab, '', ''); I.lab.busy = 0; I.lab.act = null; I.lab = null; } }
 
 /* ---- la feuille qui s'ouvre quand on touche la bulle ---- */
-function impSvc(T) { if (T.svc === 'pomp') { const M = MOV.caserne; if (!M || !M.placed) return { ok: false, s: 'Construis la caserne des pompiers (Construire › Bâtiments, niveau 17).' }; if (!S.hired.fernand) return { ok: false, s: 'Embauche le capitaine Fernand dans « Améliorer ».' }; if (IMP.truck && IMP.truck.busy) return { ok: false, s: 'Le camion est déjà en intervention. Il sera libre dans un instant.' }; return { ok: true, s: 'Le capitaine Fernand file avec le camion rouge. Récompense complète.' }; }
-  if (T.svc === 'poste') { const M = MOV.poste; if (!M || !M.placed) return { ok: false, s: 'Construis la Poste (Construire › Bâtiments, niveau 10).' }; if (!S.hired.josette) return { ok: false, s: 'Embauche Josette, la factrice, dans « Améliorer ».' }; if (IMP.bike && IMP.bike.busy) return { ok: false, s: 'Josette est déjà en tournée. Elle sera libre dans un instant.' }; return { ok: true, s: 'Josette livre à vélo. Récompense complète.' }; }
+function impSvc(T) { if (T.svc === 'pomp') { const M = MOV.caserne; if (!M || !M.placed) return { ok: false, s: 'Construis la caserne des pompiers (Construire › Bâtiments, niveau 17).' }; if (!S.hired.fernand) return { ok: false, s: 'Nomme un pompier au conseil municipal (touche la mairie).' }; if (IMP.truck && IMP.truck.busy) return { ok: false, s: 'Le camion est déjà en intervention. Il sera libre dans un instant.' }; return { ok: true, s: 'Le capitaine Fernand file avec le camion rouge. Récompense complète.' }; }
+  if (T.svc === 'poste') { const M = MOV.poste; if (!M || !M.placed) return { ok: false, s: 'Construis la Poste (Construire › Bâtiments, niveau 10).' }; if (!S.hired.josette) return { ok: false, s: 'Nomme une factrice au conseil municipal (touche la mairie).' }; if (IMP.bike && IMP.bike.busy) return { ok: false, s: 'Josette est déjà en tournée. Elle sera libre dans un instant.' }; return { ok: true, s: 'Josette livre à vélo. Récompense complète.' }; }
   return { ok: false, s: '' }; }
 function impOpen(I) { if (I.st !== 'wait') { toast(I.st === 'go' ? 'Les secours sont en route' : 'C’est en cours', 'Encore un instant.'); return; } const T = IMP_T[I.k];
   if (I.k === 'carte') { const [who, txt] = I.carte; openSheet(T.t, 'De la part de ' + who + ' :', [{ t: txt, s: posteOpen() ? 'Josette l’a déposée avec le sourire. Les habitants sont ravis.' : 'Les habitants sont ravis de ces nouvelles.', btn: 'Merci !', ok: true, run: () => { closeSheet(); impDone(I, posteOpen() ? 'svc' : 'moi'); } }]); return; }
   const left = Math.max(0, I.t0 + T.exp - now()), tgt = I.k === 'feu' ? 'Chez les ' + I.fam + ', la cheminée s’est embrasée. Tant que le feu brûle, la maison ne paie plus de loyer.' : I.k === 'four' ? 'Une fumée noire sort du four : impossible d’enfourner tant qu’il fume. Dans ' + clock(left) + ', la fournée en cours sera perdue.'
-    : I.k === 'chat' ? I.chat + ', le chat des ' + I.fam + ', est coincé tout en haut de l’arbre et miaule à fendre l’âme.' : I.k === 'guepes' ? 'Un nid de guêpes sous l’auvent de ' + I.nom + ' : les clients fuient, la caisse rapporte moitié moins.' : 'Un colis pour la famille ' + I.fam + ' attend à la mairie. Ils l’attendent avec impatience !';
-  const sv = impSvc(T);
-  openSheet(T.t, tgt + (I.k !== 'four' ? ' Il reste ' + clock(left) + '.' : ''), [
+    : I.k === 'chat' ? I.chat + ', le chat des ' + I.fam + ', est coincé tout en haut de l’arbre et miaule à fendre l’âme.' : I.k === 'guepes' ? 'Un nid de guêpes sous l’auvent de ' + I.nom + ' : les clients fuient, la caisse rapporte moitié moins.' : I.k === 'vol' ? 'Un pickpocket rôde devant ' + I.nom + ' : les clients se méfient, la caisse rapporte moitié moins.' : I.k === 'grippe' ? 'Toute la famille ' + I.fam + ' est au lit avec la grippe : la maison ne paie plus de loyer.' : 'Un colis pour la famille ' + I.fam + ' attend à la mairie. Ils l’attendent avec impatience !';
+  const sv = impSvc(T), oo = [
     { t: T.svc === 'pomp' ? '🚒 Appeler les pompiers' : '📮 Confier à Josette', s: sv.s, btn: sv.ok ? 'Appeler' : '🔒', ok: sv.ok, run: () => { closeSheet(); impSend(I); } },
-    { t: T.self, s: T.selfS, btn: 'J’y vais', ok: true, run: () => { closeSheet(); impSelf(I); } } ]); }
+    { t: T.self, s: T.selfS + (T.svc === 'pomp' && !met('pompier') ? ' Sans pompier au conseil, ça prend 3 fois plus de temps.' : ''), btn: 'J’y vais', ok: true, run: () => { closeSheet(); impSelf(I); } } ];
+  if (!T.svc) oo.shift();
+  openSheet(T.t, tgt + (I.k !== 'four' ? ' Il reste ' + clock(left) + '.' : ''), oo); }
 
 /* ---- les secours : le camion rouge, le vélo jaune ---- */
 function impTruckMake() { const g = new THREE.Group(); box(1.7, 1.2, 3.8, '#C8102E', 0, 0.35, -0.2, g); box(1.7, 1.0, 1.3, '#C8102E', 0, 0.9, 1.15, g); box(1.5, 0.45, 0.06, '#BFE3F2', 0, 1.35, 1.82, g);
@@ -6358,40 +6383,43 @@ function impSend(I) { const T = IMP_T[I.k], pomp = T.svc === 'pomp'; let v = pom
   else impRoute(v, hx, hz, tx, tz, () => impArrive(I, v, hx, hz)); }
 function impArrive(I, v, hx, hz) { I.st = 'work'; I.workEnd = now() + (I.k === 'colis' ? 1200 : 4000); I.veh = v; I.back = [hx, hz]; if (I.fx && I.k === 'colis') I.fx.visible = true; }
 function impSelf(I) { I.st = 'walk'; I.who = 'moi'; const [tx, tz] = impNear(I); setLabel(I.lab, '🚶 J’arrive…', 'timer');
-  goTo(tx, tz, 1.4, () => { I.st = 'work'; I.workEnd = now() + (I.k === 'colis' ? 1500 : 6000); if (I.fx && I.k === 'colis') I.fx.visible = true; });
+  goTo(tx, tz, 1.4, () => { I.st = 'work'; I.workEnd = now() + (I.k === 'colis' ? 1500 : 6000) * (IMP_T[I.k].svc === 'pomp' && !met('pompier') ? 3 : 1); if (I.fx && I.k === 'colis') I.fx.visible = true; });
   if (!QUIET) floatAt(player, IMP_T[I.k].self.split(' ')[0] + ' J’y vais !'); }
 
 /* ---- la fin d'un imprévu ---- */
 function impDone(I, how) { const T = IMP_T[I.k], pop = S.pop || 0, f = how === 'svc' ? 1 : 0.6;
-  const coins = Math.round((40 + 0.35 * pop) * f), xp = Math.round((25 + 0.04 * pop) * f); impClear(I);
-  gain(xp, coins); S.renom = (S.renom || 0) + (how === 'svc' ? 2 : 1); const C2 = S.inter || (S.inter = {}); C2[I.k] = (C2[I.k] || 0) + 1; C2[how] = (C2[how] || 0) + 1; dirty = true;
+  const coins = Math.round((40 + 0.35 * pop) * f * MK('impGain')), xp = Math.round((25 + 0.04 * pop) * f); impClear(I);
+  gain(xp, coins); S.renom = (S.renom || 0) + (how === 'svc' ? 2 : 1); moralHit(how === 'svc' ? 3 : 1); const C2 = S.inter || (S.inter = {}); C2[I.k] = (C2[I.k] || 0) + 1; C2[how] = (C2[how] || 0) + 1; dirty = true;
   SFX.coin(); try { floatAt(I.obj, '+' + coins + ' ' + C); } catch (e) {} burst(I.top[0], I.top[1] + 0.5, I.top[2], ['#E3A73C', '#FFFDF8', '#BFE3F2'], 14, 4);
   const msg = { feu: ['🔥 Le feu est éteint', how === 'svc' ? 'Le capitaine Fernand range la lance : « Pensez à faire ramoner ! »' : 'Les voisins t’applaudissent : la chaîne des seaux a sauvé la maison des ' + I.fam + '.'],
     four: ['💨 Le four est sauvé', 'La fumée retombe : on peut de nouveau enfourner.'], chat: ['🐱 ' + I.chat + ' est sauvé', 'Les ' + I.fam + ' le serrent dans leurs bras. Il ronronne déjà.'],
-    guepes: ['🐝 Le nid est parti', 'Les clients reviennent s’attabler.'], colis: ['📦 Colis livré', 'Les ' + I.fam + ' ouvrent le paquet en riant : c’est le cadeau de la grand-mère !'], carte: ['💌 Quelle belle carte', 'Elle rejoint le tableau d’affichage de la mairie.'] }[I.k];
+    guepes: ['🐝 Le nid est parti', 'Les clients reviennent s’attabler.'], colis: ['📦 Colis livré', 'Les ' + I.fam + ' ouvrent le paquet en riant : c’est le cadeau de la grand-mère !'], carte: ['💌 Quelle belle carte', 'Elle rejoint le tableau d’affichage de la mairie.'], vol: ['👜 Voleur rattrapé', 'Le sac est rendu à sa propriétaire. Un gendarme au conseil t’aurait épargné la course.'], grippe: ['🤧 Les ' + I.fam + ' vont mieux', 'La tisane a fait des miracles. Une infirmière au conseil éviterait ces épidémies.'] }[I.k];
   toast(msg[0] + ' · +' + coins + ' ' + C, msg[1]); }
-function impExpire(I) { const n = now(); impClear(I); dirty = true;
-  if (I.k === 'feu') { const i = +I.key.slice(1), it = S.city.items[i]; if (it) it.rep = n + 240000; toast('🔥 Les voisins ont éteint le feu', 'Mais la maison des ' + I.fam + ' doit être réparée : 4 minutes sans loyer. La caserne aurait été plus rapide.'); }
+function impExpire(I) { const n = now(); impClear(I); dirty = true; if (I.k !== 'carte') moralHit(-6);
+  if (I.k === 'feu') { const i = +I.key.slice(1), it = S.city.items[i]; const rm = met('pompier') ? 4 : 8; if (it) it.rep = n + rm * 60000; toast('🔥 Les voisins ont éteint le feu', 'Mais la maison des ' + I.fam + ' doit être réparée : ' + rm + ' minutes sans loyer.' + (met('pompier') ? ' Le camion aurait été plus rapide.' : ' Sans pompier, les dégâts sont plus lourds.')); }
   else if (I.k === 'four') { if (S.oven && n < S.oven.end) { S.oven = null; toast('💨 La fournée est perdue', 'Le four a trop fumé : les baguettes sont brûlées. Le four est de nouveau libre.'); } else toast('💨 Le four a fini de fumer', 'On peut de nouveau enfourner.'); }
   else if (I.k === 'chat') toast('🐱 ' + I.chat + ' est redescendu tout seul', 'Vexé, il boude sur le perron des ' + I.fam + '.');
   else if (I.k === 'guepes') toast('🐝 Les guêpes sont parties', 'Elles ont fini par s’en aller toutes seules.');
-  else if (I.k === 'colis') toast('📦 Le colis est reparti', 'Personne ne l’a livré : il retourne à l’expéditeur.'); }
+  else if (I.k === 'colis') toast('📦 Le colis est reparti', 'Personne ne l’a livré : il retourne à l’expéditeur.');
+  else if (I.k === 'vol') toast('👜 Le voleur s’est envolé', 'Les habitants s’en plaignent à la mairie.');
+  else if (I.k === 'grippe') { const i = +I.key.slice(1), it = S.city.items[i]; if (it) it.rep = n + 180000; toast('🤧 La grippe s’éternise', 'Les ' + I.fam + ' restent au lit 3 minutes de plus. Les habitants réclament une infirmière.'); } }
 
 /* ---- la boucle : appelée à chaque image par 4-boucle.js ---- */
 function tickImp(dt) { const n = now(), t = n / 1000;
   impVehTick(IMP.truck, dt); impVehTick(IMP.bike, dt);
   for (const I of IMP.list) { if (I.st === 'done') continue; impFxTick(I, t);
-    if (I.st === 'walk' && !P.goal) { I.st = 'wait'; setLabel(I.lab, IMP_T[I.k].lab, 'warn imp'); } /* le boulanger a été appelé ailleurs en chemin */
+    if (I.st === 'walk' && !P.goal) { const [tx, tz] = impNear(I); I.tries = (I.tries || 0) + 1; if (Math.hypot(player.position.x - tx, player.position.z - tz) < 7 || I.tries >= 2) { I.st = 'work'; I.workEnd = n + 6000 * (IMP_T[I.k].svc === 'pomp' && !met('pompier') ? 3 : 1); } else { I.st = 'wait'; setLabel(I.lab, IMP_T[I.k].lab, 'warn imp'); } } /* lieu difficile d'accès : les voisins aident (rapport de Camille) ; appelé ailleurs : on attend */
+    if (I.st === 'wait' && I.k === 'chat' && met('veterinaire') && n > I.t0 + 60000) { impDone(I, 'svc'); toast('🐾 Paulette a fait descendre le chat', 'La vétérinaire du village l’a attiré avec une sardine.'); continue; }
     if (I.st === 'wait' && n > I.t0 + IMP_T[I.k].exp) { impExpire(I); continue; }
     if (I.st === 'work') { if (Math.random() < dt * 7 && I.k !== 'colis' && I.k !== 'carte') burst(I.top[0], I.top[1] + 0.3, I.top[2], I.k === 'guepes' ? ['#DDDDDD', '#FFFFFF'] : ['#BFE3F2', '#FFFFFF', '#7FC4E8'], 3, 2);
       if (n >= I.workEnd) { const v = I.veh; impDone(I, I.who === 'svc' ? 'svc' : 'moi'); if (v) { const b = I.back; impRoute(v, v.g.position.x, v.g.position.z, b[0], b[1], () => { v.g.visible = false; v.busy = false; }); } } } }
   IMP.list = IMP.list.filter((I) => I.st !== 'done');
-  if (!S.started || S.over || VISIT.on || BUILD || (S.q || 0) < 8 || level() < 12) return;
+  if (!S.started || S.over || VISIT.on || BUILD || level() < 12 || ((S.q || 0) < 8 && level() < 15)) return; /* une quête du début oubliée ne bloque plus les imprévus (banc d'essai, 29/11/2026) */
   IMP.t += dt; if (IMP.t < IMP.next) return; IMP.t = 0; IMP.next = (360 + Math.random() * 240) * ((S.pop || 0) > 800 ? 0.8 : 1); impSpawn(); }
 
 /* ---- la caserne : la feuille du capitaine ---- */
 function impCaserne() { const C2 = S.inter || {}, act = IMP.list.filter((I) => I.st !== 'done' && IMP_T[I.k].svc === 'pomp');
-  openSheet('🚒 La caserne des pompiers', caserneOpen() ? 'Le capitaine Fernand : « Toujours prêts ! » ' + (IMP.truck && IMP.truck.busy ? 'Le camion est en intervention.' : 'Le camion est à la caserne.') : 'Embauche le capitaine Fernand dans « Améliorer » pour ouvrir la caserne.',
+  openSheet('🚒 La caserne des pompiers', caserneOpen() ? 'Le capitaine Fernand : « Toujours prêts ! » ' + (IMP.truck && IMP.truck.busy ? 'Le camion est en intervention.' : 'Le camion est à la caserne.') : 'Nomme un pompier au conseil municipal (touche la mairie) pour ouvrir la caserne.',
     act.length ? act.map((I) => ({ t: IMP_T[I.k].t, s: I.st === 'wait' ? 'En attente des secours.' : 'En cours.', btn: 'Voir', ok: I.st === 'wait', run: () => { closeSheet(); impOpen(I); } }))
       : [{ t: '✅ Rien à signaler', s: 'Feux éteints : ' + (C2.feu || 0) + ' · chats sauvés : ' + (C2.chat || 0) + ' · nids de guêpes : ' + (C2.guepes || 0) + ' · fours sauvés : ' + (C2.four || 0) + '.', btn: 'OK', ok: true, run: closeSheet }]); }
 
@@ -6416,13 +6444,328 @@ function unlockSheet() { const lv = level(), L = lvUnlockList(), next = L.filter
   h += '<div class="unl-l"><b>🚨 Carnet des interventions</b>' + (tot ? '<span>🔥 Feux éteints : ' + (C2.feu || 0) + '</span><span>💨 Fours sauvés : ' + (C2.four || 0) + '</span><span>🐱 Chats sauvés : ' + (C2.chat || 0) + '</span><span>🐝 Nids de guêpes : ' + (C2.guepes || 0) + '</span><span>📦 Colis livrés : ' + (C2.colis || 0) + '</span><span>💌 Cartes postales : ' + (C2.carte || 0) + '</span><span>🚒 Par les secours : ' + (C2.svc || 0) + ' · 🧑 par toi : ' + (C2.moi || 0) + '</span>' : '<span>Aucune intervention pour l’instant' + (lv < 12 ? ' : les imprévus commencent au niveau 12.' : '.') + '</span>') + '</div>';
   el.innerHTML = h; openSheet('🔓 Prochains déblocages', 'Chaque niveau ouvre de nouvelles choses à bâtir.', [{ t: 'Continuer', s: 'Gagne de l’expérience en faisant vivre le village.', btn: 'OK', ok: true, run: closeSheet }], null, el); }
 
+/* ---------------- boutique, publicités, confidentialité (semaine 1 vers les stores, 28/11/2026) ----------------
+   Dans l'app (Capacitor, iOS et Android) : vrais achats par RevenueCat, vraies pubs récompensées par AdMob, consentement RGPD
+   (formulaire Google UMP pour les pubs, notre propre choix pour les statistiques) et autorisation de suivi Apple (ATT).
+   Dans le navigateur (lien public des testeurs) : rien n'est débité, la pub est un compte à rebours d'essai.
+   Les clés vides de CONF se remplissent quand les comptes Apple, Google, RevenueCat, AdMob et Firebase existent :
+   tant qu'une clé manque, l'app se comporte comme le navigateur pour cette partie-là (jamais de plantage). */
+const APP = (() => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } })();
+const PLAT = (() => { try { return APP ? window.Capacitor.getPlatform() : 'web'; } catch (e) { return 'web'; } })();
+const PLUG = (n) => { try { if (/^Firebase/.test(n) && !CONF.firebase) return null; return APP && window.Capacitor.Plugins ? window.Capacitor.Plugins[n] || null : null; } catch (e) { return null; } };
+const CONF = {
+  rc: { ios: '', android: '' },                      // clés publiques RevenueCat (appl_… / goog_…)
+  ad: { ios: '', android: '' },                      // identifiants des blocs « pub récompensée » AdMob
+  adTest: true,                                      // pubs de test Google tant que l'app n'est pas validée
+  firebase: false,                                   // true une fois GoogleService-Info.plist et google-services.json ajoutés (sinon l'app planterait)
+  privacy: 'https://meta-h777.github.io/petite-france/confidentialite.html',
+};
+/* la cagnotte (Fondation du patrimoine ou autre) reste cachée tant qu'une convention n'est pas signée :
+   sans pourcentage précis et sans convention écrite, l'annoncer serait une pratique commerciale trompeuse. */
+const CAUSE = { on: false, nom: '', pct: 0 };
+const PRODUITS = {
+  pass: { id: 'pf_pass_saison', ent: 'pass', euro: 9.99 },     // abonnement de 3 mois (droit « pass » chez RevenueCat)
+  starter: { id: 'pf_pack_depart', euro: 1.99 },               // achat unique
+};
+const STORE = { ready: false, prods: {}, busy: false };
+
+function storeInit() {
+  if (!APP) return; const P = PLUG('Purchases'), key = CONF.rc[PLAT]; if (!P || !key) return;
+  Promise.resolve(P.configure({ apiKey: key })).then(() => storeSync()).then(() => P.getProducts({ productIdentifiers: Object.values(PRODUITS).map((p) => p.id) }))
+    .then((r) => { (r && r.products || []).forEach((p) => { STORE.prods[p.identifier] = p; }); STORE.ready = true; storePrices(); }).catch((e) => track('erreur_boutique', { m: String(e && e.message || e).slice(0, 90) }));
+}
+function storeSync() { const P = PLUG('Purchases'); if (!P) return Promise.resolve();
+  return P.getCustomerInfo().then((r) => storeApply(r && (r.customerInfo || r))).catch(() => {}); }
+function storeApply(ci) { if (!ci || !ci.entitlements) return; const e = ci.entitlements.active || {};
+  const was = !!S.pass; S.pass = !!e[PRODUITS.pass.ent]; if (S.pass) S.passUntil = e[PRODUITS.pass.ent].expirationDate || ''; if (was !== S.pass) dirty = true;
+  if ((ci.allPurchasedProductIdentifiers || []).indexOf(PRODUITS.starter.id) >= 0 && !S.starter) { S.starter = true; dirty = true; } }
+function storePrices() { document.querySelectorAll('[data-buy]').forEach((b) => { const P = PRODUITS[b.getAttribute('data-buy')], p = P && STORE.prods[P.id]; if (!p) return;
+  const t = b.closest('.item') && b.closest('.item').querySelector('b'); if (t && p.priceString) t.textContent = t.textContent.replace(/\d+,\d+ ?€/, p.priceString); }); }
+/* acheter : renvoie une promesse vraie si l'achat est fait (ou, dans le navigateur, simulé) */
+function storeBuy(it) {
+  const P = PRODUITS[it]; if (!P) return Promise.resolve(false);
+  const RC = PLUG('Purchases');
+  if (!APP || !RC || !CONF.rc[PLAT]) { toast('Merci !', 'Version d’essai : rien n’est débité (' + euros(P.euro) + ').'); S.spent += P.euro; dirty = true; record(it, P.euro); return Promise.resolve(true); }
+  const prod = STORE.prods[P.id]; if (!prod) { toast('Boutique indisponible', 'Vérifie ta connexion, puis réessaie dans un instant.'); storeInit(); return Promise.resolve(false); }
+  if (STORE.busy) return Promise.resolve(false); STORE.busy = true;
+  return RC.purchaseStoreProduct({ product: prod }).then((r) => { STORE.busy = false; storeApply(r && r.customerInfo); S.spent += P.euro; dirty = true; track('achat', { item: it, euro: P.euro }); return true; })
+    .catch((e) => { STORE.busy = false; if (e && (e.userCancelled || /cancel/i.test(String(e.code || e.message || '')))) return false; toast('Achat non abouti', 'Rien n’a été débité. Réessaie plus tard.'); track('erreur_achat', { item: it, m: String(e && (e.code || e.message) || e).slice(0, 90) }); return false; });
+}
+function storeRestore() { const RC = PLUG('Purchases'); if (!RC || !CONF.rc[PLAT]) return toast('Restaurer mes achats', 'Disponible dans l’app sur ton téléphone.');
+  RC.restorePurchases().then((r) => { storeApply(r && (r.customerInfo || r)); toast('Achats restaurés', S.pass ? 'Ton Pass de saison est actif.' : 'Aucun achat à restaurer sur ce compte.'); }).catch(() => toast('Restaurer mes achats', 'Impossible pour le moment. Réessaie plus tard.')); }
+
+/* ---------------- pubs récompensées : toujours choisies, jamais forcées ---------------- */
+const ADS = { ready: false, loading: false, cb: null, got: false };
+function adsInit() { const A = PLUG('AdMob'); if (!A || !CONF.ad[PLAT]) return;
+  Promise.resolve(A.initialize({ initializeForTesting: CONF.adTest })).then(() => { ADS.ready = true; adLoad();
+    A.addListener('onRewardedVideoAdReward', () => { ADS.got = true; });
+    A.addListener('onRewardedVideoAdDismissed', () => { const cb = ADS.cb, got = ADS.got; ADS.cb = null; ADS.got = false; adLoad(); if (got && cb) cb(); else if (!got) toast('Pub interrompue', 'La récompense arrive seulement si la pub va jusqu’au bout.'); });
+  }).catch(() => {}); }
+function adLoad() { const A = PLUG('AdMob'); if (!A || !ADS.ready || ADS.loading) return; ADS.loading = true;
+  Promise.resolve(A.prepareRewardVideoAd({ adId: CONF.ad[PLAT], isTesting: CONF.adTest, npa: !PRIV.ads })).then(() => { ADS.loading = false; ADS.loaded = true; }).catch(() => { ADS.loading = false; ADS.loaded = false; }); }
+/* montre une pub et appelle done() si elle a été vue jusqu'au bout */
+function adShow(done) {
+  const A = PLUG('AdMob');
+  if (A && ADS.ready) { if (!ADS.loaded) { adLoad(); return toast('Pas de pub pour le moment', 'Réessaie dans une minute.'); }
+    ADS.cb = () => { track('pub', {}); done(); }; ADS.got = false; ADS.loaded = false; Promise.resolve(A.showRewardVideoAd()).catch(() => { ADS.cb = null; adLoad(); toast('Pas de pub pour le moment', 'Réessaie dans une minute.'); }); return; }
+  // navigateur, ou app sans identifiant AdMob : compte à rebours d'essai
+  $('admodal').hidden = false; let n = 5; $('ad-n').textContent = n;
+  const iv = setInterval(() => { n--; $('ad-n').textContent = n; if (n <= 0) { clearInterval(iv); $('admodal').hidden = true; record('ad', 0); done(); } }, 1000);
+}
+
+/* ---------------- confidentialité : statistiques seulement avec accord, pubs personnalisées selon le formulaire Google ---------------- */
+const PRIVK = 'petitefrance-vie-privee';
+const PRIV = (() => { try { return JSON.parse(localStorage.getItem(PRIVK) || 'null') || { asked: false, stats: false, ads: false }; } catch (e) { return { asked: false, stats: false, ads: false }; } })();
+function privSave() { try { localStorage.setItem(PRIVK, JSON.stringify(PRIV)); } catch (e) {} try { const N = PLUG('Preferences'); if (N) N.set({ key: PRIVK, value: JSON.stringify(PRIV) }).catch(() => {}); } catch (e) {} }
+function privApply() { const FA = PLUG('FirebaseAnalytics'), FC = PLUG('FirebaseCrashlytics');
+  try { if (FA) FA.setEnabled({ enabled: !!PRIV.stats }).catch(() => {}); } catch (e) {} try { if (FC) FC.setEnabled({ enabled: !!PRIV.stats }).catch(() => {}); } catch (e) {} }
+/* au premier lancement de l'app : notre question (statistiques), puis le formulaire Google pour les pubs (UMP), puis l'autorisation Apple (ATT) */
+function privFirst(next) {
+  if (!APP || PRIV.asked) { privApply(); return next && next(); }
+  const box = document.createElement('div'); box.className = 'privbox';
+  box.innerHTML = '<p>Petite France ne vend pas tes données. Avec ton accord, le jeu envoie des <b>statistiques anonymes</b> (temps de jeu, étapes atteintes, plantages) qui nous aident à l’améliorer. Tu peux changer d’avis à tout moment : ☰ Plus → Confidentialité.</p><p><a href="' + CONF.privacy + '" target="_blank" rel="noopener">Lire la politique de confidentialité</a></p>';
+  openSheet('🔒 Ta vie privée', 'Une seule question, promis.', [
+    { t: '✅ J’accepte les statistiques', s: 'Anonymes, pour améliorer le jeu.', btn: 'Accepter', ok: true, run: () => { PRIV.stats = true; PRIV.asked = true; privSave(); privApply(); closeSheet(); adsConsent(next); } },
+    { t: 'Non merci', s: 'Le jeu marche exactement pareil.', btn: 'Refuser', ok: true, run: () => { PRIV.stats = false; PRIV.asked = true; privSave(); privApply(); closeSheet(); adsConsent(next); } } ], null, box);
+  $('sheet').style.zIndex = '9';
+}
+function adsConsent(next) { const A = PLUG('AdMob'); const go = () => { adsInit(); next && next(); };
+  if (!A || !CONF.ad[PLAT]) return go();
+  Promise.resolve(A.requestConsentInfo()).then((ci) => (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED' ? A.showConsentForm() : ci))
+    .then((ci) => { PRIV.ads = !ci || ci.status !== 'REQUIRED'; privSave(); return PLAT === 'ios' ? A.trackingAuthorizationStatus().then((s) => (s && s.status === 'notDetermined' ? A.requestTrackingAuthorization() : null)) : null; })
+    .catch(() => {}).then(go); }
+function privSheet() {
+  const box = document.createElement('div'); box.className = 'privbox';
+  box.innerHTML = '<p>Statistiques anonymes : <b>' + (PRIV.stats ? 'acceptées' : 'refusées') + '</b>. Ta partie est enregistrée sur ton appareil ; rien n’est revendu.</p><p><a href="' + CONF.privacy + '" target="_blank" rel="noopener">Politique de confidentialité</a></p>';
+  const opts = [{ t: PRIV.stats ? '🚫 Refuser les statistiques' : '✅ Accepter les statistiques', s: 'Tu peux changer d’avis quand tu veux.', btn: 'Changer', ok: true, run: () => { PRIV.stats = !PRIV.stats; PRIV.asked = true; privSave(); privApply(); closeSheet(); privSheet(); } }];
+  const A = PLUG('AdMob'); if (A && CONF.ad[PLAT]) opts.push({ t: '📺 Choix pour les publicités', s: 'Le formulaire de consentement de Google.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); Promise.resolve(A.showConsentForm()).catch(() => {}); } });
+  if (APP) opts.push({ t: '♻️ Restaurer mes achats', s: 'Après un changement de téléphone.', btn: 'Restaurer', ok: true, run: () => { closeSheet(); storeRestore(); } });
+  openSheet('🔒 Confidentialité', 'Tes choix, à tout moment.', opts, null, box);
+}
+
+/* ---------------- statistiques et plantages (Firebase, seulement avec accord) ---------------- */
+function track(name, params) { if (!PRIV.stats) return; const FA = PLUG('FirebaseAnalytics'); if (!FA) return;
+  try { FA.logEvent({ name, params: Object.assign({ niveau: level(), habitants: Math.floor(S.pop || 0) }, params || {}) }).catch(() => {}); } catch (e) {} }
+function crash(where, e) { if (!PRIV.stats) return; const FC = PLUG('FirebaseCrashlytics'); if (!FC) return;
+  try { FC.recordException({ message: String(where) + ' : ' + String(e && e.message || e).slice(0, 300) }).catch(() => {}); } catch (x) {} }
+window.addEventListener('error', (ev) => crash('erreur', ev.error || ev.message));
+window.addEventListener('unhandledrejection', (ev) => crash('promesse', ev.reason));
+
+/* ---------------- ce que l'app change à la page ---------------- */
+function appPage() {
+  if (!CAUSE.on) { // pas de cagnotte affichée sans convention signée
+    const cp = $('cause-pill'); if (cp) cp.style.display = 'none'; /* gardée dans la page : la boucle y écrit encore */
+    document.querySelectorAll('[data-cause]').forEach((el) => el.remove());
+  }
+  if (APP) { document.body.classList.add('app');
+    document.querySelectorAll('.mode[data-mode="comp"], #fast-row').forEach((el) => { el.hidden = true; }); // Coup de feu et mode présentation : pas dans l'app pour la sortie
+    const fs = $('fast'); if (fs) fs.checked = false; }
+  const k = document.querySelector('#start .kick'); if (k) k.textContent = APP ? 'Bienvenue au village' : 'Version d’essai · titre provisoire';
+  const rb = $('b-restore-buy'); if (rb) { rb.hidden = !APP; rb.addEventListener('click', storeRestore); }
+  if (APP) setTimeout(() => privFirst(), 900);
+}
+appPage(); storeInit(); privApply();
+
+/* ---------------- les métiers du village : le conseil municipal (Romain, 28/11/2026 : « en fonction des métiers qu'on choisit, la partie prend une autre tournure ») ----------------
+   20 métiers, au plus 8 places au conseil, ouvertes par paliers d'habitants. L'avantage vient du métier nommé, l'inconvénient du métier absent
+   (imprévus sans solution rapide, doléances à la mairie). Jamais de destruction ni de défaite. Remplacer un métier : aux élections, une fois par jour.
+   Le moral du village (0-100) relie tout : métiers, imprévus, beauté ; il fait varier les habitants qui restent (±15 %) et les loyers (±10 %).
+   Voir BIBLE.md, sections 4 et 5. */
+const METIERS = [
+  { id: 'pompier', fam: 'secours', ic: '🚒', n: 'Pompier', who: 'le capitaine Fernand', bon: 'Le camion rouge éteint les feux, sauve le four, les chats et chasse les guêpes (avec la caserne).', sans: 'Chaîne des seaux 3 fois plus longue, et 8 min de réparation après un feu au lieu de 4.' },
+  { id: 'gendarme', fam: 'secours', ic: '👮', n: 'Gendarme', who: 'l’adjudant Morel', bon: 'Plus aucun vol, et les imprévus rapportent 25 % de plus.', sans: 'Des vols à la tire vident à moitié la caisse des commerces.' },
+  { id: 'infirmiere', fam: 'secours', ic: '🩺', n: 'Infirmière', who: 'Sœur Agathe', bon: 'Personne ne tombe malade, et 3 % d’habitants en plus.', sans: 'La grippe : une maison malade ne paie plus son loyer.' },
+  { id: 'veterinaire', fam: 'secours', ic: '🐾', n: 'Vétérinaire', who: 'Paulette', bon: 'Les bêtes de la ferme produisent 20 % de plus, et elle fait descendre les chats perchés en 1 minute.', sans: 'Les chats restent perchés jusqu’à ce qu’on s’en occupe.' },
+  { id: 'paysagiste', fam: 'beaute', ic: '🌷', n: 'Paysagiste', who: 'Colette', bon: 'Arbres, jardins et parc : +30 % de beauté. Fleurir une maison coûte 30 % de moins.', sans: '' },
+  { id: 'tailleur', fam: 'beaute', ic: '🪨', n: 'Tailleur de pierre', who: 'Tonin', bon: 'Chantiers de maisons 15 % plus courts, monuments +20 % de beauté.', sans: '' },
+  { id: 'ferronnier', fam: 'beaute', ic: '⚒️', n: 'Ferronnier', who: 'Jacques', bon: 'Bancs, lampadaires, fontaines et clôtures : +30 % de beauté.', sans: '' },
+  { id: 'cantonnier', fam: 'beaute', ic: '🧹', n: 'Cantonnier', who: 'Bébert', bon: 'Des rues propres : +3 % de beauté.', sans: 'Au-delà de 600 habitants, les papiers gras coûtent 5 % de beauté.' },
+  { id: 'cafetier', fam: 'commerce', ic: '☕', n: 'Cafetier', who: 'Gégé', bon: 'Bistrot, guinguettes et café du parc : +30 %.', sans: '' },
+  { id: 'epiciere', fam: 'commerce', ic: '🧺', n: 'Épicière', who: 'Huguette', bon: 'La supérette rapporte 35 % de plus.', sans: '' },
+  { id: 'marchande', fam: 'commerce', ic: '🥕', n: 'Marchande des quatre saisons', who: 'Nadia', bon: 'Le marché rapporte 20 % de plus.', sans: '' },
+  { id: 'boucher', fam: 'commerce', ic: '🥩', n: 'Boucher-charcutier', who: 'Roger', bon: 'Les commandes livrées rapportent 50 % de plus.', sans: '' },
+  { id: 'fromagere', fam: 'commerce', ic: '🧀', n: 'Fromagère', who: 'Ginette', bon: 'Gâteaux et pulls vendus 25 % plus cher.', sans: '' },
+  { id: 'agriculteur', fam: 'terroir', ic: '🚜', n: 'Agriculteur', who: 'Gilbert', bon: 'Les grandes cultures rapportent 30 % de plus.', sans: '' },
+  { id: 'vigneron', fam: 'terroir', ic: '🍇', n: 'Vigneron', who: 'Augustin', bon: 'Les fêtes embellissent le village 2 fois plus longtemps et donnent 50 % de renommée en plus ; guinguettes +15 %.', sans: '' },
+  { id: 'apicultrice', fam: 'terroir', ic: '🐝', n: 'Apicultrice', who: 'Lili', bon: 'Loyers +5 %, et +10 % avec la paysagiste : le miel d’un village fleuri.', sans: '' },
+  { id: 'pecheur', fam: 'terroir', ic: '🎣', n: 'Pêcheur', who: 'Pierrot', bon: 'Bords de l’eau +30 % de beauté, commerces au bord de l’eau +15 %.', sans: '' },
+  { id: 'factrice', fam: 'services', ic: '📮', n: 'Factrice', who: 'Josette', bon: 'Les colis partent à vélo (avec la Poste), et la Poste rapporte 20 % de plus.', sans: 'Les colis urgents sont à porter soi-même.' },
+  { id: 'institutrice', fam: 'services', ic: '🏫', n: 'Institutrice', who: 'Rose', bon: 'L’école attire 50 % de familles en plus, et toute l’expérience +10 %.', sans: '' },
+  { id: 'notaire', fam: 'services', ic: '📜', n: 'Notaire', who: 'Maître Delorme', bon: 'Les terrains coûtent 25 % de moins, et le trésor des Rocheval rapporte 50 % de plus.', sans: '' },
+];
+const METF = { secours: '🛟 Secours', beaute: '🌷 Beauté', commerce: '🛒 Commerce', terroir: '🌾 Terroir', services: '🏛️ Services' };
+const MET_BY = {}; METIERS.forEach((m) => { MET_BY[m.id] = m; });
+const MET_PALIERS = [[150, 2], [300, 3], [500, 4], [800, 5], [1200, 6], [1700, 7], [2300, 8]]; /* le conseil s'ouvre avec le chapitre 2 */
+const ELEC_EVERY = 86400000; /* élections une fois par jour (rapport de Jeanne, 29/11/2026 : 7 jours, c'était trop long pour corriger un choix au feeling) */
+function metS() { if (!Array.isArray(S.metiers)) S.metiers = []; return S.metiers; }
+function met(id) { return metS().indexOf(id) >= 0; }
+function metPlaces() { const p = S.popMax || S.pop || 0; let n = 0; MET_PALIERS.forEach(([h, k]) => { if (p >= h) n = k; }); return n; }
+function metNextPalier() { const p = S.popMax || S.pop || 0; const q = MET_PALIERS.find(([h]) => p < h); return q ? q[0] : 0; }
+const famCount = (f) => metS().filter((id) => MET_BY[id] && MET_BY[id].fam === f).length;
+
+/* les multiplicateurs : un seul point d'entrée, lu par toutes les formules du jeu */
+function MK(k) { try { switch (k) {
+  case 'pop': return (0.75 + 0.35 * moral() / 100) * (met('infirmiere') ? 1.03 : 1);
+  case 'loyer': return (1 + Math.min(0.1, (S.renom || 0) / 5000)) * (0.85 + 0.25 * moral() / 100) * (met('apicultrice') ? (met('paysagiste') ? 1.1 : 1.05) : 1);
+  case 'beaute': return met('cantonnier') ? 1.03 : (S.pop || 0) > 600 ? 0.95 : 1; /* −5 % (au lieu de −8) : le cantonnier était presque obligatoire (rapport de Karim) */
+  case 'chantier': return met('tailleur') ? 0.85 : 1;
+  case 'fleurir': return met('paysagiste') ? 0.7 : 1;
+  case 'cafetier': return met('cafetier') ? 1.3 : 1;
+  case 'epiciere': return met('epiciere') ? 1.35 : 1;
+  case 'marchande': return met('marchande') ? 1.2 : 1;
+  case 'boucher': return met('boucher') ? 1.5 : 1;
+  case 'fromagere': return met('fromagere') ? 1.25 : 1;
+  case 'agriculteur': return met('agriculteur') ? 1.3 : 1;
+  case 'ferme': return met('veterinaire') ? 1.2 : 1;
+  case 'fete': return met('vigneron') ? 1.5 : 1;
+  case 'factrice': return met('factrice') ? 1.2 : 1;
+  case 'ecole': return met('institutrice') ? 1.5 : 1;
+  case 'xp': return met('institutrice') ? 1.1 : 1;
+  case 'terrain': return met('notaire') ? 0.75 : 1;
+  case 'tresor': return met('notaire') ? 1.5 : 1;
+  case 'impGain': return met('gendarme') ? 1.25 : 1;
+  case 'feteDur': return met('vigneron') ? 2 : 1;
+  } } catch (e) {} return 1; }
+/* la beauté d'un décor selon sa famille */
+function MKD(D, mon) { try { const c = D.cat; let m = 1;
+  if (met('paysagiste') && (c === 'nature' || c === 'jardins' || c === 'parc')) m *= 1.3;
+  if (met('ferronnier') && (c === 'mobilier' || c === 'lumieres' || c === 'fontaines' || c === 'clotures')) m *= 1.3;
+  if (met('pecheur') && c === 'quais') m *= 1.3;
+  if (met('tailleur') && (mon || c === 'monuments')) m *= 1.2;
+  return m; } catch (e) { return 1; } }
+/* les commerces posés comme décors (guinguette, café du parc…) */
+function MKB(it) { try { let m = 1; if (/guinguette|cafe_parc/.test(it.k)) m *= MK('cafetier'); if (/guinguette/.test(it.k) && met('vigneron')) m *= 1.15; if (met('pecheur') && nearWater(it.x, it.z)) m *= 1.15; return m; } catch (e) { return 1; } }
+
+/* ---------------- le moral du village et les doléances ---------------- */
+function moral() { return typeof S.moral === 'number' ? Math.max(0, Math.min(100, S.moral)) : 60; }
+function doleances() { const p = S.pop || 0, L = []; if (!S.conseilVu && now() - (S.metOpenAt || now()) < 1200000) return L; /* 20 min de grâce, ou dès que le conseil a été ouvert */
+  if (p >= 150 && famCount('secours') < 1) L.push(['🛟', 'Les habitants réclament de l’aide en cas de coup dur : un pompier, un gendarme, une infirmière ou une vétérinaire.', 14]);
+  else if (p >= 700 && famCount('secours') < 2) L.push(['🛟', 'Le village grandit : les habitants voudraient un deuxième métier de secours.', 8]);
+  if (p >= 300 && famCount('commerce') < 1) L.push(['🛒', 'On manque de commerçants : cafetier, épicière, marchande, boucher ou fromagère.', 10]);
+  if (p >= 500 && famCount('beaute') < 1) L.push(['🌷', 'Personne n’entretient le village : paysagiste, tailleur de pierre, ferronnier ou cantonnier.', 8]);
+  if (p >= 600 && !met('cantonnier')) L.push(['🧹', 'Des papiers gras traînent dans les rues (−5 % de beauté) : il faudrait un cantonnier.', 4]);
+  if (p >= 1200 && famCount('services') < 1) L.push(['🏛️', 'Un grand village a besoin de services : factrice, institutrice ou notaire.', 6]);
+  return L; }
+function moralTarget() { const nb = metS().length, cap = capTotal ? capTotal() : 0, b = beauty ? beauty() : 0;
+  let t = 52 + Math.min(24, nb * 3) + Math.round(12 * Math.min(1.5, b / (cap + 1))); /* 94 au plus : de −15 % à +11 % d'habitants */
+  doleances().forEach((d) => { t -= d[2]; }); return Math.max(10, Math.min(100, t)); }
+function moralHit(d) { S.moral = Math.max(0, Math.min(100, moral() + d)); dirty = true; }
+let metT = 0, metWarnAt = 0;
+function tickMet(dt) { if (!S.started || VISIT.on) return; metS(); if (typeof S.moral !== 'number') S.moral = 60;
+  if ((metT += dt) < 2) return; metT = 0;
+  { const mp = $('mo-pill'), on = metPlaces() > 0; if (mp && mp.hidden === on) mp.hidden = !on; if (on && mp) { const mm = Math.round(moral()); $('mor').textContent = mm; $('morbar').style.width = mm + '%'; $('morbar').style.background = mm >= 65 ? 'var(--green)' : mm >= 40 ? 'var(--gold)' : 'var(--red)'; $('mo-ic').textContent = (mm >= 65 ? '😊' : mm >= 40 ? '🙂' : '😟') + ' Moral'; } }
+  const tg = moralTarget(), m = moral(); if (Math.abs(tg - m) > 0.1) { S.moral = m + Math.sign(tg - m) * Math.min(Math.abs(tg - m), 0.15); } /* environ 4,5 points par minute : une doléance se sent en 10 minutes */
+  if (metPlaces() > 0 && !S.metOpenAt) { S.metOpenAt = now(); dirty = true; }
+  const free = metPlaces() - metS().length, n = now();
+  if (free > 0 && (S.metFree || 0) < metPlaces() && (S.q || 0) >= 6) { S.metFree = metPlaces(); dirty = true; toast('🏛️ Une place au conseil municipal', 'Le maire te propose de nommer un nouveau métier : touche la mairie → Conseil municipal.'); }
+  if (m < 55 && n > metWarnAt && doleances().length) { metWarnAt = n + 600000; toast((m < 40 ? '😟' : '🙂') + ' Doléance à la mairie', doleances()[0][1] + ' Touche « Moral » en haut de l’écran.'); } }
+
+/* ---------------- nommer, remplacer ---------------- */
+function metNommer(id) { const M = MET_BY[id]; if (!M || met(id) || metS().length >= metPlaces()) return false;
+  metS().push(id); metApply(id, true); moralHit(4); dirty = true; try { track('metier', { id }); } catch (e) {}
+  toast('🏛️ ' + M.ic + ' ' + M.n + ' au conseil', M.who.charAt(0).toUpperCase() + M.who.slice(1) + ' prend son poste. ' + M.bon); return true; }
+function metRetirer(id) { const i = metS().indexOf(id); if (i < 0) return false; metS().splice(i, 1); metApply(id, false); S.elecAt = now() + ELEC_EVERY; dirty = true; return true; }
+/* certains métiers ouvrent un service qui existait déjà comme embauche (Fernand, Josette) */
+function metApply(id, on) { if (!S.hired) return; if (id === 'pompier') S.hired.fernand = on; if (id === 'factrice') S.hired.josette = on; }
+/* parties en cours : ce qui était déjà embauché devient un métier nommé (rien n'est perdu) */
+function metMigrate() { metS(); if (S.metMig) return; S.metMig = 1; if (S.hired && S.hired.fernand && !met('pompier')) S.metiers.push('pompier'); if (S.hired && S.hired.josette && !met('factrice')) S.metiers.push('factrice'); if (typeof S.moral !== 'number') S.moral = 60; dirty = true; }
+const elecOpen = () => now() >= (S.elecAt || 0);
+
+function conseilSheet(pick) {
+  metMigrate(); if (!S.conseilVu) { S.conseilVu = 1; dirty = true; } const pl = metPlaces(), used = metS().length, nx = metNextPalier();
+  const box = document.createElement('div'); box.className = 'metbox';
+  const m = Math.round(moral()), dol = doleances();
+  box.innerHTML = '<div class="mor"><b>' + (m >= 70 ? '😊' : m >= 45 ? '🙂' : '😟') + ' Moral du village : ' + m + ' / 100</b><div class="bar"><i style="width:' + m + '%"></i></div></div>'
+    + (dol.length ? '<div class="dol"><b>Doléances à la mairie</b>' + dol.map((d) => '<p>' + d[0] + ' ' + d[1] + '</p>').join('') + '</div>' : '<div class="dol ok">✅ Aucune doléance : les habitants sont satisfaits.</div>')
+    + '<p class="pl">Places au conseil : <b>' + used + ' / ' + pl + '</b>' + (nx ? ' · une place de plus à ' + nx + ' habitants' : '') + (!used ? '' : elecOpen() ? ' · élections ouvertes : tu peux remplacer un métier.' : ' · prochaines élections dans ' + longT(S.elecAt - now()) + '.') + '</p>';
+  if (!pl) { openSheet('🏛️ Conseil municipal', 'Le maire réunira le conseil quand le village aura 150 habitants (chapitre 2).', [], null, box); return; }
+  const opts = [];
+  metS().forEach((id) => { const M = MET_BY[id]; opts.push({ t: M.ic + ' ' + M.n + ' · ' + M.who, s: '✅ ' + M.bon, btn: elecOpen() ? 'Remplacer' : 'En poste', ok: elecOpen(), run: () => { if (!elecOpen()) return;
+    openSheet('🗳️ Élections municipales', 'Retirer ' + M.n.toLowerCase() + ' du conseil pour nommer quelqu’un d’autre ? Les prochaines élections auront lieu demain.', [
+      { t: '🗳️ Oui, libérer la place', s: M.sans ? 'Sans ce métier : ' + M.sans : 'Son bonus disparaît.', btn: 'Libérer', ok: true, run: () => { metRetirer(id); closeSheet(); conseilSheet(); } },
+      { t: 'Non, garder', s: '', btn: 'Garder', ok: true, run: () => { closeSheet(); conseilSheet(); } }]); } }); });
+  const want = {}; dol.forEach((d) => { want[{ '🛟': 'secours', '🛒': 'commerce', '🌷': 'beaute', '🏛️': 'services', '🧹': 'cantonnier' }[d[0]]] = 1; });
+  if (used < pl || pick) Object.keys(METF).forEach((f) => METIERS.filter((M) => M.fam === f && !met(M.id)).forEach((M) => {
+    opts.push({ t: (want[f] || want[M.id] ? '⭐ ' : '') + METF[f].split(' ')[0] + ' ' + M.ic + ' ' + M.n + (want[f] || want[M.id] ? ' · réclamé par les habitants' : ''), s: '➕ ' + M.bon + (M.sans ? ' · ➖ Sans : ' + M.sans : ''), btn: 'Nommer', ok: used < pl, run: () => { if (metNommer(M.id)) { closeSheet(); conseilSheet(); } } }); }));
+  openSheet('🏛️ Conseil municipal', used < pl ? 'Choisis qui fait vivre ton village. Chaque choix change la partie.' : 'Toutes les places sont prises.', opts, null, box);
+}
+
+try { $('mo-pill').addEventListener('click', () => conseilSheet()); } catch (e) {}
+
+/* ---------------- l'histoire en 5 chapitres : « Le village qu'on voulait raser » (BIBLE.md, section 2) ----------------
+   Chaque chapitre s'ouvre à un palier d'habitants par une page d'histoire ; entre deux, une lettre du promoteur Lucien Vautrin.
+   Tout se relit dans ☰ Village → 📖 L'histoire du village. Une partie déjà avancée voit seulement le chapitre où elle en est. */
+const CHAPS = [
+  { pop: 0, ic: '🔥', t: 'Chapitre 1 · Le fournil rallumé', who: 'Mamie Odette',
+    txt: 'Il y a trente ans, ce village sentait le pain chaud tous les matins. Puis les jeunes sont partis, les volets se sont fermés, et le four de mon Marcel s’est éteint. Tu as les mains d’un vrai boulanger. Rallume-le, et les gens reviendront : un village sans pain, c’est un village qui dort.',
+    goal: 'Atteindre 150 habitants : boulangerie, marché, mairie.' },
+  { pop: 150, ic: '🏛️', t: 'Chapitre 2 · Le conseil municipal', who: 'M. Bonnefoy, le maire',
+    txt: 'Mes amis, j’ai reçu les plans du « Grand Projet » de M. Vautrin : une rocade et une zone commerciale… à la place de nos prés ! Il faut montrer que ce village vit. Je reforme le conseil municipal : à toi de choisir qui fera renaître nos métiers. Pompier ou paysagiste, épicière ou notaire : chaque choix fera de nous un village différent.',
+    goal: 'Atteindre 400 habitants. Nommer les premiers métiers au conseil (touche la mairie).' },
+  { pop: 400, ic: '✉️', t: 'Chapitre 3 · Les lettres d’Aliénor', who: 'La comtesse Hortense de Rocheval',
+    txt: 'Ma famille vit sur cette butte depuis 1612. En rangeant le grenier du château, j’ai trouvé une lettre de mon aïeule Aliénor, écrite à l’été 1789. Elle parle d’une « charte du roi » qui protégerait à jamais les terres du village… et de cinq autres lettres cachées aux quatre coins. Si on les retrouve, Vautrin pourra remballer ses plans.',
+    goal: 'Atteindre 1 000 habitants. Restaurer le château, retrouver les 6 lettres d’Aliénor (regarde de près, dans chaque quartier).' },
+  { pop: 1000, ic: '📜', t: 'Chapitre 4 · Le cadastre', who: 'Maître Delorme, notaire',
+    txt: 'Mauvaise nouvelle : M. Vautrin rachète des terrains en douce, par des sociétés aux noms ridicules. Bonne nouvelle : j’ai retrouvé dans les archives la trace de la charte de 1612. Elle n’a de valeur que si le village est reconnu comme patrimoine vivant. Restaurez, embellissez, habitez : plus le village est beau, plus mon dossier est solide.',
+    goal: 'Atteindre 2 000 habitants. Embellir chaque quartier, ouvrir le trésor des Rocheval.' },
+  { pop: 2000, ic: '🏆', t: 'Chapitre 5 · Le concours', who: 'Gégé, du bistrot',
+    txt: 'Tu ne devineras jamais : on est sélectionnés pour le concours national du Village de l’année ! Le jury vient visiter avant l’été. Et devine qui fait circuler une pétition « pour la modernisation » ? Notre ami Vautrin. Ses signatures sont fausses, j’en mettrais ma main au feu. Montrons-leur le plus beau village du pays.',
+    goal: 'Atteindre 3 000 habitants et restaurer le château en entier : la finale.' }
+];
+const VAUTRIN = [
+  { pop: 80, txt: 'Cher boulanger, j’ai appris que vous aviez rallumé un vieux four. Touchant. Je vous rachète la boulangerie le double de sa valeur : pensez à votre avenir. Cordialement, L. Vautrin, Vautrin Aménagement.' },
+  { pop: 280, txt: 'Monsieur le boulanger, votre « conseil municipal » est charmant. Mais une rocade apporte des emplois, des parkings, un hypermarché ! Mes géomètres passeront jeudi. Bien à vous, L. Vautrin.' },
+  { pop: 700, txt: 'On me dit que vous fouillez de vieux papiers au château. L’histoire, c’est très joli dans les musées. Mon offre tient toujours, mais plus pour longtemps. L. Vautrin.' },
+  { pop: 1500, txt: 'Vous êtes plus coriace que prévu. J’ai racheté trois prés et la grange du père Jacquet. Votre notaire peut chercher : les tribunaux sont lents, les bulldozers sont rapides. L. V.' },
+  { pop: 2500, txt: 'Je suis venu incognito dimanche. J’ai mangé une tarte au bistrot, vu les fleurs, entendu les cloches. Je… je ne sais plus très bien ce que je voulais construire ici. L. Vautrin (simple promeneur).' }
+];
+const chapIdx = () => { const p = S.popMax || S.pop || 0; let c = 0; CHAPS.forEach((C, i) => { if (p >= C.pop) c = i; }); return c; };
+function chapShow(i, again) { const C = CHAPS[i]; if (!C) return;
+  const box = document.createElement('div'); box.className = 'chapbox';
+  box.innerHTML = '<div class="cic">' + C.ic + '</div><p class="cwho"></p><p class="ctxt"></p><p class="cgoal"></p>';
+  box.querySelector('.cwho').textContent = C.who; box.querySelector('.ctxt').textContent = '« ' + C.txt + ' »'; box.querySelector('.cgoal').textContent = '🎯 ' + C.goal + (i === 2 ? ' Lettres trouvées : ' + (typeof letCount === 'function' ? letCount() : 0) + ' / 6.' : '');
+  openSheet(C.t, again ? 'L’histoire du village' : 'Un nouveau chapitre commence', [{ t: i === 1 && !again ? '🏛️ Ouvrir le conseil municipal' : 'Continuer', s: '', btn: 'OK', ok: true, run: () => { closeSheet(); if (i === 1 && !again) conseilSheet(); } }], null, box);
+  try { SFX.done(); } catch (e) {} }
+function vautrinShow(i, again) { const V = VAUTRIN[i]; if (!V) return; const box = document.createElement('div'); box.className = 'letter'; box.innerHTML = '<i></i><span></span>';
+  box.querySelector('i').textContent = 'Lettre recommandée · Vautrin Aménagement'; box.querySelector('span').textContent = V.txt;
+  openSheet('✉️ Une lettre de M. Vautrin', again ? 'Le promoteur' : 'Firmin l’a déposée à la mairie, en grommelant.', [{ t: 'Ranger la lettre', s: 'Elle rejoint l’histoire du village.', btn: 'OK', ok: true, run: closeSheet }], null, box); }
+let chapT = 0;
+function tickChap(dt) { if (!S.started || VISIT.on || BUILD || (chapT += dt) < 3) return; chapT = 0;
+  if ((S.q || 0) < 3 || !$('sheet').hidden || !$('back').hidden) return;
+  const c = chapIdx(), p = S.popMax || S.pop || 0;
+  if (typeof S.chap !== 'number') { S.chap = c - 1; S.vlet = VAUTRIN.filter((V) => p >= V.pop).length - (c > 0 ? 0 : 0); dirty = true; } /* partie déjà avancée : seulement le chapitre en cours */
+  if (S.chap < c) { S.chap = c; dirty = true; chapShow(c); return; }
+  const v = S.vlet || 0; if (v < VAUTRIN.length && p >= VAUTRIN[v].pop) { S.vlet = v + 1; dirty = true; vautrinShow(v); } }
+function histoireSheet() { const c = Math.max(0, S.chap || 0), opts = [];
+  for (let i = 0; i <= c; i++) opts.push({ t: CHAPS[i].ic + ' ' + CHAPS[i].t, s: CHAPS[i].goal, btn: 'Relire', ok: true, run: () => chapShow(i, true) });
+  for (let i = 0; i < (S.vlet || 0); i++) opts.push({ t: '✉️ Lettre de M. Vautrin n° ' + (i + 1), s: 'À partir de ' + VAUTRIN[i].pop + ' habitants.', btn: 'Relire', ok: true, run: () => vautrinShow(i, true) });
+  if (c < CHAPS.length - 1) opts.push({ t: '🔒 ' + CHAPS[c + 1].t, s: 'À ' + CHAPS[c + 1].pop + ' habitants.', btn: '…', ok: false, run: () => {} });
+  openSheet('📖 L’histoire du village', 'Le village qu’on voulait raser.', opts); }
+
 /* ---------------- the loop ---------------- */
 const clockT = new THREE.Clock(); let lastCoins = -1, guideEl = null, hudT = 1, saveT = 0, loadT = 0, zoneId = '', zoneT = 0;
 L.mairie.dy = 11.8; L.church.dy = 15.6; L.mill.dy = 9.4;
 function showErr(where, e) { try { const el = $('err'); el.hidden = false; el.textContent = where + ' : ' + (e && e.message ? e.message : e) + (e && e.stack ? ' @ ' + String(e.stack).split('\n').slice(1, 3).join(' | ').replace(/https?:\/\/[^ )]*\//g, '') : ''); } catch (x) {} }
 window.addEventListener('error', (ev) => showErr('erreur', ev.error || ev.message));
 window.addEventListener('unhandledrejection', (ev) => showErr('promesse', ev.reason));
-function frame() { if (!(window.__bot && window.__bot.manual)) { try { step(); } catch (e) { showErr('boucle', e); } } requestAnimationFrame(frame); }
+/* ---------------- la veille (économie V3, Romain 28/11/2026 : « j'ai fini le jeu en le laissant tourner ») ----------------
+   Après 5 minutes sans toucher l'écran, ou quand l'app passe en arrière-plan, le village se repose : le jeu s'arrête
+   et ce temps compte comme une absence (même calcul et même plafond de 4 h que quand le jeu est fermé : grenier, réserves).
+   Au retour, la fenêtre « Bon retour » donne ce que l'équipe a vendu. Le robot du banc d'essai (#debug) n'est pas concerné. */
+const VEILLE = { on: false, at: 0, last: Date.now(), el: null, IDLE: 5 * 60000 };
+function veilleIn(hidden) { if (VEILLE.on || !S.started || resetting) return; VEILLE.on = true; VEILLE.at = now(); try { save(); nativeSave(S, true); } catch (e) {}
+  if (!hidden) { if (!VEILLE.el) { VEILLE.el = document.createElement('div'); VEILLE.el.id = 'veille'; VEILLE.el.innerHTML = '<div class="vz">💤</div><b>Le village se repose</b><span>Ton équipe continue de vendre comme quand le jeu est fermé.<br>Touche l’écran pour reprendre.</span>'; document.body.appendChild(VEILLE.el); } VEILLE.el.hidden = false; }
+  try { if (AC && AC.state === 'running') AC.suspend().catch(() => {}); } catch (e) {} }
+function veilleOut() { VEILLE.last = Date.now(); if (!VEILLE.on) return; VEILLE.on = false; if (VEILLE.el) VEILLE.el.hidden = true; clockT.getDelta();
+  try { if (AC && MUSIC_ON && !document.hidden) AC.resume().catch(() => {}); } catch (e) {}
+  if (!S.started) return; const at = VEILLE.at; offGain = 0; calcOffline(at);
+  try { const d = now() - at; IMP.list.forEach((I) => { I.t0 += d; if (I.workEnd) I.workEnd += d; }); } catch (e) {} /* un imprévu en cours n'expire pas pendant l'absence (rapport de Jeanne, 29/11/2026) */ if (offGain > 0 && $('back').hidden) showOffline(); dirty = true; }
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { if (document.hidden) return; if (VEILLE.on) veilleOut(); else VEILLE.last = Date.now(); }, { capture: true, passive: true }));
+window.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') VEILLE.last = Date.now(); }, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (window.__bot) return; if (document.hidden) veilleIn(true); else if (VEILLE.on && !(VEILLE.el && !VEILLE.el.hidden)) veilleOut(); });
+function frame() { if (VEILLE.on) { requestAnimationFrame(frame); return; }
+  if (S.started && !window.__bot && Date.now() - VEILLE.last > VEILLE.IDLE) { veilleIn(false); requestAnimationFrame(frame); return; }
+  if (!(window.__bot && window.__bot.manual)) { try { step(); } catch (e) { showErr('boucle', e); } } requestAnimationFrame(frame); }
 function step() {
   const raw = clockT.getDelta(), dt = Math.min(0.1, raw), t = clockT.elapsedTime, n = now();
   ledTick(); tickPrix(dt); tickPlay(raw); tickCultures(dt, n); tickHistoire(dt);
@@ -6600,13 +6943,13 @@ function step() {
     carT -= dt;
     if (carT <= 0) { carT = Math.max(5, Math.min(45, 3.5 / (D * 0.4))) * (0.7 + Math.random() * 0.6) * (S.pain > 0 ? 1 : 1.6) * (garageOpen() ? 0.7 : 1); /* le garage attire les voitures */ if (MOV.parking.placed && queue.length < 8 && Math.random() < Math.min(1, 0.3 + (S.pop || 0) / ECO.carPop)) spawnCar(); /* pas de parking, pas de voitures */ }
   }
-  tickCars(dt); try { tickVCars(dt); } catch (e) {} try { tickLife(dt); } catch (e) { if (!tickLife.err) { tickLife.err = 1; console.warn('vie des commerces', e); } } try { tickImp(dt); } catch (e) { if (!tickImp.err) { tickImp.err = 1; console.warn('imprévus', e); } }
+  tickCars(dt); try { tickVCars(dt); } catch (e) {} try { tickLife(dt); } catch (e) { if (!tickLife.err) { tickLife.err = 1; console.warn('vie des commerces', e); } } try { tickMet(dt); } catch (e) {} try { tickChap(dt); } catch (e) {} try { tickImp(dt); } catch (e) { if (!tickImp.err) { tickImp.err = 1; console.warn('imprévus', e); } }
   const serveGap = S.hired.margot && !S.tasks.margot ? 220 : 480; let worst = 0;
   for (let i = villagers.length - 1; i >= 0; i--) {
     const v = villagers[i], d = v.userData.v; d.walk += dt * 12; let moving = true;
     if (d.market) {
       if (d.phase === 'in') { if (walkTo(v, d.door.x, d.door.z, 3, dt)) { d.phase = 'wait'; d.wait = 0; } }
-      else if (d.phase === 'wait') { moving = false; d.wait += dt; if (d.wait > 0.8) { if (d.bq) { if (S.pull > 0) { S.pull--; const bp = Math.round(BQPR[Math.max(1, S.lv.bq)] * prixM('bq')); S.btill += bp; gain(4); floatAt(v, '👕 +' + bp + ' ' + C); dirty = true; } } else if (S.stall.length) { const pr = S.stall.shift(), pp = Math.max(1, Math.round(PROD[pr].p * prixM('market'))); S.mtill += pp; gain(2); floatAt(v, PROD[pr].e + ' +' + pp + ' ' + C); dirty = true; } d.phase = 'out'; } }
+      else if (d.phase === 'wait') { moving = false; d.wait += dt; if (d.wait > 0.8) { if (d.bq) { if (S.pull > 0) { S.pull--; const bp = Math.round(BQPR[Math.max(1, S.lv.bq)] * prixM('bq') * MK('fromagere')); S.btill += bp; gain(4); floatAt(v, '👕 +' + bp + ' ' + C); dirty = true; } } else if (S.stall.length) { const pr = S.stall.shift(), pp = Math.max(1, Math.round(PROD[pr].p * prixM('market') * MK('marchande'))); S.mtill += pp; gain(2); floatAt(v, PROD[pr].e + ' +' + pp + ' ' + C); dirty = true; } d.phase = 'out'; } }
       else if (walkTo(v, d.exitX, 2.05, 2.8, dt)) { freePerson(v); villagers.splice(i, 1); }
     } else if (d.phase === 'in' || d.phase === 'wait') {
       const k = queue.indexOf(v), at = walkTo(v, QBASE[0] + QDIR[0] * 0.72 * k, QBASE[1] + QDIR[1] * 0.72 * k, 3.2, dt);
@@ -6614,7 +6957,7 @@ function step() {
       if (d.phase === 'wait') {
         d.wait += dt; const r = d.wait / d.pat; if (r > worst) worst = r;
         setLabel(v.userData.lb, r < 0.35 ? '' : r < 0.7 ? '😐' : '😠', r < 0.7 ? 'mini' : 'warn mini');
-        if (k === 0 && at && S.pain > 0 && n - lastServe > serveGap) { lastServe = n; S.pain--; const p = breadPrice(); S.shop += p; S.vendus++; S.cagnotte += 0.05; gain(1); d.got++; d.wait = Math.max(0, d.wait - 4); v.userData.carry.visible = true; floatAt(v, '+' + p + ' ' + C); if (d.got >= d.want) { if (S.cake > 0 && Math.random() < 0.5) { S.cake--; S.cakeSold = (S.cakeSold || 0) + 1; const cp = CAKEPR[Math.max(1, S.lv.cake)]; S.shop += cp; floatAt(v, '🧁 +' + cp + ' ' + C); } mood(v, true); leaveQueue(v); } }
+        if (k === 0 && at && S.pain > 0 && n - lastServe > serveGap) { lastServe = n; S.pain--; const p = breadPrice(); S.shop += p; S.vendus++; S.cagnotte += 0.05; gain(1); d.got++; d.wait = Math.max(0, d.wait - 4); v.userData.carry.visible = true; floatAt(v, '+' + p + ' ' + C); if (d.got >= d.want) { if (S.cake > 0 && Math.random() < 0.5) { S.cake--; S.cakeSold = (S.cakeSold || 0) + 1; const cp = Math.round(CAKEPR[Math.max(1, S.lv.cake)] * MK('fromagere')); S.shop += cp; floatAt(v, '🧁 +' + cp + ' ' + C); } mood(v, true); leaveQueue(v); } }
         else if (d.wait > d.pat) { mood(v, d.got > 0); leaveQueue(v); }
       }
     } else if (d.car) { if (walkTo(v, d.car.g.position.x + 0.9, d.car.g.position.z - 0.6, d.angry ? 3.8 : 3.2, dt)) { d.car.phase = 'back'; freePerson(v); villagers.splice(i, 1); } }
@@ -6819,7 +7162,7 @@ function sonSheet() { const box = document.createElement('div'); box.className =
 function startPlay(mode) {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
   $('sheet').style.zIndex = ''; closeSheet();
-  SFX.done(); fast = $('fast').checked; S.fast = fast; if (mode) S.mode = mode; $('start').hidden = true; S.started = true; ensureDay(); showOffline();
+  SFX.done(); fast = $('fast').checked; S.fast = fast; if (mode) S.mode = mode; $('start').hidden = true; S.started = true; ensureDay(); showOffline(); try { metMigrate(); } catch (e) {} try { storeSync(); track('partie', { mode: S.mode || 'chill' }); } catch (e) {}
   if (S.over && S.mode === 'comp') { S.over = false; gameOver(); } else S.over = false;
   try { window.focus(); canvas.focus(); } catch (e) {} dirty = true; loadNear();
   if (GOD && MOV.shop) { target.set(MOV.shop.x, 0, MOV.shop.z + 4); placeCam(); }
@@ -6855,7 +7198,7 @@ function boot(loaded, hot) {
     if (!hot) calcOffline(loaded.lastSeen);
     if (loaded.fast) $('fast').checked = true;
     hadSave = true; $('home-cont').hidden = false; $('home-new').hidden = true;
-    $('home-info').textContent = 'Niveau ' + level() + ' · ' + Math.floor(S.pop || 0) + ' habitants · ' + (S.mode === 'comp' ? '🔥 Coup de feu' : '🌿 Douceur de vivre') + (S.finale ? ' · 🏆 Plus beau village' : '');
+    $('home-info').textContent = 'Niveau ' + level() + ' · ' + Math.floor(S.pop || 0) + ' habitants · ' + (S.mode === 'comp' ? '🔥 Coup de feu' : '🌿 Douceur de vivre') + (S.finale ? ' · 🏆 Village de l’année' : '');
   }
   else if (loaded && loaded.rid && loaded.rid !== RID) { $('home-warn').textContent = 'Le jeu a changé : nouvelles règles, nouvelle économie. Tous les villages repartent de zéro.'; $('home-warn').hidden = false; }
   if (location.hash === '#debug') window.__pf = { get S() { return S; }, set S(v) { S = v; }, player, goTo, travel, tap, level, ups, buyUp, stationGo, findPath, solids, rects, GLB, renderer, cam, scene, get zoom() { return zoom; }, set zoom(v) { zoom = v; resize(); }, get quality() { return quality; }, startRaid, spawnCar, tapMairie, tapMill, tapOven, tapShop, harvest, stockBread, deliver, queue, villagers, crew, setFast: (v) => { fast = v; } };
