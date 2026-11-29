@@ -90,6 +90,8 @@
 
   .sheet { position:fixed; left:0; right:0; bottom:0; background:var(--cream); border-top:2.5px solid var(--ink); border-radius:24px 24px 0 0; padding:16px max(16px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px, env(safe-area-inset-left,0px)); max-height:74%; overflow:auto; box-shadow:0 -8px 30px rgba(0,0,0,.18); }
   .sheet h3 { font-family:Fraunces, Georgia, serif; font-size:24px; margin:0 44px 2px 0; } .sheet .sub { color:var(--mute); font-weight:800; font-size:14px; margin:0 0 12px; }
+  /* la croix reste en haut de la fiche quand on fait défiler une longue liste (test mobile, 29/11/2026) */
+  #sheet { display:flex; flex-direction:column; overflow:hidden; } #sheet[hidden] { display:none; } #sheet .sh-sc { overflow:auto; min-height:0; flex:1 1 auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; } #sheet > .x { z-index:3; width:44px; height:44px; right:10px; top:10px; }
   .x { position:absolute; right:12px; top:12px; width:36px; height:36px; border-radius:50%; border:2px solid var(--ink); background:var(--white); font-weight:900; font-size:18px; cursor:pointer; color:var(--ink); }
   .tdb .who { background:var(--white); border:2px solid var(--ink); border-radius:16px; padding:10px 12px; font-size:13.5px; font-weight:700; line-height:1.4; margin-bottom:10px; } .tdb .who b { display:block; font-size:15px; margin-bottom:2px; }
   .tdb .kpi { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:8px; } .tdb .kpi > div { background:var(--white); border:2px solid var(--ink); border-radius:14px; padding:6px 6px; text-align:center; min-width:0; }
@@ -243,7 +245,8 @@
   .introc { text-align:center; } .in-ic { font-size:54px; line-height:1.1; margin:6px 0 2px; } .introc p { font-size:15px; color:var(--ink); min-height:84px; } .introc p b { color:var(--blue); }
   .dots { display:flex; gap:6px; justify-content:center; margin:4px 0 12px; } .dots i { width:9px; height:9px; border-radius:50%; background:#D8CFBD; } .dots i.on { background:var(--gold); }
   .in-btns { display:flex; gap:8px; } .in-btns .btn.gold { flex:1; }
-  #err { position:fixed; left:8px; right:8px; top:45%; z-index:99; background:#2B2535; color:#FFE9A8; font:700 11px/1.3 monospace; padding:8px; border-radius:8px; pointer-events:none; word-break:break-all; }
+  #err { position:fixed; left:8px; right:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 96px); z-index:99; background:rgba(43,37,53,.92); color:#FFE9A8; font:700 10px/1.3 monospace; padding:8px 10px; border-radius:10px; word-break:break-all; max-height:4.2em; overflow:hidden; cursor:pointer; }
+  #err::before { content:'Oups, un petit souci (touche pour fermer) · '; font-family:system-ui,sans-serif; color:#fff; }
   @media (min-width: 700px) { .quest { left:16px; bottom:16px; } }
   @media (max-width: 560px) { .quest { padding:6px 9px; gap:8px; border-radius:14px; box-shadow:0 3px 0 var(--ink); } .quest .av { width:30px; height:30px; font-size:13px; } .quest b { font-size:9px; } .quest p { font-size:12.5px; margin:1px 0 0; } .quest:not(.open) p { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .quest .btn { padding:7px 10px; font-size:12px; white-space:nowrap; } }
   .popp b { white-space:nowrap; } .popp em { font-style:normal; font-weight:800; font-size:11px; color:var(--mute); }
@@ -274,6 +277,101 @@
   .lb.land { background:rgba(255,253,248,.9); box-shadow:none; opacity:.8; } .lb.land.ok { background:var(--gold); opacity:1; box-shadow:0 2px 0 var(--ink); }
   #visitbar { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 14px); transform:translateX(-50%); display:none; gap:10px; z-index:5; } #visitbar .btn { padding:9px 14px; font-size:13px; white-space:nowrap; }
   body.visiting #visitbar { display:flex; } body.visiting .hud, body.visiting .res, body.visiting .side, body.visiting .quest, body.visiting .camctl, body.visiting #b-snd, body.visiting #labels, body.visiting .toast, body.visiting .nosave, body.visiting #guide, body.visiting .float { display:none !important; }
+/* === TEL-GENERAL : refonte téléphone, interface générale (29/11/2026) === */
+  /* La barre du haut : une seule ligne de chiffres (niveau, écus, habitants, moral), puis l'objectif sur deux lignes. Le reste n'apparaît que s'il faut agir. */
+  .hud { gap:6px; flex-wrap:nowrap; align-items:center; }
+  .hud .pill { height:38px; box-sizing:border-box; padding-top:0; padding-bottom:0; }
+  .lvl .lvc small { display:none; } .lvl .bar { width:30px !important; }
+  .popp em, #poptip { display:none !important; } .popp .bar { width:40px !important; }
+  .hud #mo-pill { position:static; pointer-events:auto; height:38px; box-sizing:border-box; border:2.5px solid var(--ink); border-radius:999px; box-shadow:0 3px 0 var(--ink); background:var(--white); font-size:15px; padding:0 11px 0 8px; gap:5px; }
+  .hud #mo-pill .bar { display:none; } .hud #mo-pill #mo-ic { font-size:17px; }
+  .quest { top:calc(env(safe-area-inset-top,0px) + 56px) !important; left:calc(env(safe-area-inset-left,0px) + 10px) !important; right:calc(env(safe-area-inset-right,0px) + 10px) !important; max-width:560px !important; border-radius:16px !important; padding:6px 10px 6px 6px !important; }
+  .quest .av { width:32px !important; height:32px !important; }
+  .quest p { font-size:13.5px !important; line-height:1.3 !important; } .quest:not(.open) p { -webkit-line-clamp:2 !important; }
+  .quest.nudge { animation:qnudge 1.2s ease-in-out 3; } @keyframes qnudge { 50% { transform:scale(1.04); box-shadow:0 0 0 5px rgba(227,167,60,.55), 0 2px 0 var(--ink); } }
+  .res { top:calc(env(safe-area-inset-top,0px) + 112px) !important; }
+  .res #fq-pill:not(.low) { display:none !important; }
+  /* les loyers à ramasser : un bouton rond sous le pouce, au-dessus de la barre du bas */
+  #b-rents { position:fixed; right:calc(env(safe-area-inset-right,0px) + 12px); bottom:calc(env(safe-area-inset-bottom,0px) + 96px); height:52px; padding:0 16px 0 12px; font-size:16px; z-index:3; zoom:var(--ui,1); box-shadow:0 3px 0 var(--ink); }
+  #b-rents[hidden] { display:none !important; }
+  /* les personnages parlent sous l'objectif (c'est eux qui le donnent), plus jamais par-dessus les boutons du bas */
+  #talk { top:calc(env(safe-area-inset-top,0px) + 112px); bottom:auto !important; padding:10px 12px; border-width:2.5px; border-radius:16px; }
+  #talk .av { width:38px; height:38px; font-size:18px; border-width:2.5px; } #talk p { font-size:13.5px; }
+  /* les messages courts : en bas, au-dessus de la barre ; en haut seulement quand une fiche est ouverte */
+  .toast { top:auto !important; bottom:calc(env(safe-area-inset-bottom,0px) + 158px); max-width:min(340px, 88vw) !important; }
+  body:has(#sheet:not([hidden])) .toast, body:has(.modal:not([hidden])) .toast, body.building .toast { bottom:auto; top:calc(env(safe-area-inset-top,0px) + 10px) !important; }
+  /* les fiches : poignée, en-tête calme, rien sous 13 px */
+  #sheet::before { content:''; position:absolute; left:50%; top:7px; width:44px; height:5px; border-radius:3px; background:rgba(43,37,53,.22); transform:translateX(-50%); }
+  #sheet h3 { font-size:22px; margin-top:6px; } #sheet .sub { font-size:14px; }
+  #sheet .opt .t span { font-size:13px; line-height:1.35; } #sheet .opt .t b { font-size:15.5px; }
+  #sheet .opt .btn, .modal .item .btn { min-height:44px; min-width:64px; }
+  .x { width:44px !important; height:44px !important; font-size:20px !important; }
+  @media (min-width:700px) { #sheet { left:50%; right:auto; width:min(620px, 92vw) !important; transform:translateX(-50%); border-radius:24px 24px 0 0; border-left:2.5px solid var(--ink); border-right:2.5px solid var(--ink); } }
+  /* les tuiles (menus Village et Plus) : une icône, deux mots, une pastille si quelque chose attend */
+  .tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:6px; }
+  .tile { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:92px; padding:10px 6px; border:2.5px solid var(--ink); border-radius:18px; background:var(--white); box-shadow:0 3px 0 var(--ink); font:900 13px/1.15 Nunito, sans-serif; color:var(--ink); text-align:center; cursor:pointer; }
+  .tile i { font-style:normal; font-size:30px; line-height:1; } .tile:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  .tile.hot { background:#FFF3D6; } .tile .n { position:absolute; right:-6px; top:-6px; min-width:22px; height:22px; border-radius:11px; background:var(--red); color:#fff; font:900 12px Nunito, sans-serif; display:grid; place-items:center; border:2px solid var(--ink); padding:0 4px; font-style:normal; }
+  .tile small { display:block; font:700 11.5px/1.2 Nunito, sans-serif; color:var(--mute); }
+  @media (max-width:340px) { .tiles { grid-template-columns:repeat(2, 1fr); } }
+  /* Améliorer : ce qu'on peut acheter d'abord, le reste replié */
+  #up .card h2 { font-size:22px; } .upsec { margin:14px 2px 6px; font:900 12px Nunito, sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); }
+  .upmax { width:100%; margin-top:10px; padding:12px; border:2px dashed rgba(43,37,53,.3); border-radius:14px; background:transparent; font:800 14px Nunito, sans-serif; color:var(--mute); cursor:pointer; }
+  /* la croix des grandes fenêtres reste visible quand on fait défiler */
+  .modal .card > .x { position:sticky; top:0; float:right; margin:-10px -10px 0 8px; z-index:3; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+  /* flèches vers les imprévus hors de l'écran */
+  #impdirs { position:fixed; inset:0; pointer-events:none; z-index:3; overflow:hidden; } .impdir { position:absolute; left:0; top:0; pointer-events:auto; width:52px; height:52px; border-radius:50%; border:2.5px solid var(--ink); background:#E0574A; color:#fff; box-shadow:0 3px 0 var(--ink); display:grid; place-items:center; font-size:22px; padding:0; cursor:pointer; animation:bob 1s ease-in-out infinite; zoom:var(--ui,1); } .impdir[hidden] { display:none; } .impdir i { position:absolute; font-style:normal; font-size:13px; color:#fff; inset:0; display:grid; place-items:center; transform-origin:center; } .impdir i { text-indent:58px; } body.visiting #impdirs, body.building #impdirs { display:none; }
+  /* la bulle d'un personnage s'efface dès qu'une fiche s'ouvre ou qu'on construit : elle ne prend jamais un toucher destiné à autre chose */
+  body.building #talk, body:has(#sheet:not([hidden])) #talk, body:has(.modal:not([hidden])) #talk { display:none !important; }
+  /* l'accueil sur téléphone : rien qui sente l'ordinateur */
+  body.touch .hint .kb, body.touch #fast-row, body.app #fast-row { display:none !important; }
+/* === /TEL-GENERAL === */
+/* === TEL-CONSTRUIRE : refonte téléphone, construire (29/11/2026) === */
+  /* le catalogue : une fiche haute, en-tête fixe (titre, écus, ?, ×), recherche, 5 grands onglets, pastilles de décor, liste qui défile */
+  #build { padding:calc(env(safe-area-inset-top,0px) + 10px) 8px calc(env(safe-area-inset-bottom,0px) + 8px); align-items:flex-end; }
+  #build .card.bd-card { width:min(560px,100%); height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 18px); height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 18px); max-height:820px; zoom:max(1, var(--ui,1)); display:flex; flex-direction:column; overflow:hidden; padding:0; box-sizing:border-box; }
+  #build .bd-head { display:flex; align-items:center; gap:8px; padding:12px 12px 8px 16px; flex:none; }
+  #build .bd-head h2 { margin:0; flex:1; min-width:0; font-size:25px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #build .bd-coins { display:flex; align-items:center; gap:5px; font:900 16px Nunito, sans-serif; background:var(--white); border:2px solid var(--ink); border-radius:999px; padding:6px 12px; white-space:nowrap; }
+  #build .bd-help, #build .bd-x { position:static; flex:none; width:44px; height:44px; margin:0; border-radius:50%; border:2px solid var(--ink); background:var(--white); color:var(--ink); font:900 20px Nunito, sans-serif; display:grid; place-items:center; cursor:pointer; box-shadow:none; float:none; }
+  #build .bd-search { position:relative; padding:0 12px 8px; flex:none; }
+  #build #bd-q { width:100%; box-sizing:border-box; height:46px; border:2px solid var(--ink); border-radius:14px; background:var(--white) no-repeat 12px 50%; padding:0 46px 0 14px; font:800 16px Nunito, sans-serif; color:var(--ink); -webkit-appearance:none; appearance:none; }
+  #build #bd-q::placeholder { color:var(--mute); font-weight:700; } #build #bd-q::-webkit-search-cancel-button { display:none; }
+  #build #bd-qx { position:absolute; right:14px; top:1px; width:44px; height:44px; border:0; background:none; font:900 22px Nunito, sans-serif; color:var(--mute); cursor:pointer; }
+  #build .bd-segs { display:flex; gap:5px; padding:0 12px 8px; flex:none; }
+  #build .bd-seg { flex:1 1 auto; min-width:0; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:4px 3px; border:2px solid var(--ink); border-radius:14px; background:var(--white); color:var(--ink); font:900 13px Nunito, sans-serif; cursor:pointer; touch-action:manipulation; }
+  #build .bd-seg i { font-style:normal; font-size:20px; line-height:1; } #build .bd-seg span { white-space:nowrap; }
+  #build .bd-seg.on { background:var(--gold); box-shadow:0 2px 0 var(--ink); } #build .bd-seg.lock { opacity:.6; border-style:dashed; }
+  #build .bd-chips { display:flex; gap:6px; overflow-x:auto; padding:0 12px 8px; flex:none; scrollbar-width:none; -webkit-mask-image:linear-gradient(to right, #000 82%, transparent); mask-image:linear-gradient(to right, #000 82%, transparent); }
+  #build .bd-chips::-webkit-scrollbar { display:none; } #build .bd-chips[hidden] { display:none; }
+  #build .bd-chip { flex:none; min-height:44px; padding:0 14px; border:2px solid var(--ink); border-radius:999px; background:var(--white); color:var(--ink); font:800 14px Nunito, sans-serif; white-space:nowrap; cursor:pointer; display:flex; align-items:center; }
+  #build .bd-chip.on { background:var(--gold); } #build .bd-chip.lock { background:#E9E2D2; color:var(--mute); border-style:dashed; cursor:default; }
+  #build #bd-list { flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:4px 12px 12px; border-top:2px solid #E7DCC6; }
+  #build .bd-hd { font:900 14px Nunito, sans-serif; color:var(--blue); margin:12px 2px 6px; }
+  #build #bd-list .item { gap:10px; padding:8px 10px 8px 8px; margin-bottom:8px; border-radius:16px; cursor:pointer; }
+  #build #bd-list .item .ic { width:52px; height:52px; } #build #bd-list .item .ic.th { width:62px; height:62px; }
+  #build #bd-list .item .t b { font-size:16px; line-height:1.2; } #build #bd-list .item .t span { font-size:13px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  #build #bd-list .item .btn { min-height:46px; min-width:80px; padding:8px 12px; font-size:15px; flex:none; }
+  #build #bd-list .item.bd-goal { box-shadow:0 0 0 3px var(--gold); } #build .bd-tag { display:block; font-style:normal; font-size:13px; color:#9A6A12; }
+  #build .bd-foot { flex:none; padding:8px 12px 10px; border-top:2px solid #E7DCC6; } #build #bd-move { width:100%; min-height:48px; font-size:15px; margin:0; }
+  @media (max-width:360px) { #build .bd-seg { font-size:12.5px; } #build .bd-seg i { font-size:18px; } }
+
+  /* la barre du bas en mode Construire : un message, les gestes du moment, puis toujours « 📖 Catalogue » et « ✓ Terminer » au même endroit */
+  .bdock { position:fixed; left:max(8px, env(safe-area-inset-left,0px)); right:max(8px, env(safe-area-inset-right,0px)); bottom:calc(env(safe-area-inset-bottom,0px) + 8px); max-width:480px; margin:0 auto; box-sizing:border-box; background:var(--white); border:2.5px solid var(--ink); border-radius:20px; box-shadow:0 4px 0 var(--ink); padding:10px; z-index:5; zoom:max(1, var(--ui,1)); } /* jamais rétréci sur téléphone : textes de 13 px au moins, cibles de 44 points au moins */
+  .bdock[hidden], .bdock .bd-row[hidden], .bdock .btn[hidden] { display:none; }
+  #pl-t { margin:0 2px 8px; font:800 15px/1.3 Nunito, sans-serif; color:var(--ink); }
+  #pl-t b { font-family:Fraunces, Georgia, serif; font-size:16px; color:var(--blue); margin-right:6px; }
+  #pl-t.ok span { color:#23802E; } #pl-t.bad span, #pl-t.bad { color:#C62E22; } #pl-t.idle { color:var(--mute); }
+  .bdock .bd-row { display:flex; gap:8px; margin-bottom:8px; } .bdock .bd-row.bd-end { margin-bottom:0; }
+  .bdock .btn { min-height:52px; padding:8px 10px; font-size:16px; border-radius:14px; white-space:nowrap; }
+  .bdock .bd-sq { flex:none; width:56px; padding:0; font-size:22px; } .bdock .bd-wide { flex:1; } .bdock .bd-main { flex:1; }
+  .bdock #selbar .btn { flex:1; padding:8px 6px; font-size:15px; } .bdock #pl-undo { flex:1; }
+  .bdock .bd-end .btn { flex:1; min-height:50px; } .bdock #bb-done { flex:1.3; }
+  .bdock .btn.red { background:#C62E22; color:#fff; }
+  #sh-body .opt .btn.red { background:#C62E22; color:#fff; } #sh-body .opt .btn.ghost { background:var(--white); color:var(--ink); }
+  body.building .camctl { bottom:calc(env(safe-area-inset-bottom,0px) + 214px); } body.building .camctl button::after { display:none; }
+  #build .bd-head h2 { flex:1 1 auto; min-width:0; white-space:nowrap; font-size:clamp(18px, 6vw, 25px); overflow:visible; text-overflow:clip; } #build .bd-head .bd-coins { flex:none; font-size:14px; padding:6px 9px; } /* « Construire » jamais coupé, même avec un million d'écus */
+/* === /TEL-CONSTRUIRE === */
 </style>
 
 <canvas id="c" tabindex="0" style="outline:none"></canvas>
@@ -316,7 +414,7 @@
 <div class="toast" id="toast" hidden><b id="toast-t"></b><span id="toast-s"></span></div>
 <div class="nosave" id="nosave" hidden>Partie enregistrée sur cet appareil · ☰ Plus → Sauvegarde</div>
 
-<div class="sheet" id="sheet" hidden><button class="x" id="sheet-x" type="button" aria-label="Fermer">×</button><h3 id="sh-t"></h3><p class="sub" id="sh-s"></p><div id="sh-body"></div></div>
+<div class="sheet" id="sheet" hidden><button class="x" id="sheet-x" type="button" aria-label="Fermer">×</button><div class="sh-sc" id="sh-sc"><h3 id="sh-t"></h3><p class="sub" id="sh-s"></p><div id="sh-body"></div></div></div>
 
 <div class="modal start" id="start">
   <div class="card home">
@@ -337,7 +435,7 @@
       <button class="btn ghost wide" id="b-back" type="button" hidden>Retour</button>
     </div>
     <button class="btn ghost wide" id="b-restore" type="button" style="margin-top:8px">💾 Reprendre une partie avec un code</button>
-    <p class="hint">📱 Glisse pour te promener, pince pour zoomer, touche pour agir.<br>💻 ZQSD ou flèches, ou clic. Molette : zoom.</p>
+    <p class="hint">Glisse pour te promener, pince pour zoomer, touche pour agir.<span class="kb"><br>💻 ZQSD ou flèches, ou clic. Molette : zoom.</span></p>
     <label class="tog" style="display:none"><input type="checkbox" id="lefty"> Joystick à gauche (pour les gauchers)</label>
     <label class="tog" id="fast-row"><input type="checkbox" id="fast"> Mode présentation (minuteurs 10 fois plus courts)</label>
   </div>
@@ -412,20 +510,18 @@
 </div>
 
 <div class="modal" id="build" hidden>
-  <div class="card wide">
-    <button class="x" data-close="build" type="button" aria-label="Fermer">×</button>
-    <div class="kick">Construire · <span id="bd-coins">0</span> <i class="cn"></i> · 🏠 <span id="bd-pop">0</span> · 🌷 <span id="bd-b">0</span></div>
-    <h2>Ton village, comme tu le rêves.</h2>
-    <button class="btn ghost" id="bd-move" type="button" style="width:100%;margin:0 0 10px">✋ Aménager · déplacer ce qui est déjà posé</button>
-    <div class="tabs" id="bd-tabs"></div>
+  <div class="card wide bd-card">
+    <div class="bd-head"><h2>Construire</h2><span class="bd-coins"><i class="cn"></i> <span id="bd-coins">0</span></span><button class="bd-help" id="bd-help" type="button" aria-label="Comment construire ?">?</button><button class="x bd-x" data-close="build" type="button" aria-label="Fermer">×</button></div>
+    <div class="bd-search"><input id="bd-q" type="search" placeholder="Chercher : banc, fontaine, maison…" autocomplete="off" enterkeyhint="search" aria-label="Chercher dans le catalogue"><button id="bd-qx" type="button" aria-label="Effacer la recherche" hidden>×</button></div>
+    <div class="bd-segs" id="bd-tabs"></div>
+    <div class="bd-chips" id="bd-chips" hidden></div>
     <div id="bd-list"></div>
+    <div class="bd-foot"><button class="btn ghost" id="bd-move" type="button">✋ Déplacer ou démolir ce qui est posé</button></div>
   </div>
 </div>
-<div class="buildbar" id="buildbar" hidden><b>✋ Aménager</b><span>Touche une maison, un décor ou un bâtiment pour le déplacer · glisse pour te déplacer</span><div><button class="btn ghost" id="bb-cat" type="button">Catalogue</button><button class="btn gold" id="bb-done" type="button">Terminer</button></div></div>
-<div class="placebar" id="selbar" hidden><p id="sel-t"></p><div><button class="btn ghost" id="sel-x" type="button">✕</button><button class="btn ghost" id="sel-rot" type="button">↻</button><button class="btn ghost" id="sel-del" type="button">Démolir</button><button class="btn gold" id="sel-move" type="button">Déplacer</button></div></div>
+<div class="bdock" id="bdock" hidden><p id="pl-t" aria-live="polite"></p><div class="bd-row" id="placebar" hidden><button class="btn ghost bd-sq" id="pl-x" type="button" aria-label="Annuler">✕</button><button class="btn ghost bd-sq" id="pl-rot" type="button" aria-label="Tourner">↻</button><button class="btn gold bd-main" id="pl-ok" type="button">Poser</button></div><div class="bd-row" id="selbar" hidden><button class="btn ghost" id="sel-rot" type="button">↻ Tourner</button><button class="btn gold" id="sel-move" type="button">✥ Déplacer</button><button class="btn red" id="sel-del" type="button">🗑️ Démolir</button></div><div class="bd-row bd-end"><button class="btn ghost" id="bb-cat" type="button">📖 Catalogue</button><button class="btn" id="bb-done" type="button">✓ Terminer</button></div></div>
 <div class="modal" id="intro" hidden><div class="card introc"><div class="kick" id="in-k"></div><div class="in-ic" id="in-ic"></div><h2 id="in-t"></h2><p id="in-p"></p><div class="dots" id="in-dots"></div><div class="in-btns"><button class="btn ghost" id="in-skip" type="button">Passer</button><button class="btn gold" id="in-next" type="button">Suivant</button></div></div></div>
 <div class="modal" id="win" hidden><div class="card" style="text-align:center"><div class="kick">Petite France</div><h2>3 000 habitants !</h2><p>Ton village est devenu une vraie ville, la plus belle de la région. Bientôt, une nouvelle région t'attend.</p><button class="btn gold wide" id="win-ok" type="button">Continuer à embellir</button></div></div>
-<div class="placebar" id="placebar" hidden><p id="pl-t"></p><div><button class="btn ghost" id="pl-x" type="button">✕</button><button class="btn ghost" id="pl-rot" type="button">↻</button><button class="btn gold" id="pl-ok" type="button">Poser</button></div></div>
 <div class="modal" id="admodal" hidden><div class="ad"><div class="kick">Publicité d’essai</div><b id="ad-n">5</b><p style="color:#bbb;margin:0;font-weight:700">Merci ! Ta récompense arrive.</p></div></div>
 <script type="module">
 import * as THREE from './lib/three.module.min.js';
@@ -473,7 +569,7 @@ function gain(xp, coins) {
 
 /* ---------------- renderer, camera, light ---------------- */
 const canvas = $('c');
-const TOUCH = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
+const TOUCH = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window; if (TOUCH) document.body.classList.add('touch');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); /* lissage des bords toujours actif : presque gratuit sur les puces de téléphone */
 let quality = TOUCH ? 1 : 2, perfN = 0, perfT = 0;
 const RATIOS = [1.5, 2, 2.5]; /* définition de l'image : jamais en dessous de 1,5 pixel par point, même quand le téléphone peine */
@@ -498,7 +594,7 @@ const OFF = new THREE.Vector3(26, 30, 26);
 function placeCam() { cam.position.copy(target).add(OFF); cam.lookAt(target); }
 function resize() {
   const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false);
-  document.documentElement.style.setProperty('--ui', Math.max(0.5, Math.min(1, h / 760, w / 430)).toFixed(3)); document.documentElement.style.setProperty('--vw', w + 'px'); { const u = Math.max(0.5, Math.min(1, h / 760, w / 430)); document.documentElement.style.setProperty('--uis', (u < 0.8 ? u : 1).toFixed(3)); document.documentElement.style.setProperty('--sheetw', u < 0.8 ? (w / u).toFixed(1) + 'px' : 'auto'); } /* la fenêtre du bas ne rétrécit que dans les toutes petites fenêtres : sur téléphone, elle reste à sa taille, quel que soit le navigateur */
+  const uMax = TOUCH && Math.min(w, h) >= 700 ? Math.min(1.3, Math.min(w, h) / 600) : 1; /* tablette : l'interface grandit au lieu de rester à la taille d'un téléphone (test mobile, 29/11/2026) */ document.documentElement.style.setProperty('--ui', Math.max(0.5, Math.min(uMax, h / 760, w / 430)).toFixed(3)); document.documentElement.style.setProperty('--vw', w + 'px'); { const u = Math.max(0.5, Math.min(1, h / 760, w / 430)); document.documentElement.style.setProperty('--uis', (u < 0.8 ? u : 1).toFixed(3)); document.documentElement.style.setProperty('--sheetw', u < 0.8 ? (w / u).toFixed(1) + 'px' : 'auto'); } /* la fenêtre du bas ne rétrécit que dans les toutes petites fenêtres : sur téléphone, elle reste à sa taille, quel que soit le navigateur */
   const a = w / h, z = a < 0.75 ? zoom * 1.45 : zoom;
   cam.left = -z * a / 2; cam.right = z * a / 2; cam.top = z / 2; cam.bottom = -z / 2; cam.updateProjectionMatrix(); placeCam();
 }
@@ -1563,13 +1659,24 @@ function buyUp(u) {
 }
 function renderUp() {
   const box2 = $('up-list'); box2.innerHTML = ''; $('up-coins').textContent = fmt(S.coins);
-  ups().forEach((u) => { const d = document.createElement('div'); d.className = 'item' + (u.cost !== null && S.coins >= u.cost ? ' best' : '');
+  /* refonte téléphone (29/11/2026) : ce qu'on peut acheter tout de suite d'abord, puis le reste, et les « Max » repliés en une ligne */
+  const all = ups(), can = all.filter((u) => !u.wait && u.cost !== null && S.coins >= u.cost), later = all.filter((u) => !u.wait && u.cost !== null && S.coins < u.cost), wait = all.filter((u) => u.wait), max = all.filter((u) => !u.wait && u.cost === null);
+  const sec = (t) => { const h = document.createElement('div'); h.className = 'upsec'; h.textContent = t; box2.appendChild(h); };
+  const row = (u) => { const d = document.createElement('div'); d.className = 'item' + (u.cost !== null && S.coins >= u.cost ? ' best' : '');
     d.innerHTML = '<div class="ic"></div><div class="t"><b></b><span></span></div><button class="btn" type="button"></button>';
     d.querySelector('.ic').textContent = u.ic; d.querySelector('b').textContent = u.t; d.querySelector('span').textContent = u.s;
     const b = d.querySelector('button'); if (u.wait) { b.textContent = u.wait; b.disabled = true; } else if (u.cost === null) { b.textContent = 'Max'; b.disabled = true; } else { rich(b, u.cost + ' ' + C); b.classList.toggle('gold', S.coins >= u.cost); b.addEventListener('click', () => buyUp(u)); }
-    box2.appendChild(d); });
+    box2.appendChild(d); };
+  if (can.length) { sec('Tout de suite'); can.forEach(row); }
+  if (later.length) { sec('Bientôt'); later.forEach(row); }
+  if (wait.length) { sec('Plus tard'); wait.forEach(row); }
+  if (!can.length && !later.length && !wait.length) sec('Tout est au maximum. Bravo !');
+  if (max.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'upmax'; b.textContent = '✓ ' + max.length + ' déjà au maximum · voir'; b.addEventListener('click', () => { b.remove(); sec('Au maximum'); max.forEach(row); }); box2.appendChild(b); }
 }
 function openUp() { renderUp(); $('up').hidden = false; }
+/* fiche ouverte pendant un gain (récompense de quête, caisse…) : les prix payables et le solde se mettent à jour seuls (test mobile, 29/11/2026) */
+const upSig = () => { try { return ups().map((u) => (u.wait ? 'w' + u.wait : u.cost === null ? 'm' : S.coins >= u.cost ? 'o' : 'n') + u.t).join('|'); } catch (e) { return ''; } };
+let upLast = ''; setInterval(() => { if ($('up').hidden) { upLast = ''; return; } $('up-coins').textContent = fmt(S.coins); const g = upSig(); if (upLast && g !== upLast) { const sc = $('up-list').parentElement, y = sc ? sc.scrollTop : 0; renderUp(); if (sc) sc.scrollTop = y; } upLast = g; }, 800);
 $('b-up').addEventListener('click', openUp);
 
 /* ---------------- attendance ---------------- */
@@ -1730,7 +1837,7 @@ function label(obj, dy, cls) { const el = document.createElement('div'); el.clas
 /* sur les ateliers, l'étiquette se réduit à l'icône et au chiffre : l'écran reste dégagé (Romain, 18/11/2026) */
 const PICT = /\p{Extended_Pictographic}|[0-9+×✓]/u;
 function compactTxt(t, ic) { if (!t) return t; const tk = (x) => x.split(/\s+/).filter((w) => PICT.test(w)).join(' ').trim(); let r = tk(t.split(' · ')[0]); if (!/[0-9✓]/.test(r) && t.indexOf(' · ') > 0) r = tk(t); if (!/\p{Extended_Pictographic}/u.test(r) && ic) r = ic + ' ' + r; return r.trim(); }
-function setLabel(l, txt, cls) { if (l.st && GOD) txt = compactTxt(txt, l.ic); if (l.txt !== txt) { rich(l.el, txt); l.txt = txt; l.far = false; l.disp = null; } const c = 'lb ' + (cls || ''); if (l.el.className !== c) l.el.className = c; const d = txt ? '' : 'none'; if (l.el.style.display !== d) l.el.style.display = d; }
+function setLabel(l, txt, cls) { if (!l) return; if (l.st && GOD) txt = compactTxt(txt, l.ic); if (l.txt !== txt) { rich(l.el, txt); l.txt = txt; l.far = false; l.disp = null; } const c = 'lb ' + (cls || ''); if (l.el.className !== c) l.el.className = c; const d = txt ? '' : 'none'; if (l.el.style.display !== d) l.el.style.display = d; }
 const fieldAnchor = new THREE.Object3D(); fieldAnchor.position.set(-72, 0, 4.2); scene.add(fieldAnchor);
 const L = {
   plots: plotMeshes.map((p) => { const l = label(p, 0.9); l.plot = true; return l; }), field: label(fieldAnchor, 1.6), mill: label(mill, 8.4), oven: label(oven, 3.9), shop: label(shop, 7.2),
@@ -1744,17 +1851,21 @@ const vtmp = new THREE.Vector3();
 // montrer l'objectif : la caméra glisse jusqu'à lui s'il est hors de l'écran (ou toujours, quand on touche l'objectif)
 let CAMGO = null;
 function questLook(force) { try { if (!S.started || BUILD || VISIT.on) return; const t = questAt(); if (!t) return; vtmp.set(t[0], groundY(t[0], t[1]), t[1]).project(cam);
-  if (force || Math.abs(vtmp.x) > 0.62 || vtmp.y > 0.55 || vtmp.y < -0.6) CAMGO = { x: t[0], z: t[1] + (window.innerHeight > window.innerWidth ? 1.5 : 0) }; } catch (e) {} }
+  const off = Math.abs(vtmp.x) > 0.62 || vtmp.y > 0.55 || vtmp.y < -0.6, g = { x: t[0], z: t[1] + (window.innerHeight > window.innerWidth ? 1.5 : 0) };
+  if (force === 'nudge') { if (off) { const q = $('quest'); q.classList.remove('nudge'); void q.offsetWidth; q.classList.add('nudge'); } return; } /* nouvel objectif : la caméra ne part plus seule, l'objectif clignote ; on le touche pour y aller (test mobile, 29/11/2026) */
+  if (force === 'snap') { CAMGO = null; target.x = g.x; target.z = g.z; placeCam(); loadNear(); return; } /* au lancement : la caméra est déjà sur place, elle ne glisse pas sous le doigt */
+  if (force || off) CAMGO = g; } catch (e) {} }
 /* l'argent au-dessus des commerces, en petit (Romain, 24/11/2026 : « ça prend trop de place ») : une petite pièce ; elle pulse quand la caisse est pleine
    (le montant ne monte plus depuis 90 s) ; le montant seulement de près ; en vue d'ensemble, une bulle par quartier (🪙 ×5), qu'on touche pour s'approcher */
 const COIN_FULL_MS = 90000;
-function coinGroups() { const far = false && zoom > 34, /* Romain, 25/11/2026 : on revoit toujours le montant (en petit) ; plus de regroupement par quartier */ groups = {}; for (const l of labels) { l.hideG = false; l.grp = 0; l.gAct = null; }
+function coinGroups() { const far = zoom > 60, /* Romain, 25/11/2026 : on revoit toujours le montant (en petit). Refonte téléphone (29/11/2026) : seulement quand on recule beaucoup (vue du village), une bulle par quartier avec le total, qu'on touche pour s'approcher */ groups = {}; for (const l of labels) { l.hideG = false; l.grp = 0; l.gAct = null; l.gsum = 0; }
   if (!far) return; for (const l of labels) { if (l.el.style.display === 'none' || !/\bcoin\b/.test(l.el.className)) continue; l.obj.getWorldPosition(vtmp); const Q = typeof quartierAt === 'function' ? quartierAt(vtmp.x, vtmp.z) : null, id = Q ? Q.id : 'x';
-    const g = groups[id]; if (!g) { groups[id] = l; l.grp = 1; const x = vtmp.x, z = vtmp.z; l.gAct = () => { CAMGO = { x, z }; zoom = 22; resize(); }; } else { g.grp++; l.hideG = true; } } }
+    const v = parseInt(((l.txt || '').match(/\d[\d\s\u202f]*/) || ['0'])[0].replace(/\D/g, ''), 10) || 0;
+    const g = groups[id]; if (!g) { groups[id] = l; l.grp = 1; l.gsum = v; const x = vtmp.x, z = vtmp.z; l.gAct = () => { CAMGO = { x, z }; zoom = 26; resize(); }; } else { g.grp++; g.gsum += v; l.hideG = true; } } }
 function coinShow(l, near) { const v = parseInt(((l.txt || '').match(/\d[\d\s\u202f]*/) || ['0'])[0].replace(/\D/g, ''), 10) || 0, n = now();
   if (v > (l.cv || 0) || !l.cvT) l.cvT = n; else if (v < (l.cv || 0)) l.cvT = n; l.cv = v;
   const full = v > 0 && n - l.cvT > COIN_FULL_MS, close = zoom < 17 && near < 10;
-  let disp, cm; if (close) { disp = l.txt; cm = full ? 'fullbig' : ''; } else { disp = (l.txt || '').split(' · ')[0]; cm = full ? 'smallfull' : 'small'; } /* le montant toujours lisible, en petit : « 🪙 +1078 » sans le nom du commerce */
+  let disp, cm; if (l.grp > 1) { disp = '🪙 +' + fmt(l.gsum); cm = 'small'; } else if (close) { disp = l.txt; cm = full ? 'fullbig' : ''; } else { disp = (l.txt || '').split(' · ')[0]; cm = full ? 'smallfull' : 'small'; } /* le montant toujours lisible, en petit : « 🪙 +1078 » sans le nom du commerce */
   if (l.disp !== disp) { l.disp = disp; rich(l.el, disp); } if (l.el.dataset.cm !== cm) l.el.dataset.cm = cm; }
 function placeLabels() {
   const w = window.innerWidth, h = window.innerHeight; coinGroups();
@@ -1764,6 +1875,7 @@ function placeLabels() {
     const k = l.el.className, near = Math.hypot(vtmp.x - target.x, vtmp.z - target.z); let show;
     if (/warn|coin|qn|land/.test(k)) show = true; else if (l.plot && /mini/.test(k)) show = false; else if (/ready|mini/.test(k)) show = near < 40; else show = near < (/timer/.test(k) ? 10 : 7);
     if (l.hideG) show = false;
+    if (show && zoom > 45 && /\bname\b/.test(k) && !/ready|warn/.test(k)) show = false; /* de loin, plus de prénoms : seulement les quartiers, l'argent et ce qui attend (refonte téléphone, 29/11/2026) */
     if (show && (S.q || 0) < 6 && /lock/.test(k + (l.txt && l.txt.indexOf('🔒') >= 0 ? ' lock' : ''))) show = false; /* les premières minutes : pas de cadenas ni de prix partout, seulement ce qu'on fait */
     if (show) { vtmp.y += l.dy; vtmp.project(cam); if (vtmp.x < -1.15 || vtmp.x > 1.15 || vtmp.y < -1.15 || vtmp.y > 1.2) show = false; }
     const vis = show ? '' : 'hidden'; if (l.vis !== vis) { l.vis = vis; l.el.style.visibility = vis; } if (!show) continue;
@@ -1938,11 +2050,13 @@ function openSheet(title, sub, opts, run, pre) {
   clearInterval(sheetTimer);
   if (run) {
     const r = document.createElement('div'); r.className = 'running';
-    r.innerHTML = '<div class="t">En cours · <b class="rt"></b></div><button class="btn gold" type="button"></button>';
+    r.innerHTML = '<div class="t">En cours · <b class="rt"></b></div><button class="btn ghost" type="button"></button>'; /* payer pour finir reste possible, mais en bouton discret (refonte téléphone, 29/11/2026) */
     const b = r.querySelector('button'), rt = r.querySelector('.rt');
-    const tick = () => { const left = (run.end() || 0) - now(); if (left <= 0) { closeSheet(); return; } rt.textContent = clock(left); b.textContent = 'Finir maintenant · ' + euros(price(left)); };
+    /* le travail peut finir pendant que la fiche est ouverte (S.mill redevient null) : on lit la fin sans planter (test mobile, 29/11/2026) */
+    const endAt = () => { try { return run.end() || 0; } catch (e) { return 0; } };
+    const tick = () => { const left = endAt() - now(); if (left <= 0) { closeSheet(); return; } rt.textContent = clock(left); b.textContent = 'Finir maintenant · ' + euros(price(left)); };
     tick(); sheetTimer = setInterval(tick, 500);
-    b.addEventListener('click', () => { const left = (run.end() || 0) - now(); if (buy('skip', price(left))) { run.skip(); closeSheet(); } });
+    b.addEventListener('click', () => { const left = endAt() - now(); if (left <= 0) { closeSheet(); return; } if (buy('skip', price(left))) { try { run.skip(); } catch (e) {} closeSheet(); } });
     body.appendChild(r);
   }
   (opts || []).forEach((o) => {
@@ -1952,7 +2066,7 @@ function openSheet(title, sub, opts, run, pre) {
     const b = d.querySelector('button'); b.textContent = o.btn; b.disabled = !o.ok; if (o.ok) b.classList.add('gold'); b.addEventListener('click', o.run);
     body.appendChild(d);
   });
-  $('sheet').hidden = false;
+  $('sheet').hidden = false; $('sh-sc').scrollTop = 0;
 }
 function closeSheet() { $('sheet').hidden = true; clearInterval(sheetTimer); }
 function openSkip(title, sub, end, skip) { openSheet(title, sub, [], { end, skip }); }
@@ -1975,6 +2089,8 @@ document.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click
 }));
 $('b-trial').addEventListener('click', () => { if (S.trialUsed) return; S.trialUsed = true; S.trialUntil = now() + 3 * 86400000; dirty = true; record('essai_pass', 0); updateCap(); toast('Pass offert pendant 3 jours', 'Minuteurs 2 fois plus courts. Il s\'arrête tout seul.'); });
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { $(b.getAttribute('data-close')).hidden = true; }));
+/* toucher le fond sombre ferme la fenêtre, comme la croix (refonte téléphone, 29/11/2026) */
+document.querySelectorAll('.modal').forEach((m) => { const x = m.querySelector('[data-close]'); if (x) m.addEventListener('click', (e) => { if (e.target === m) x.click(); }); });
 $('b-shop').addEventListener('click', () => { updateCap(); $('shop').hidden = false; });
 function watchAd(cb) {
   $('shop').hidden = true;
@@ -2102,7 +2218,7 @@ let talkT = 0;
 function talk(q) { const el = $('talk'); if (!el || !q || !q.say) return; $('tk-av').textContent = q.av; $('tk-av').style.background = q.c; $('tk-who').textContent = q.who; $('tk-say').textContent = q.say; el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); clearTimeout(talkT); talkT = setTimeout(() => { el.hidden = true; }, 11000); }
 function questTick() {
   if (S.qmig !== 1) { if ((S.q || 0) >= 26) S.q = 26; S.qmig = 1; } /* objectifs ajoutés le 18/11/2026 */
-  if (S.qIdx !== S.q) { const first = S.qIdx === undefined; S.qIdx = S.q; S.qAt = now(); if (!first) setTimeout(questLook, 700); }
+  if (S.qIdx !== S.q) { const first = S.qIdx === undefined; S.qIdx = S.q; S.qAt = now(); if (!first) setTimeout(() => questLook('nudge'), 700); }
   const q = Q[Math.min(S.q, Q.length - 1)];
   if (q.goal() || (q.skip && now() - (S.qAt || now()) > q.skip * 1000)) { S.q++; gain(q.xp, q.coins); SFX.done(); if (q.coins) toast('Objectif réussi', '+' + q.coins + ' écus d’or'); dirty = true; return questTick(); }
   $('q-who').textContent = q.who; $('q-av').textContent = q.av; $('q-av').style.background = q.c;
@@ -2316,6 +2432,7 @@ function plotAt(x, y) { ndc.set(x / window.innerWidth * 2 - 1, -(y / window.inne
   let best = -1, bd = 0.95; for (let i = 0; i < S.unlocked; i++) { const d = Math.max(Math.abs(hitP.x - PLOT_POS[i][0]), Math.abs(hitP.z - PLOT_POS[i][1])); if (d < bd) { bd = d; best = i; } } return best; }
 function tap(x, y) {
   if (!S.started || VISIT.on) return;
+  if (!$('sheet').hidden) { closeSheet(); return; } /* toucher le village à côté d'une fiche la ferme, sans rien déclencher dessous (test mobile, 29/11/2026) */
   if (BUILD && buildTap(x, y)) return;
   ndc.set(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, cam);
@@ -2337,12 +2454,15 @@ function tap(x, y) {
   }
   // the ground: on the hill, find where the ray meets the slope
   if (ray.ray.intersectPlane(groundPlane, hitP)) { for (let k = 0; k < 4; k++) { const yy = groundY(hitP.x, hitP.z); if (yy <= 0) break; groundPlane.constant = -yy; ray.ray.intersectPlane(groundPlane, hitP); } groundPlane.constant = 0;
+    if (!BUILD) { let best = -1, bd = 1.9; for (let i = 0; i < S.unlocked; i++) { const d = Math.max(Math.abs(hitP.x - PLOT_POS[i][0]), Math.abs(hitP.z - PLOT_POS[i][1])); if (d < bd) { bd = d; best = i; } } if (best >= 0) return plotGo(best); } /* un tap à côté d'une rangée de blé compte quand même (cibles plus larges au doigt, 29/11/2026) */
     if (!GOD) camFree = false; goTo(Math.max(BX0, Math.min(BX1, hitP.x)), Math.max(BZ0, Math.min(BZ1, hitP.z)), 0.25, null); }
 }
 function harvestRun() { let best = -1, bd = 1e9; for (let i = 0; i < PLOTS; i++) if (i < S.unlocked && plotRipe(S.plots[i])) { const d = Math.hypot(player.position.x - PLOT_POS[i][0], player.position.z - PLOT_POS[i][1]); if (d < bd) { bd = d; best = i; } } if (best < 0) return; goTo(PLOT_POS[best][0], PLOT_POS[best][1], 0.5, harvestRun); }
 function sowRun() { let best = -1, bd = 1e9; for (let i = 0; i < S.unlocked; i++) if (S.plots[i].s === 'empty' && now() > plotCd[i]) { const d = Math.hypot(player.position.x - PLOT_POS[i][0], player.position.z - PLOT_POS[i][1]); if (d < bd) { bd = d; best = i; } } if (best < 0) return; goTo(PLOT_POS[best][0], PLOT_POS[best][1], 0.5, sowRun); }
 function plotGo(i) { const p = S.plots[i], pp = PLOT_POS[i];
-  if (i >= S.unlocked) return openUp();
+  if (i >= S.unlocked) { /* une parcelle pas encore achetée : on agit sur la plus proche qui attend quelque chose, sinon un petit mot (refonte téléphone, 29/11/2026) */
+    let j = -1; for (let k = 0; k < S.unlocked; k++) if (plotRipe(S.plots[k])) { j = k; break; } if (j < 0) for (let k = 0; k < S.unlocked; k++) if (S.plots[k].s === 'empty' && now() > plotCd[k]) { j = k; break; }
+    if (j >= 0) return plotGo(j); return toast('🔒 Parcelle à acheter', 'Améliorer → Nouvelle parcelle.'); }
   if (GOD && S.hired.leo) { if (plotRipe(p)) harvest(i); else if (p.s === 'empty') { if (now() > plotCd[i]) sow(i); } else tapPlot(i); return; } /* avec Léo, un toucher suffit ; sans lui, le boulanger y va et travaille */
   if (plotRipe(p)) return goTo(pp[0], pp[1], 0.5, harvestRun);
   if (p.s === 'empty') return goTo(pp[0], pp[1], 0.6, sowRun);
@@ -4245,7 +4365,7 @@ function tickCity(n, dt) {
     const lim = Math.floor(S.pop) >= sc[0] - 1 && sc[1]; $('poptip').hidden = !lim; if (lim) $('poptip').textContent = 'Il faut ' + sc[2] + ' pour dépasser ' + fmt(sc[0]); }
   tickDirs(); tickPiles(n / 1000);
   { const bu = buildUnlocked(); if ($('b-build').hidden === bu) $('b-build').hidden = !bu; }
-  GRID.visible = BUILD; if (BUILD) GRID.position.set(Math.round(target.x / 2) * 2, groundY(target.x, target.z) + 0.085, Math.round(target.z / 2) * 2);
+  tickBuild(dt); GRID.visible = BUILD; if (BUILD) GRID.position.set(Math.round(target.x / 2) * 2, groundY(target.x, target.z) + 0.085, Math.round(target.z / 2) * 2);
   if (BUILD && SEL && SEL.g) selRing.position.set(SEL.g.position.x, groundY(SEL.g.position.x, SEL.g.position.z) + 0.1, SEL.g.position.z);
 }
 let popT = 0;
@@ -4286,12 +4406,12 @@ function cellFree(px, pz) {
   if (!(PLC && PLC.k === 'parking') && parkHit(px, pz, 1)) return false;
   if (Math.abs(pz) < 2.6) return false; for (const c of GCOVER) { if (!c[5]) continue; const dx = px - c[0], dz = pz - c[1]; if (Math.abs(dx) + Math.abs(dz) > c[2] + c[3] + 1) continue; const cs = Math.cos(c[4]), sn = Math.sin(c[4]); if (Math.abs(dx * cs - dz * sn) < c[2] && Math.abs(dx * sn + dz * cs) < c[3]) return false; } if (Math.hypot(px - HILL.x, pz - HILL.z) < HILL.r1 + 1) return false; if (roadAt(px, pz) && S.city.roads[tileKey(tileOf(px), tileOf(pz))] === RT && !(PLC && PLC.t === 'd')) return false; /* sur une ruelle pavée on pose tout (PA, 24/11/2026) : une déco par-dessus, une maison à la place des pavés */ if (blocked(px, pz, 0.05)) return false;
   return true; }
-const CELLS = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.9, 0.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.6, depthWrite: false }), 800);
-CELLS.count = 0; CELLS.frustumCulled = false; CELLS.renderOrder = 3; CELLS.userData.dyn = true; scene.add(CELLS);
-const cOK = new THREE.Color('#4FA34A'), cNO = new THREE.Color('#D2483A');
+const CELLS = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.92, 0.92).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false }), 800);
+CELLS.count = 0; CELLS.frustumCulled = false; CELLS.renderOrder = 4; CELLS.userData.dyn = true; CELLS.raycast = () => {}; scene.add(CELLS);
+const cOK = new THREE.Color('#2FD13F'), cNO = new THREE.Color('#FF3B30'); // vert franc, rouge franc (refonte téléphone, 29/11/2026)
 function areaFree(x, z, w, d, paint) { let ok = true, n = 0;
   for (let a = -w / 2 + 0.5; a <= w / 2 - 0.5 + 0.01; a += 1) for (let b = -d / 2 + 0.5; b <= d / 2 - 0.5 + 0.01; b += 1) { const px = x + a, pz = z + b, f = cellFree(px, pz); if (!f) ok = false;
-    if (paint && n < 800) { tmpM.makeTranslation(px, groundY(px, pz) + 0.1, pz); CELLS.setMatrixAt(n, tmpM); CELLS.setColorAt(n, f ? cOK : cNO); n++; } }
+    if (paint && n < 800) { tmpM.makeTranslation(px, groundY(px, pz) + 0.12, pz); CELLS.setMatrixAt(n, tmpM); CELLS.setColorAt(n, f ? cOK : cNO); n++; } }
   if (paint) { CELLS.count = n; CELLS.instanceMatrix.needsUpdate = true; if (CELLS.instanceColor) CELLS.instanceColor.needsUpdate = true; }
   return ok; }
 // a light 2 m grid on the ground while building
@@ -4300,36 +4420,155 @@ const GRID = new THREE.Mesh(new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2
 // pas de 1 m (et non plus 2) : une maison peut se coller à la route, aux pavés et à sa voisine (Eugénie, 22/11/2026)
 const snapC = (v, size) => (Math.round(size) % 2 ? Math.floor(v) + 0.5 : Math.round(v));
 
-function openBuild() { if (!S.started) return; renderBuild(); $('build').hidden = false; }
+/* ---- la pose guidée (refonte téléphone, 29/11/2026 : « poser une maison se fait à tâtons ») ----
+   Dès qu'on choisit un objet, l'aperçu se pose de lui-même sur la place libre la plus proche du milieu de l'écran, dans un terrain acheté,
+   et la caméra s'y centre doucement. Les cases libres de tes terrains sont teintées de vert. Toucher une place prise envoie l'aperçu
+   sur la place libre la plus proche du doigt. FREE : les cases de 1 m libres pour l'objet en cours, autour d'un point (72 × 72 m). */
+const FREE = { box: null, g: null, sat: null, key: '', drawn: false };
+const FCELLS = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.8, 0.8).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#8DF56E", transparent: true, opacity: 0.45, depthWrite: false }), 5200);
+FCELLS.count = 0; FCELLS.frustumCulled = false; FCELLS.renderOrder = 3; FCELLS.userData.dyn = true; FCELLS.raycast = () => {}; scene.add(FCELLS);
+const ghostVol = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#2FD13F', transparent: true, opacity: 0.2, depthWrite: false })); ghostVol.visible = false; ghostVol.renderOrder = 5; ghostVol.userData.dyn = true; ghostVol.raycast = () => {}; scene.add(ghostVol);
+// ses propres collisions ne gênent pas l'objet qu'on déplace : on les écarte le temps d'un calcul, puis on les remet à l'identique
+function plOwn(s) { const sv = []; if ((s.t === 'mp' || s.t === 'p') && MOV[s.k]) MOV[s.k].cols.forEach((e) => { sv.push([e.c, e.c[0]]); e.c[0] += 5000; }); if (s.t === 'mi' && s.col) { sv.push([s.col, s.col[0]]); s.col[0] += 5000; }
+  return () => { for (let k = sv.length - 1; k >= 0; k--) sv[k][0][0] = sv[k][1]; }; }
+const freeKey = () => { const s = PLC; return s.t + ':' + (s.m || s.k || s.i) + '|' + S.city.items.length + '|' + Object.keys(landS().own).length + '|' + Object.keys(S.city.roads).length; };
+function freeGrid(cx, cz) { const s = PLC, R = 36, n = 2 * R, x0 = Math.round(cx) - R, z0 = Math.round(cz) - R, g = new Uint8Array(n * n), back = plOwn(s);
+  try { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const px = x0 + i + 0.5, pz = z0 + j + 0.5; if (landOwned(px, pz) && cellFree(px, pz)) g[j * n + i] = 1; } } finally { back(); }
+  const W = n + 1, sat = new Int32Array(W * W); for (let j = 0; j < n; j++) { let row = 0; for (let i = 0; i < n; i++) { row += g[j * n + i]; sat[(j + 1) * W + i + 1] = sat[j * W + i + 1] + row; } }
+  FREE.box = [x0, z0, n]; FREE.g = g; FREE.sat = sat; FREE.key = freeKey(); FREE.drawn = false; }
+function freeRect(i, j, w, d) { const n = FREE.box[2], W = n + 1, T = FREE.sat; if (i < 0 || j < 0 || i + w > n || j + d > n) return false; return T[(j + d) * W + i + w] - T[j * W + i + w] - T[(j + d) * W + i] + T[j * W + i] === w * d; }
+function freeNeed(cx, cz) { const b = FREE.box; if (!b || FREE.key !== freeKey() || cx < b[0] + 10 || cx > b[0] + b[2] - 10 || cz < b[1] + 10 || cz > b[1] + b[2] - 10) freeGrid(cx, cz); }
+function drawFree() { if (FREE.drawn || !FREE.box) return; FREE.drawn = true; const [x0, z0, n] = FREE.box, g = FREE.g; let k = 0;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (!g[j * n + i] || k >= 5200) continue; const px = x0 + i + 0.5, pz = z0 + j + 0.5; tmpM.makeTranslation(px, groundY(px, pz) + 0.07, pz); FCELLS.setMatrixAt(k++, tmpM); }
+  FCELLS.count = k; FCELLS.instanceMatrix.needsUpdate = true; }
+const isBeach = (s) => (s.t === 'd' ? s.k : s.t === 'mi' && S.city.items[s.i] ? S.city.items[s.i].k : null) === 'plage';
+const monOf = (s) => s.mon || (s.t === 'mi' && S.city.items[s.i] ? S.city.items[s.i].mon : null);
+// les règles de position : la plage se colle à la rive, le parking à la grand-rue, et tout se cale sur la grille de 1 m
+function plAdjust(s) { s.beach = isBeach(s);
+  if (s.beach) { const west = s.x < RMID; s.r = west ? Math.PI / 2 : Math.PI * 1.5; const w2 = plSize(s.r)[0], nx = west ? RIVER.x0 - 0.45 - w2 / 2 : RIVER.x1 + 0.45 + w2 / 2; s.far = Math.abs(nx - s.x) > 8; s.x = nx; } /* la plage se colle à la rive la plus proche, face à l'eau */
+  const [w, d] = plSize(s.r); if (!s.beach) s.x = snapC(s.x, w); s.z = snapC(s.z, d); if (s.k === 'parking' && (s.t === 'p' || s.t === 'mp')) s.z = s.z < 0 ? -parkZ(s.r) : parkZ(s.r); /* le parking se colle toujours à la grand-rue, même tourné */ }
+// la place libre la plus proche de (cx, cz), à moins de maxD mètres : [x, z, r] ou null
+function plSpot(cx, cz, maxD) { const s = PLC; if (!s || !S.city) return null; freeNeed(cx, cz);
+  const [x0, z0, n] = FREE.box, ox = s.x, oz = s.z, orr = s.r, special = isBeach(s) || s.k === 'parking';
+  const [w, d] = plSize(s.r), wi = Math.max(1, Math.round(w)), di = Math.max(1, Math.round(d)), m2 = maxD ? maxD * maxD : Infinity, cand = [];
+  for (let j = 0; j + di <= n; j++) for (let i = 0; i + wi <= n; i++) { const x = x0 + i + wi / 2, z = z0 + j + di / 2, dd = (x - cx) * (x - cx) + (z - cz) * (z - cz); if (dd > m2) continue; if (!special && !freeRect(i, j, wi, di)) continue; cand.push([dd, x, z]); }
+  cand.sort((a, b) => a[0] - b[0]); let hit = null; const seen = new Set();
+  for (let k = 0, tries = 0; k < cand.length && tries < (special ? 400 : 140); k++) { s.x = cand[k][1]; s.z = cand[k][2]; s.r = orr; plAdjust(s); const key = s.x + ',' + s.z + ',' + s.r; if (seen.has(key)) continue; seen.add(key); tries++; if (plFree(true)) { hit = [s.x, s.z, s.r]; break; } }
+  s.x = ox; s.z = oz; s.r = orr; plAdjust(s); return hit; }
+// d'abord autour du point ; sinon dans tes autres terrains, du plus proche au plus loin
+function plSpotAny(cx, cz) { let hit = plSpot(cx, cz); if (hit) return hit; const L = landS();
+  const own = ILOTS.filter((I) => L.own[I.key]).sort((a, b) => Math.hypot(a.cx - cx, a.cz - cz) - Math.hypot(b.cx - cx, b.cz - cz));
+  for (let k = 0; k < own.length && k < 10; k++) { const I = own[k]; if (Math.hypot(I.cx - cx, I.cz - cz) < 26) continue; hit = plSpot(I.cx, I.cz); if (hit) return hit; } return null; }
+// une petite recherche en spirale, sans grille (pour enchaîner une pose, ou lâcher l'aperçu sur une place prise)
+function spotNear(x, z, R) { const s = PLC, ox = s.x, oz = s.z, orr = s.r, L = [], seen = new Set(); let hit = null;
+  for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) if (a * a + b * b <= R * R) L.push([a * a + b * b, a, b]); L.sort((p, q) => p[0] - q[0]);
+  for (const [, a, b] of L) { s.x = x + a; s.z = z + b; s.r = orr; plAdjust(s); const k = s.x + ',' + s.z; if (seen.has(k)) continue; seen.add(k); if (plFree(true)) { hit = [s.x, s.z, s.r]; break; } }
+  s.x = ox; s.z = oz; s.r = orr; plAdjust(s); return hit; }
+// le milieu de ce qui reste visible, entre la barre du haut et la barre de pose
+function dockTop() { const d = $('bdock'); if (d && !d.hidden) { const r = d.getBoundingClientRect(); if (r.height > 0) return r.top; } return window.innerHeight - 190; }
+const viewY = () => Math.max(150, (90 + dockTop()) / 2);
+function viewCenter() { return groundHit(window.innerWidth / 2, viewY()) || [target.x, target.z]; }
+// la caméra glisse doucement jusqu'à l'aperçu (seulement s'il sort de la partie visible, sauf force)
+let BCAM = null;
+function camGlide(x, z, force) { const W = window.innerWidth, H = window.innerHeight, v = new THREE.Vector3(x, groundY(x, z), z).project(cam), sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * H;
+  if (!force && sx > 50 && sx < W - 50 && sy > 130 && sy < dockTop() - 60) return;
+  const upp = (cam.right - cam.left) / W, dy = viewY() - H / 2, to = new THREE.Vector3(x + FV[0] * dy * upp / SIN_E, 0, z + FV[1] * dy * upp / SIN_E);
+  if (Math.hypot(to.x - target.x, to.z - target.z) < 0.5) return; BCAM = { a: target.clone(), b: to, t: 0 }; camFree = true; }
+function tickBuild(dt) {
+  if (BCAM) { BCAM.t = Math.min(1, BCAM.t + dt / 0.55); const e = 1 - Math.pow(1 - BCAM.t, 3); target.lerpVectors(BCAM.a, BCAM.b, e); camFree = true; placeCam(); if (BCAM.t >= 1) { BCAM = null; loadNear(); } }
+  if (BUILD && (tickBuild.t = (tickBuild.t || 0) + dt) > 0.3) { tickBuild.t = 0; dockSync(); } }
+
+/* ---- la barre du bas en mode Construire : un message, les gestes du moment, et toujours « 📖 Catalogue » et « ✓ Terminer » au même endroit ---- */
+let BSAY = 0;
+const IDLE_T = '✋ Touche une maison, un décor ou un bâtiment pour le déplacer ou le démolir.';
+function plSay(name, txt, cls) { const p = $('pl-t'); p.textContent = ''; p.className = cls || ''; p.dataset.idle = cls === 'idle' ? '1' : '0';
+  if (name) { const b = document.createElement('b'); b.textContent = name; p.appendChild(b); } const sp = document.createElement('span'); rich(sp, txt); p.appendChild(sp); }
+function bdSay(txt, bad) { plSay('', txt, bad ? 'bad' : ''); BSAY = Date.now(); }
+function dockSync() { const d = $('bdock'); if (!d) return; const show = BUILD && $('build').hidden; if (d.hidden === show) d.hidden = !show; if (!show) return;
+  const pl = !!(PLC || ROADM), se = !!(SEL && !pl); if ($('placebar').hidden === pl) $('placebar').hidden = !pl; if ($('selbar').hidden === se) $('selbar').hidden = !se;
+  if (!pl && !se && Date.now() - BSAY > 3500 && $('pl-t').dataset.idle !== '1') plSay('', IDLE_T, 'idle'); }
+
+function openBuild() { if (!S.started) return; BQ = ''; $('bd-q').value = ''; { const q = Q[Math.min(S.q, Q.length - 1)]; if (q && /rue pavée/.test(q.t) && Object.keys(S.city.roads).length < 3) BTAB = 'rues'; else if (q && /maisons?\./.test(q.t) && /bâtis/i.test(q.t)) BTAB = 'logements'; } renderBuild(); $('build').hidden = false; $('bd-list').scrollTop = 0; dockSync(); }
 // ouvre Construire directement sur le bâtiment demandé par une mission, la ligne mise en évidence (Romain, 21/11/2026)
-function openBuildAt(k) { if (!S.started) return; const M = MOV[k]; if (!M) return openBuild(); BTAB = 'batiments'; renderBuild(); $('build').hidden = false;
-  const row = [...$('bd-list').querySelectorAll('.item')].find((it) => it.querySelector('b') && it.querySelector('b').textContent === M.n); if (!row) return;
+function openBuildAt(k) { if (!S.started) return; const M = MOV[k]; if (!M) return openBuild(); BTAB = 'batiments'; BQ = ''; $('bd-q').value = ''; renderBuild(); $('build').hidden = false; dockSync();
+  const row = $('bd-list').querySelector('.item[data-key="b:' + k + '"]'); if (!row) return;
   row.scrollIntoView({ block: 'center' }); row.style.transition = 'box-shadow .3s'; row.style.boxShadow = '0 0 0 3px #E3A73C'; setTimeout(() => { row.style.boxShadow = ''; }, 2600); }
-let BTAB = 'logements';
+
+/* ---- le catalogue (refonte téléphone, 29/11/2026) : un titre et tes écus, une recherche, 5 grands onglets (Récents, Maisons, Rues, Bâtiments, Décor),
+   les familles de décor en pastilles qui défilent, ce qu'on peut construire tout de suite en premier ---- */
+let BTAB = 'logements', BDEC = '', BQ = '';
+const bdNorm = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function bdCats() { const cnt = {}, lv = level(); Object.values(DECOS).forEach((d) => { if (d.hide || (d.gift && !giftOn(d.id))) return; cnt[d.cat] = (cnt[d.cat] || 0) + 1; });
+  const all = Object.keys(DCAT_NAMES).filter((c) => cnt[c]); return { all, shown: all.filter((c) => lv >= (TAB_LVL[c] || 1)), next: all.filter((c) => lv < (TAB_LVL[c] || 1)).sort((a, b) => TAB_LVL[a] - TAB_LVL[b])[0], min: Math.min(99, ...all.map((c) => TAB_LVL[c] || 1)) }; }
+function addRecent(key) { if (!S.recent || !Array.isArray(S.recent)) S.recent = []; const L = S.recent, i = L.indexOf(key); if (i >= 0) L.splice(i, 1); L.unshift(key); if (L.length > 12) L.length = 12; dirty = true; }
+// la quête en cours désigne-t-elle un objet du catalogue ?
+function bdQuestKey() { const q = Q[Math.min(S.q, Q.length - 1)]; if (!q || !S.city) return ''; if (/rue pavée/.test(q.t) && Object.keys(S.city.roads).length < 3) return 'r:0';
+  const mk = q.goal && /MOV\.(\w+)\.placed/.exec(q.goal.toString()); return mk && MOV[mk[1]] && !MOV[mk[1]].placed ? 'b:' + mk[1] : ''; }
+// une ligne du catalogue, d'après sa clé : h: maison, d: décor, b: bâtiment, r: ruelle, v: rue ou route, g : la gomme
+function bdItem(key) { const t = key[0], id = key.slice(2), lv = level();
+  if (t === 'h') { const T = HOUSE_T[id]; if (!T || T.hide || (T.glb && !GLB_OK[id])) return null; const c = housePrice(id); return { key, ic: T.ic, n: T.n, s: T.cap + ' habitants · chantier ' + longT(dur(T.t * 60000 * timeMul())), cost: c, price: fmt(c) + ' ' + C, why: lv < T.lvl ? 'niveau ' + T.lvl : '', run: () => startPlace({ t: 'h', m: id }) }; }
+  if (t === 'd') { const d = DECOS[id]; if (!d || d.hide || (d.gift && !giftOn(d.id))) return null; const cnt = S.city.items.filter((it) => it.k === d.id).length, rr = (S.rdeco && S.rdeco[d.id]) || 0, c = rr ? 0 : decoPrice(d.id), need = Math.max(d.lvl || 1, TAB_LVL[d.cat] || 1);
+    return { key, ic: d.ic, n: d.n, s: '+' + Math.round(decoB(d)) + ' beauté' + (cnt ? ' · ' + cnt + ' posé' + (cnt > 1 ? 's' : '') : '') + (rr ? ' · 📦 ' + rr + ' dans ta réserve' : ''), cost: c, price: rr ? '📦 Gratuit' : fmt(c) + ' ' + C, why: lv < need ? 'niveau ' + need : '', run: () => startPlace({ t: 'd', k: d.id }) }; }
+  if (t === 'b') { const M = MOV[id]; if (!M) return null; const need = M.placed ? '' : M.need(); return { key, ic: M.ic, n: M.n, s: M.placed ? 'Déjà construit · tu peux le déplacer' : M.desc, cost: M.placed ? 0 : M.c, price: M.placed ? 'Déplacer' : fmt(M.c) + ' ' + C, why: need ? 'il faut ' + need : '', placed: M.placed, run: () => (M.placed ? startMoveProd(id) : startPlace({ t: 'p', k: id })) }; }
+  if (t === 'v') { const V = VW[id]; if (!V) return null; const c = VCELL * V.m / 2; return { key, ic: V.ic, n: V.n + ' (' + V.m + ' m)', s: V.d + ' · ' + c + ' ' + C + ' les 2 m', cost: c, price: c + ' ' + C, why: '', nth: 1, run: () => startRoad(RT, +id) }; }
+  if (t === 'r') { const T = ROAD_T[+id]; if (!T || T.route) return null; return { key, ic: T.ic, n: T.n, s: T.d + ' · la case de 2 m', cost: T.c, price: T.c + ' ' + C, why: lv < (T.lvl || 1) ? 'niveau ' + T.lvl : '', run: () => startRoad(+id) }; }
+  if (t === 'g') return { key, ic: '🧽', n: 'Gomme', s: 'Efface des rues · la moitié est remboursée', cost: 0, price: 'Gommer', why: '', nth: 1, run: gommeAsk };
+  return null; }
+function gommeAsk() { $('build').hidden = true; openSheet('Gommer des rues ?', 'Touche ou glisse sur une rue pour l’effacer. Chaque case te rend la moitié de son prix. Tu ne pourras pas revenir en arrière.', [
+  { t: '🧽 Oui, gommer', s: 'Touche ou glisse sur une rue.', btn: 'Gommer', ok: true, run: () => { closeSheet(); startRoad(-1); } },
+  { t: 'Non, laisser', s: 'Rien n’est effacé.', btn: 'Annuler', ok: true, run: () => { closeSheet(); if (!BUILD) openBuild(); } }]); sheetTone(); }
+// la confirmation qui détruit : le bouton qui efface en rouge, celui qui garde en blanc
+function sheetTone() { const bs = $('sh-body').querySelectorAll('.opt button'); if (bs[0]) { bs[0].classList.remove('gold'); bs[0].classList.add('red'); } if (bs[1]) { bs[1].classList.remove('gold'); bs[1].classList.add('ghost'); } }
+// une question qui ne détruit rien : « Annuler » en blanc, pour que le bouton doré soit le seul à agir
+function sheetCalm() { const bs = $('sh-body').querySelectorAll('.opt button'); if (bs[1]) { bs[1].classList.remove('gold'); bs[1].classList.add('ghost'); } }
+// ce que montre un onglet : des lignes, et quelques titres { hd }
+function bdKeys(tab) { const lv = level(), L = [], qk = bdQuestKey();
+  if (tab === 'recents') return (S.recent || []).map(bdItem).filter(Boolean);
+  if (tab === 'logements') { let teaser = false; Object.keys(HOUSE_T).sort((a, b) => HOUSE_T[a].lvl - HOUSE_T[b].lvl).forEach((k) => { const o = bdItem('h:' + k); if (!o) return; if (o.why) { if (teaser) return; teaser = true; } L.push(o); }); return L; }
+  if (tab === 'rues') { if (qk === 'r:0') L.push(bdItem('r:0'));
+    L.push({ hd: '🚗 Rues et routes · les voitures y passent' }, bdItem('v:1'), bdItem('v:2'), { hd: '🚶 Ruelles et allées · 2 m, pour les passants' });
+    let lock = 0; ROAD_T.map((T, i) => i).filter((i) => !ROAD_T[i].route && !(qk === 'r:0' && i === 0)).sort((a, b) => ROAD_T[a].o - ROAD_T[b].o).forEach((i) => { const o = bdItem('r:' + i); if (!o || (o.why && ++lock > 2)) return; L.push(o); });
+    L.push({ hd: '🧽 Effacer' }, bdItem('g')); return L.filter(Boolean); }
+  if (tab === 'batiments') { const all = batOrder().map((k) => bdItem('b:' + k)).filter(Boolean), now0 = all.filter((o) => !o.placed && !o.why).sort((a, b) => a.cost - b.cost), later = all.filter((o) => !o.placed && o.why), done = all.filter((o) => o.placed);
+    const q = now0.concat(later).find((o) => o.key === qk); if (q) L.push(q); now0.forEach((o) => { if (o !== q) L.push(o); }); if (later.length) { L.push({ hd: '🔒 Plus tard' }); later.forEach((o) => { if (o !== q) L.push(o); }); }
+    if (done.length) { L.push({ hd: '✅ Déjà construits · touche pour déplacer' }); L.push(...done); } return L; }
+  let teasers = 0; Object.values(DECOS).filter((d) => d.cat === tab && !d.hide && (!d.gift || giftOn(d.id))).sort((a, b) => a.lvl - b.lvl || a.c - b.c).forEach((d) => { if (lv < (d.lvl || 1) && ++teasers > 2) return; const o = bdItem('d:' + d.id); if (o) L.push(o); }); return L; }
+function bdSearch(q) { const n = bdNorm(q), out = [], hit = (s) => bdNorm(s).indexOf(n) >= 0;
+  Object.keys(HOUSE_T).forEach((m) => { if (hit(HOUSE_T[m].n) || hit('maison')) out.push('h:' + m); });
+  batOrder().forEach((k) => { if (hit(MOV[k].n)) out.push('b:' + k); });
+  [1, 2].forEach((w) => { if (hit(VW[w].n) || hit('rue')) out.push('v:' + w); });
+  ROAD_T.forEach((T, i) => { if (!T.route && hit(T.n)) out.push('r:' + i); }); if (hit('gomme') || hit('effacer')) out.push('g');
+  Object.values(DECOS).forEach((d) => { if (hit(d.n) || hit((DCAT_NAMES[d.cat] || [''])[0])) out.push('d:' + d.id); });
+  const items = out.map(bdItem).filter(Boolean); items.sort((a, b) => (!!a.why - !!b.why) || ((S.coins < a.cost) - (S.coins < b.cost))); return items.slice(0, 60); }
+function bdRow(o, qk) { const ok = !o.why && S.coins >= (o.cost || 0), it = document.createElement('div'); it.className = 'item' + (ok ? ' best' : '') + (o.key === qk ? ' bd-goal' : ''); it.dataset.key = o.key;
+  it.innerHTML = '<div class="ic"></div><div class="t"><b></b><span></span></div><button class="btn" type="button"></button>';
+  it.querySelector('.ic').textContent = o.ic; const b = it.querySelector('b'); b.textContent = o.n; if (o.key === qk) { const tg = document.createElement('em'); tg.className = 'bd-tag'; tg.textContent = '⭐ Pour ta quête'; b.prepend(tg); }
+  const lack = !o.why && !ok ? Math.ceil((o.cost || 0) - S.coins) : 0; rich(it.querySelector('span'), o.s + (o.why ? ' · 🔒 ' + o.why : lack ? ' · il te manque ' + fmt(lack) + ' ' + C : ''));
+  const bt = it.querySelector('button'); if (o.why) { bt.textContent = '🔒'; bt.disabled = true; bt.setAttribute('aria-label', 'Pas encore : ' + o.why); } else { rich(bt, o.price); bt.classList.toggle('gold', ok); bt.disabled = !ok; bt.addEventListener('click', (e) => { e.stopPropagation(); o.run(); }); it.addEventListener('click', () => { if (!bt.disabled) o.run(); }); }
+  if (!o.nth) thAsk(it.querySelector('.ic'), o.key); return it; }
 function renderBuild() {
-  $('bd-coins').textContent = fmt(S.coins); $('bd-pop').textContent = fmt(S.pop); $('bd-b').textContent = Math.round(beauty());
-  const tabs = [['logements', 'Logements', '🏠'], ['rues', 'Rues', '🧱'], ['batiments', 'Bâtiments', '🏛️']]; const cats = {}; Object.values(DECOS).forEach((d) => { if (d.gift && !giftOn(d.id)) return; cats[d.cat] = (cats[d.cat] || 0) + 1; });
-  Object.keys(DCAT_NAMES).forEach((c) => { if (cats[c]) tabs.push([c, DCAT_NAMES[c][0], DCAT_NAMES[c][1]]); });
-  const lvT = level(), shown = tabs.filter(([id]) => lvT >= (TAB_LVL[id] || 1)), nextT = tabs.filter(([id]) => lvT < (TAB_LVL[id] || 1)).sort((a, b) => TAB_LVL[a[0]] - TAB_LVL[b[0]])[0];
-  if (!shown.some(([id]) => id === BTAB)) BTAB = 'logements';
-  const te = $('bd-tabs'); te.innerHTML = ''; shown.forEach(([id, n, ic]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab' + (BTAB === id ? ' on' : ''); b.textContent = ic + ' ' + n; b.addEventListener('click', () => { BTAB = id; renderBuild(); }); te.appendChild(b); });
-  if (nextT) { const b = document.createElement('span'); b.className = 'tab lock'; b.textContent = '🔒 ' + nextT[1] + ' · niveau ' + TAB_LVL[nextT[0]]; te.appendChild(b); }
-  const el = $('bd-list'); el.innerHTML = ''; const lv = level(); { const h = guideHelp(4, 'Comment construire ?'); h.style.margin = '0 auto 10px'; el.appendChild(h); }
-  const row = (ic, n, s, price, ok, why, fn, th) => { const it = document.createElement('div'); it.className = 'item' + (ok ? ' best' : ''); it.innerHTML = '<div class="ic"></div><div class="t"><b></b><span></span></div><button class="btn" type="button"></button>';
-    it.querySelector('.ic').textContent = ic; it.querySelector('b').textContent = n; rich(it.querySelector('span'), s); const bt = it.querySelector('button'); if (why) { bt.textContent = '🔒'; bt.disabled = true; rich(it.querySelector('span'), s + ' · ' + why); } else { rich(bt, price); bt.classList.toggle('gold', ok); bt.disabled = !ok; bt.addEventListener('click', fn); } if (th) thAsk(it.querySelector('.ic'), th); el.appendChild(it); };
-  { const vm = villageMul(), nx = PALIERS[palierI() + 1]; if (BTAB !== 'rues' && BTAB !== 'batiments') { const d = document.createElement('div'); d.style.cssText = 'font-size:12px;font-weight:800;opacity:.75;margin:0 2px 8px;line-height:1.3'; d.textContent = '📌 Prix fixes : acheter ne fait pas monter le suivant.' + (vm > 1 ? ' Palier du village × ' + String(vm).replace('.', ',') + '.' : '') + (nx ? ' Au prochain palier (' + nx[0] + ' habitants), les prix passeront à × ' + String(nx[1]).replace('.', ',') + '.' : ''); el.appendChild(d); } }
-  if (BTAB === 'logements') { let teaser = false; Object.keys(HOUSE_T).sort((a, b) => HOUSE_T[a].lvl - HOUSE_T[b].lvl).forEach((k) => { const T = HOUSE_T[k]; if (T.hide || (T.glb && !GLB_OK[k])) return; /* hide : les maisons régionales, gardées pour les futurs villages de région (Romain, 23/11/2026) ; celles déjà posées restent */ if (lv < T.lvl) { if (teaser) return; teaser = true; } const c = housePrice(k); row(T.ic, T.n, T.cap + ' habitants · chantier ' + longT(dur(T.t * 60000 * timeMul())), c + ' ' + C, S.coins >= c, lv < T.lvl ? 'niveau ' + T.lvl : '', () => startPlace({ t: 'h', m: k }), 'h:' + k); }); }
-  else if (BTAB === 'rues') { const hd = (t) => { const d = document.createElement('div'); d.style.cssText = 'font-size:12.5px;font-weight:900;opacity:.8;margin:10px 2px 6px'; d.textContent = t; el.appendChild(d); };
-    hd('🚗 Rues et routes · voitures et passants · au doigt');
-    [2, 1].forEach((w) => { const V = VW[w]; row(V.ic, V.n + ' (' + V.m + ' m)', V.d + ' · trottoirs, suit le relief, ' + VCELL * V.m / 2 + ' ' + C + ' les 2 m · pont sur la rivière : ' + PONT_C[w] + ' ' + C, VCELL * V.m / 2 + ' ' + C, S.coins >= VCELL * V.m / 2, '', () => startRoad(RT, w)); });
-    hd('🚶 Ruelles et allées · 2 m · passants seulement');
-    ROAD_T.map((T, i) => i).filter((i) => !ROAD_T[i].route).sort((a, b) => ROAD_T[a].o - ROAD_T[b].o).forEach((i) => { const T = ROAD_T[i]; row(T.ic, T.n, T.g + ' · ' + T.d + ' · ' + T.c + ' ' + C + ' la case de 2 m', T.c + ' ' + C, S.coins >= T.c, lv < (T.lvl || 1) ? 'niveau ' + T.lvl : '', () => startRoad(i), 'r:' + i); });
-    row('🧽', 'Gomme', 'Retire des cases de rue (remboursées à moitié)', 'Gommer', true, '', () => { $('build').hidden = true; openSheet('Êtes-vous sûr ?', 'La gomme efface les cases de rue que tu touches ou glisses. Chaque case est remboursée à moitié, on ne peut pas revenir en arrière.', [
-      { t: '🧽 Oui, gommer des rues', s: 'Touche ou glisse sur une rue pour l’effacer.', btn: 'Gommer', ok: true, run: () => { closeSheet(); startRoad(-1); } },
-      { t: 'Non, annuler', s: 'Ne rien effacer.', btn: 'Annuler', ok: true, run: closeSheet } ]); }); }
-  else if (BTAB === 'batiments') batOrder().forEach((k) => { const M = MOV[k], need = M.placed ? '' : M.need(); row(M.ic, M.n, M.placed ? 'Déjà construit · en mode construction, touche-le pour le déplacer' : M.desc, M.placed ? 'Déplacer' : M.c + ' ' + C, M.placed || S.coins >= M.c, need ? 'il faut ' + need : '', () => M.placed ? startMoveProd(k) : startPlace({ t: 'p', k }), 'b:' + k); });
-  else { let teasers = 0; Object.values(DECOS).filter((d) => d.cat === BTAB && !d.hide && (!d.gift || giftOn(d.id))).sort((a, b) => a.lvl - b.lvl || a.c - b.c).forEach((d) => { if (lv < (d.lvl || 1) && ++teasers > 2) return; const cnt = S.city.items.filter((it) => it.k === d.id).length, rr = (S.rdeco && S.rdeco[d.id]) || 0, c = rr ? 0 : decoPrice(d.id); row(d.ic, d.n, '+' + Math.round(decoB(d)) + ' beauté' + (cnt ? ' · ' + cnt + ' posé' + (cnt > 1 ? 's' : '') : '') + (rr ? ' · 📦 ' + rr + ' dans ta réserve' : ''), rr ? '📦 Gratuit' : c + ' ' + C, S.coins >= c, lv < (d.lvl || 1) ? 'niveau ' + d.lvl : '', () => startPlace({ t: 'd', k: d.id }), 'd:' + d.id); }); }
+  $('bd-coins').textContent = fmt(S.coins); const lv = level(), cats = bdCats(), isDec = (id) => !!DCAT_NAMES[id];
+  if (BTAB === 'recents' && !(S.recent || []).length) BTAB = 'logements';
+  if (BTAB === 'batiments' && lv < (TAB_LVL.batiments || 1)) BTAB = 'logements';
+  if (BTAB === 'decor' || (isDec(BTAB) && cats.shown.indexOf(BTAB) < 0)) BTAB = cats.shown.indexOf(BDEC) >= 0 ? BDEC : cats.shown[0] || 'logements';
+  if (isDec(BTAB)) BDEC = BTAB;
+  const segs = [['recents', 'Récents', '🕘', (S.recent || []).length > 0, 1], ['logements', 'Maisons', '🏠', true, 1], ['rues', 'Rues', '🧱', true, TAB_LVL.rues || 1], ['batiments', 'Bâtiments', '🏛️', true, TAB_LVL.batiments || 1], ['decor', 'Décor', '🌳', cats.all.length > 0, cats.min]];
+  const te = $('bd-tabs'); te.innerHTML = ''; segs.forEach(([id, n, ic, has, need]) => { if (!has) return; const open = lv >= need, on = !BQ && (isDec(BTAB) ? 'decor' : BTAB) === id, b = document.createElement('button'); b.type = 'button'; b.className = 'bd-seg' + (on ? ' on' : '') + (open ? '' : ' lock'); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.innerHTML = '<i></i><span></span>'; b.querySelector('i').textContent = open ? ic : '🔒'; b.querySelector('span').textContent = n;
+    b.addEventListener('click', () => { if (!open) return toast('🔒 ' + n, 'Ça s’ouvre au niveau ' + need + '.'); BQ = ''; $('bd-q').value = ''; BTAB = id; renderBuild(); $('bd-list').scrollTop = 0; }); te.appendChild(b); });
+  const ch = $('bd-chips'); ch.innerHTML = ''; ch.hidden = !!BQ || !isDec(BTAB);
+  if (!ch.hidden) { cats.shown.forEach((c) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bd-chip' + (BTAB === c ? ' on' : ''); b.textContent = DCAT_NAMES[c][1] + ' ' + DCAT_NAMES[c][0]; b.addEventListener('click', () => { BTAB = c; renderBuild(); $('bd-list').scrollTop = 0; }); ch.appendChild(b); });
+    if (cats.next) { const b = document.createElement('span'); b.className = 'bd-chip lock'; b.textContent = '🔒 ' + DCAT_NAMES[cats.next][0] + ' · niveau ' + TAB_LVL[cats.next]; ch.appendChild(b); }
+    requestAnimationFrame(() => { const on = ch.querySelector('.on'); if (on) ch.scrollLeft = Math.max(0, on.offsetLeft - (ch.clientWidth - on.offsetWidth) / 2); }); }
+  $('bd-qx').hidden = !BQ;
+  const el = $('bd-list'), qk = bdQuestKey(); el.innerHTML = ''; const L = BQ ? bdSearch(BQ) : bdKeys(BTAB);
+  if (BQ) { const d = document.createElement('div'); d.className = 'bd-hd'; d.textContent = L.length ? (L.length >= 60 ? 'Les 60 premiers résultats' : L.length + ' résultat' + (L.length > 1 ? 's' : '')) : 'Rien trouvé pour « ' + BQ + ' »'; el.appendChild(d); }
+  L.forEach((o) => { if (o.hd) { const d = document.createElement('div'); d.className = 'bd-hd'; d.textContent = o.hd; el.appendChild(d); return; } el.appendChild(bdRow(o, qk)); });
 }
+$('bd-q').addEventListener('input', () => { BQ = $('bd-q').value.trim(); renderBuild(); $('bd-list').scrollTop = 0; });
+$('bd-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+$('bd-qx').addEventListener('click', () => { $('bd-q').value = ''; BQ = ''; renderBuild(); });
+$('bd-help').addEventListener('click', () => { if (typeof guideOpen === 'function') guideOpen(4); });
 /* ---- les vignettes du catalogue (Romain, 25/11/2026) : chaque objet est fabriqué hors de la carte et photographié par le jeu lui-même,
    à la demande, quand sa ligne apparaît à l'écran. Rien à dessiner à la main : un nouvel objet a sa vignette tout seul. ---- */
 const TH = { url: {}, q: [], busy: {}, scene: null, cam: null, sun: null, cv: null, OUT: 136, io: null, bg: '#E9EFDA' };
@@ -4371,37 +4610,54 @@ function thAsk(ic, k) { ic.dataset.th = k; ic.classList.add('th'); const u = TH.
   if (!TH.io) TH.io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { TH.io.unobserve(e.target); thWant(e.target.dataset.th); } }), { rootMargin: '200px 0px' });
   TH.io.observe(ic); }
 /* mode Aménager : reprendre la main sur tout ce qui est posé, sans passer par le catalogue (Romain, 19/11/2026) */
-function amenager(i) { if (!S.started || VISIT.on) return; enterBuild(); if (i !== undefined && cityObjs[i]) select({ t: 'mi', i, g: cityObjs[i] }); else toast('✋ Mode Aménager', 'Touche une maison, un décor ou un bâtiment pour le déplacer, le tourner ou le démolir.'); }
-function enterBuild() { BUILD = true; $('build').hidden = true; $('buildbar').hidden = false; document.body.classList.add('building'); P.goal = null; }
-function exitBuild() { cancelPlace(); CELLS.count = 0; GRID.visible = false; BUILD = false; SEL = null; selRing.visible = false; ROADM = null; VST = null; trShow([]); vUndoBtn(); if (TRACE) trStop(); $('pl-rot').textContent = '↻'; $('buildbar').hidden = true; $('selbar').hidden = true; $('placebar').hidden = true; document.body.classList.remove('building'); ghostBox.visible = false; }
+function amenager(i) { if (!S.started || VISIT.on) return; enterBuild(); if (i !== undefined && cityObjs[i]) select({ t: 'mi', i, g: cityObjs[i] }); else { plSay('', IDLE_T, 'idle'); dockSync(); } }
+function enterBuild() { BUILD = true; $('build').hidden = true; document.body.classList.add('building'); P.goal = null; dockSync(); }
+function exitBuild() { cancelPlace(); CELLS.count = 0; FCELLS.count = 0; ghostVol.visible = false; GRID.visible = false; BUILD = false; SEL = null; selRing.visible = false; ROADM = null; VST = null; trShow([]); vUndoBtn(); if (TRACE) trStop(); TRACE = null; plRotMode(false); $('selbar').hidden = true; $('placebar').hidden = true; $('bdock').hidden = true; document.body.classList.remove('building'); ghostBox.visible = false; }
+// le bouton ↻ de la barre : carré pour tourner un objet, large pour choisir « 📏 Tracer » ou « ✏️ Au doigt » dans les rues
+function plRotMode(road) { const b = $('pl-rot'); b.classList.toggle('bd-sq', !road); b.classList.toggle('bd-wide', !!road); if (!road) { b.textContent = '↻'; b.setAttribute('aria-label', 'Tourner'); b.hidden = false; } $('pl-ok').hidden = !!road; }
 
 // ---- placing something new (house, deco, production building) or moving an existing one ----
-function startPlace(spec) { if (PLC) cancelPlace(); /* un autre choix pendant une pose : l'aperçu précédent disparaît */ enterBuild(); const a = player.rotation.y; spec.x = GOD ? target.x : player.position.x + Math.sin(a) * 6; spec.z = GOD ? target.z : player.position.z + Math.cos(a) * 6; /* en vue du dessus, on pose là où l'on regarde */ if (Math.abs(spec.z) < 6) spec.z = spec.z < 0 ? -8 : 8; spec.r = spec.r || 0; PLC = spec; showPlace(); }
+function startPlace(spec) { if (PLC) cancelPlace(); /* un autre choix pendant une pose : l'aperçu précédent disparaît */ if (ROADM) roadEnd(); SEL = null; selRing.visible = false; enterBuild(); plRotMode(false);
+  spec.r = spec.r || 0; const c = viewCenter(); spec.x = c[0]; spec.z = c[1]; PLC = spec;
+  const hit = plSpotAny(c[0], c[1]); /* la pose guidée : l'aperçu arrive tout seul sur une place libre */ if (hit) { PLC.x = hit[0]; PLC.z = hit[1]; PLC.r = hit[2]; } else PLC.none = 1;
+  showPlace(); camGlide(PLC.x, PLC.z, true); }
 function plSize(r) { const s = PLC; if (s.t === 'h') return itemFp({ t: 'h', m: s.m }, r); if (s.t === 'd') return itemFp({ t: 'd', k: s.k }, r); if (s.t === 'p' || s.t === 'mp') return mfp(MOV[s.k], r); if (s.t === 'mi') return itemFp(S.city.items[s.i], r); return [2, 2]; }
 function plCost() { const s = PLC; if (s.t === 'h') return housePrice(s.m); if (s.t === 'd') { if (s.mon) return s.cost || 0; if (S.rdeco && S.rdeco[s.k] > 0) return 0; /* rangée dans la réserve par une rue : gratuite */ return decoPrice(s.k); } if (s.t === 'p') return MOV[s.k].c; return 0; }
-function plFree() { const [w, d] = plSize(PLC.r), s = PLC; let saved = null;
-  if (s.t === 'mp' || s.t === 'p') { saved = MOV[s.k].cols.map((e) => [e.c[0], e.c[1]]); MOV[s.k].cols.forEach((e) => { e.c[0] += 5000; }); }
-  if (s.t === 'mi' && s.col) s.col[0] += 5000;
-  const ok = areaFree(PLC.x, PLC.z, w, d, true) && !(s.k === 'parking' && Math.abs(PLC.z) > parkZ(s.r) + 0.5) && !offQuai(s); /* le parking touche la grand-rue, la guinguette les quais */
-  if (saved) MOV[s.k].cols.forEach((e, i) => { e.c[0] = saved[i][0]; }); if (s.t === 'mi' && s.col) s.col[0] -= 5000; return ok; }
+function plFree(noPaint) { const [w, d] = plSize(PLC.r), s = PLC, back = plOwn(s); let ok = false;
+  try { const mo = monOf(s); ok = areaFree(PLC.x, PLC.z, w, d, !noPaint) && !(s.k === 'parking' && Math.abs(PLC.z) > parkZ(s.r) + 0.5) && !offQuai(s) && !(mo && (quartierAt(s.x, s.z) || {}).id !== mo); /* le parking touche la grand-rue, la guinguette les quais, un monument reste dans son quartier */ } finally { back(); }
+  return ok; }
 function offQuai(s) { const k = s.t === 'd' ? s.k : s.t === 'mi' && S.city.items[s.i] ? S.city.items[s.i].k : null, B2 = k && BIZ[k]; if (k === 'pecheur') return !pecheWater(s.x, s.z); if (k === 'plage') return !!s.far || Math.abs(s.z) < 4 || PONTS.some((p) => Math.abs(s.z - p) < 4.5); return !!(B2 && B2.quai && (quartierAt(s.x, s.z) || {}).id !== 'quais' && !nearPond(s.x, s.z)); }
+// pourquoi l'aperçu est rouge, en quelques mots
+function plWhy(s) { const k = s.t === 'd' ? s.k : s.t === 'mi' && S.city.items[s.i] ? S.city.items[s.i].k : null;
+  if (s.k === 'parking' && (s.t === 'p' || s.t === 'mp') && Math.abs(s.z) > parkZ(s.r) + 0.5) return 'le parking se pose le long de la grand-rue';
+  if (offQuai(s)) return k === 'pecheur' ? 'à poser au bord de l’eau' : s.beach ? 'à poser contre la rivière, loin des ponts' : 'à poser sur les quais ou au bord d’un étang';
+  { const mo = monOf(s); if (mo && (quartierAt(s.x, s.z) || {}).id !== mo) { const Qm = QUARTIERS.find((q) => q.id === mo); return 'à poser dans ' + (Qm ? qName(Qm) : 'son quartier'); } }
+  if (s.none) return 'plus de place libre près d’ici : achète un terrain (pastille dorée)';
+  const [w, d] = plSize(s.r); let own = true; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) if (!landOwned(s.x + a * (w / 2 - 0.5), s.z + b * (d / 2 - 0.5))) own = false;
+  if (!own) { const Qz = quartierAt(s.x, s.z); return (Qz && !qOpen(Qz) ? 'quartier fermé' : 'ce terrain n’est pas à toi') + ' · touche une case verte'; }
+  return 'place prise · touche une case verte'; }
 function showPlace() {
-  const s = PLC; { const bk = s.t === 'd' ? s.k : s.t === 'mi' && S.city.items[s.i] ? S.city.items[s.i].k : null; s.beach = bk === 'plage';
-    if (s.beach) { const west = s.x < RMID; s.r = west ? Math.PI / 2 : Math.PI * 1.5; const w2 = plSize(s.r)[0], nx = west ? RIVER.x0 - 0.45 - w2 / 2 : RIVER.x1 + 0.45 + w2 / 2; s.far = Math.abs(nx - s.x) > 8; s.x = nx; } } /* la plage se colle à la rive la plus proche, face à l'eau */
-  const [w, d] = plSize(s.r); if (!s.beach) s.x = snapC(s.x, w); s.z = snapC(s.z, d); if (s.k === 'parking' && (s.t === 'p' || s.t === 'mp')) s.z = s.z < 0 ? -parkZ(s.r) : parkZ(s.r); /* le parking se colle toujours à la grand-rue, même tourné */
+  const s = PLC; plAdjust(s); const [w, d] = plSize(s.r);
   if (s.t === 'h' || s.t === 'd') { const gk = s.t + (s.m || s.k) + s.r; if (s.g && s.gk === gk) { s.g.position.set(s.x, groundY(s.x, s.z), s.z); } else { if (s.g) dropGhost(s.g); s.g = s.t === 'h' ? houseGroup({ t: 'h', m: s.m, x: s.x, z: s.z, r: s.r }, -1) : decoGroup({ t: 'd', k: s.k, x: s.x, z: s.z, r: s.r }, -1); s.g.userData.kind = 'ghost'; s.gk = gk; loadNear(); } }
   if (s.t === 'p' || s.t === 'mp') { const M = MOV[s.k]; M.placed = true; moveTo(M, s.x, s.z, s.r); }
   if (s.t === 'mi') { s.g.position.set(s.x, groundY(s.x, s.z), s.z); s.g.rotation.y = s.r; }
   const ok = plFree(), cost = plCost(); ghostBox.visible = false;
-  $('placebar').hidden = false; $('selbar').hidden = true;
-  const nm = s.t === 'h' ? HOUSE_T[s.m].n : s.t === 'd' ? DECOS[s.k].n : s.t === 'mi' ? (S.city.items[s.i].t === 'h' ? HOUSE_T[S.city.items[s.i].m].n : DECOS[S.city.items[s.i].k].n) : MOV[s.k].n;
-  $('pl-t').textContent = nm + (ok ? ' · touche le sol pour déplacer' : s.k === 'parking' && Math.abs(s.z) > parkZ(s.r) + 0.5 ? ' · à poser le long de la grand-rue' : offQuai(s) ? (s.beach ? ' · à poser contre la rivière, loin des ponts' : ' · à poser sur les quais ou au bord d’un étang') : !landOwned(s.x, s.z) ? ' · terrain pas encore acheté, touche ailleurs' : ' · place occupée, touche ailleurs'); $('pl-ok').disabled = !ok || S.coins < cost; rich($('pl-ok'), cost ? 'Poser · ' + cost + ' ' + C : 'Poser ici'); $('pl-rot').disabled = ((s.t === 'p' || s.t === 'mp') && !MOV[s.k].rot) || !!s.beach;
+  if (!window.__nodraw) { freeNeed(s.x, s.z); drawFree(); } /* les cases libres de tes terrains, en vert */
+  { const deco = s.t === 'd' || (s.t === 'mi' && S.city.items[s.i] && S.city.items[s.i].t === 'd'), gh = deco ? 1.4 : 3.2; ghostVol.visible = true; ghostVol.scale.set(w + 0.25, gh, d + 0.25); ghostVol.position.set(s.x, groundY(s.x, s.z) + gh / 2, s.z); ghostVol.material.color.set(ok ? '#2FD13F' : '#FF3B30'); ghostVol.material.opacity = ok ? 0.18 : 0.3; }
+  $('placebar').hidden = false; $('selbar').hidden = true; plRotMode(false);
+  const nm = s.t === 'h' ? HOUSE_T[s.m].n : s.t === 'd' ? DECOS[s.k].n : s.t === 'mi' ? (S.city.items[s.i].t === 'h' ? HOUSE_T[S.city.items[s.i].m].n : DECOS[S.city.items[s.i].k].n) : MOV[s.k].n, lack = Math.ceil(cost - S.coins);
+  if (!ok) plSay(nm, '⛔ ' + plWhy(s), 'bad'); else if (lack > 0) plSay(nm, '💰 Il te manque ' + fmt(lack) + ' ' + C, 'bad'); else plSay(nm, s.done ? '✅ Posé ! Pose le suivant, ou touche Terminer' : s.nudged ? '✅ Place libre trouvée juste à côté' : '✅ Bonne place · touche ailleurs ou glisse pour bouger', 'ok');
+  $('pl-ok').disabled = !ok || S.coins < cost; rich($('pl-ok'), cost ? 'Poser · ' + fmt(cost) + ' ' + C : 'Poser ici'); $('pl-rot').disabled = ((s.t === 'p' || s.t === 'mp') && !MOV[s.k].rot) || !!s.beach; dockSync();
 }
+// toucher le sol pendant une pose : l'aperçu y va ; si la place est prise, il file sur la place libre la plus proche du doigt
+function plMoveTo(x, z) { const s = PLC; s.x = x; s.z = z; s.nudged = 0; s.none = 0; s.done = 0; plAdjust(s);
+  if (!plFree(true)) { const hit = plSpot(x, z, 14); if (hit) { s.x = hit[0]; s.z = hit[1]; s.r = hit[2]; s.nudged = 1; } else { s.x = x; s.z = z; } }
+  showPlace(); camGlide(s.x, s.z); }
 function cancelPlace() { const s = PLC; if (!s) return; if (s.g && (s.t === 'h' || s.t === 'd')) dropGhost(s.g);
   if (s.t === 'p') { MOV[s.k].placed = false; moveTo(MOV[s.k], MOV[s.k].x, MOV[s.k].z, 0); }
   if (s.t === 'mp') { const p = S.city.prods[s.k]; moveTo(MOV[s.k], p[0], p[1], p[2]); }
   if (s.t === 'mi') { const it = S.city.items[s.i]; s.g.position.set(it.x, groundY(it.x, it.z), it.z); s.g.rotation.y = it.r || 0; }
-  PLC = null; ghostBox.visible = false; CELLS.count = 0; $('placebar').hidden = true; }
+  PLC = null; ghostBox.visible = false; ghostVol.visible = false; CELLS.count = 0; FCELLS.count = 0; FREE.drawn = false; $('placebar').hidden = true; dockSync(); }
 // une maison ou un bâtiment posé sur des pavés : les cases dessous sont retirées, remboursées à moitié
 function clearRuelles(x, z, w, d) { let back = 0; for (let ix = tileOf(x - w / 2 + 0.3); ix <= tileOf(x + w / 2 - 0.3); ix++) for (let iz = tileOf(z - d / 2 + 0.3); iz <= tileOf(z + d / 2 - 0.3); iz++) { const k = tileKey(ix, iz), t = S.city.roads[k]; if (t === undefined || t === RT) continue; back += Math.floor(((ROAD_T[t] || {}).c || 0) / 2); delete S.city.roads[k]; }
   if (back) { S.coins += back; links = null; grid = null; drawRoads(); } return back; }
@@ -4411,35 +4667,53 @@ function confirmPlace() { const s = PLC; if (!s || !plFree()) return; const cost
   if (s.t === 'h') { const wait = busyMasons() >= S.masons; if (wait && queuedH() >= QMAX) return toast('La file de chantiers est pleine', QMAX + ' maisons attendent déjà les maçons. Attends qu\'un chantier se termine, ou embauche une équipe dans « Améliorer ».');
     led('🏠 Maisons', -cost); S.coins -= cost; dropGhost(s.g); const tm = dur(HOUSE_T[s.m].t * 60000 * timeMul() * MK('chantier'));
     S.city.items.push(wait ? { t: 'h', m: s.m, x: s.x, z: s.z, r: s.r, l: 0, wq: tm, wqAt: now(), wc: cost, end: 0, rent: 0, tt: now() } : { t: 'h', m: s.m, x: s.x, z: s.z, r: s.r, l: 1, end: now() + tm, rent: 0, tt: now() }); if (!wait) gain(Math.ceil(cost / 10)); /* en file : l'XP vient au démarrage du chantier (sinon poser/démolir donnait de l'XP gratuite) */
-    if (wait) toast('⏳ Ajoutée à la file de chantiers', 'Tes maçons sont occupés : elle démarrera toute seule dès qu\'une équipe se libère (' + (queuedH()) + ' en attente).'); }
-  else if (s.t === 'd') { if (!s.mon && S.rdeco && S.rdeco[s.k] > 0) S.rdeco[s.k]--; led('🌳 Décor', -cost); S.coins -= cost; dropGhost(s.g); const ni = { t: 'd', k: s.k, x: s.x, z: s.z, r: s.r }; let bonus = 0; if (s.mon) { ni.mon = s.mon; const old = S.city.items.find((o) => o.mon === s.mon); if (old) S.city.items.splice(S.city.items.indexOf(old), 1); const L = landS(); L.monXp = L.monXp || {}; if (!L.monXp[s.mon]) { L.monXp[s.mon] = 1; bonus = 20; } } S.city.items.push(ni); gain(Math.ceil(cost / 12) + bonus); }
-  else if (s.t === 'p') { led('🏛️ Bâtiments', -cost); S.coins -= cost; S.city.prods[s.k] = [s.x, s.z, s.r, 1]; MOV[s.k].on(); gain(Math.ceil(cost / 8)); toast('✅ ' + MOV[s.k].n, MOV[s.k].desc); }
+    addRecent('h:' + s.m); if (wait) toast('⏳ Ajoutée à la file de chantiers', 'Tes maçons sont occupés : elle démarrera toute seule dès qu\'une équipe se libère (' + (queuedH()) + ' en attente).'); }
+  else if (s.t === 'd') { if (!s.mon && S.rdeco && S.rdeco[s.k] > 0) S.rdeco[s.k]--; led('🌳 Décor', -cost); S.coins -= cost; dropGhost(s.g); const ni = { t: 'd', k: s.k, x: s.x, z: s.z, r: s.r }; let bonus = 0; if (s.mon) { ni.mon = s.mon; const old = S.city.items.find((o) => o.mon === s.mon); if (old) S.city.items.splice(S.city.items.indexOf(old), 1); const L = landS(); L.monXp = L.monXp || {}; if (!L.monXp[s.mon]) { L.monXp[s.mon] = 1; bonus = 20; } } else addRecent('d:' + s.k); S.city.items.push(ni); gain(Math.ceil(cost / 12) + bonus); }
+  else if (s.t === 'p') { led('🏛️ Bâtiments', -cost); S.coins -= cost; S.city.prods[s.k] = [s.x, s.z, s.r, 1]; MOV[s.k].on(); gain(Math.ceil(cost / 8)); addRecent('b:' + s.k); toast('✅ ' + MOV[s.k].n, MOV[s.k].desc); }
   else if (s.t === 'mp') S.city.prods[s.k] = [s.x, s.z, s.r, 1];
   else if (s.t === 'mi') { const it = S.city.items[s.i]; it.x = s.x; it.z = s.z; it.r = s.r; }
-  burst(s.x, 1.5, s.z, ['#E3A73C', '#F3CF7A', '#5E8F3E'], 14, 5); dirty = true; ghostBox.visible = false; CELLS.count = 0; $('placebar').hidden = true;
+  burst(s.x, 1.5, s.z, ['#E3A73C', '#F3CF7A', '#5E8F3E'], 14, 5); dirty = true; ghostBox.visible = false; ghostVol.visible = false; CELLS.count = 0; FCELLS.count = 0; FREE.drawn = false; $('placebar').hidden = true;
   const again = (s.t === 'd' || s.t === 'h') && !s.mon ? { t: s.t, m: s.m, k: s.k, r: s.r, x: s.x + plSize(s.r)[0], z: s.z } : null; PLC = null; rebuildCity();
-  if (again && S.coins >= (again.t === 'h' ? housePrice(again.m) : 0)) { PLC = again; showPlace(); } }
-function startMoveProd(k) { enterBuild(); const M = MOV[k]; PLC = { t: 'mp', k, x: M.x, z: M.z, r: M.r }; showPlace(); }
+  if (again && S.coins >= (again.t === 'h' ? housePrice(again.m) : 0)) { PLC = again; if (!window.__nodraw) { const hit = spotNear(again.x, again.z, 6) || plSpot(again.x, again.z, 24); if (hit) { PLC.x = hit[0]; PLC.z = hit[1]; PLC.r = hit[2]; } } PLC.done = 1; showPlace(); if (!window.__nodraw) camGlide(PLC.x, PLC.z); }
+  else { bdSay('✅ Posé ! Touche le catalogue pour autre chose, ou Terminer.'); dockSync(); } }
+function startMoveProd(k) { if (ROADM) roadEnd(); enterBuild(); const M = MOV[k]; PLC = { t: 'mp', k, x: M.x, z: M.z, r: M.r }; showPlace(); camGlide(PLC.x, PLC.z); }
 
 // ---- roads ----
-function startRoad(t, v) { enterBuild(); VST = null; ROADM = { t, v: v || 0 }; $('placebar').hidden = false; $('pl-t').textContent = t < 0 ? '🧽 Touche ou glisse sur une rue ou une route pour la gommer' : trIdle(); rich($('pl-ok'), 'Terminer'); $('pl-ok').disabled = false; TRACE = null; trShow([]); $('pl-rot').disabled = t < 0; $('pl-rot').textContent = t < 0 ? '↻' : '📏 Tracer'; vUndoBtn(); }
-function roadEnd() { ROADM = null; VST = null; trShow([]); vUndoBtn(); if (TRACE) trStop(); $('pl-rot').textContent = '↻'; $('placebar').hidden = true; }
+const roadName = () => (!ROADM ? '' : ROADM.t < 0 ? '🧽 Gomme' : ROADM.v ? VW[ROADM.v].ic + ' ' + VW[ROADM.v].n : ROAD_T[ROADM.t].ic + ' ' + ROAD_T[ROADM.t].n);
+function startRoad(t, v) { if (PLC) cancelPlace(); SEL = null; selRing.visible = false; enterBuild(); VST = null; ROADM = { t, v: v || 0 }; $('placebar').hidden = false; plRotMode(true); trShow([]);
+  /* « 📏 Tracer » d'abord : on touche le départ puis l'arrivée, c'est ce qui marche à coup sûr au doigt (test mobile, 29/11/2026) */
+  if (t < 0) { TRACE = null; $('pl-rot').hidden = true; bdSay('🧽 Touche ou glisse sur une rue pour l’effacer'); } else { $('pl-rot').hidden = false; trStart(); }
+  vUndoBtn(); dockSync(); }
+function roadEnd() { ROADM = null; VST = null; trShow([]); vUndoBtn(); TRACE = null; plRotMode(false); $('placebar').hidden = true; dockSync(); }
+// au doigt, sur une ruelle : pourquoi rien n'est posé, dit une fois toutes les 3 secondes au plus
+function roadNo(txt) { bdSay('⛔ ' + txt, true); if (now() > (paintRoad.warn || 0)) { paintRoad.warn = now() + 3000; toast('⛔ Pas ici', txt.charAt(0).toUpperCase() + txt.slice(1) + '.'); } }
 function paintRoad(x, z) { const ix = tileOf(x), iz = tileOf(z), k = tileKey(ix, iz), R = S.city.roads, cx = ix * TILE + TILE / 2, cz = iz * TILE + TILE / 2;
-  if (ROADM.t < 0) { if (R[k] !== undefined) { if (R[k] === RT) S.coins += vErase(x, z); else { S.coins += Math.floor(((ROAD_T[R[k]] || {}).c || 0) / 2); delete R[k]; } dirty = true; links = null; drawRoads(); grid = null; } return; }
+  if (ROADM.t < 0) { if (R[k] !== undefined) { if (R[k] === RT) S.coins += vErase(x, z); else { S.coins += Math.floor(((ROAD_T[R[k]] || {}).c || 0) / 2); delete R[k]; } dirty = true; links = null; drawRoads(); grid = null; bdSay('🧽 Effacé · continue, ou touche Terminer'); } return; }
   if (ROADM.v || ROADM.t === RT) return;
-  if (R[k] === RT) { if (now() > (paintRoad.warn || 0)) { paintRoad.warn = now() + 4000; toast('🛣️ C’est une route', 'Gomme d’abord ce tronçon de route pour y poser une rue.'); } return; }
-  if (R[k] === ROADM.t) return; if (S.coins < ROAD_T[ROADM.t].c) { if (now() > (paintRoad.warn || 0)) { paintRoad.warn = now() + 4000; toast('Il te manque des écus d’or', 'Une case de ' + ROAD_T[ROADM.t].n.toLowerCase() + ' coûte ' + ROAD_T[ROADM.t].c + ' écus d’or.'); } return; }
-  for (const c of GCOVER) { if (!c[5]) continue; const dx = cx - c[0], dz = cz - c[1], cs = Math.cos(c[4]), sn = Math.sin(c[4]); if (Math.abs(dx * cs - dz * sn) < c[2] && Math.abs(dx * sn + dz * cs) < c[3]) return; } /* pas de rue sur les chemins et les rampes */
-  if (cx < BX0 + 1 || cx > BX1 - 1 || cz < BZ0 + 1 || cz > BZ1 - 1 || (cx > RIVER.x0 - 0.9 && cx < RIVER.x1 + 0.9) || Math.hypot(cx - HILL.x, cz - HILL.z) < HILL.r1 || Math.abs(cz) < 2.3 || !landOwned(cx, cz)) return;
-  for (const [a, b] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6], [0, 0]]) if (blocked(cx + a, cz + b, 0)) return;
-  led('🧱 Rues', -ROAD_T[ROADM.t].c); S.coins -= ROAD_T[ROADM.t].c; R[k] = ROADM.t; dirty = true; links = null; drawRoads(); }
+  if (R[k] === RT) return roadNo('c’est une rue : gomme-la d’abord pour y poser une ruelle');
+  if (R[k] === ROADM.t) return; if (S.coins < ROAD_T[ROADM.t].c) return roadNo('il te manque des écus : une case coûte ' + ROAD_T[ROADM.t].c + ' écus d’or');
+  for (const c of GCOVER) { if (!c[5]) continue; const dx = cx - c[0], dz = cz - c[1], cs = Math.cos(c[4]), sn = Math.sin(c[4]); if (Math.abs(dx * cs - dz * sn) < c[2] && Math.abs(dx * sn + dz * cs) < c[3]) return roadNo('il y a déjà un chemin ici'); } /* pas de rue sur les chemins et les rampes */
+  if (Math.abs(cz) < 2.3) return roadNo('c’est la grand-route');
+  if (cx < BX0 + 1 || cx > BX1 - 1 || cz < BZ0 + 1 || cz > BZ1 - 1 || (cx > RIVER.x0 - 0.9 && cx < RIVER.x1 + 0.9) || Math.hypot(cx - HILL.x, cz - HILL.z) < HILL.r1 || !landOwned(cx, cz)) return roadNo(tileWhy(ix, iz));
+  for (const [a, b] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6], [0, 0]]) if (blocked(cx + a, cz + b, 0)) return roadNo('bloqué par une maison ou un bâtiment');
+  led('🧱 Rues', -ROAD_T[ROADM.t].c); S.coins -= ROAD_T[ROADM.t].c; R[k] = ROADM.t; dirty = true; links = null; drawRoads(); addRecent('r:' + ROADM.t); bdSay(ROAD_T[ROADM.t].ic + ' Posée · glisse pour continuer'); }
+// pourquoi une case de ruelle ne peut pas être pavée
+function tileWhy(ix, iz) { const cx = ix * TILE + TILE / 2, cz = iz * TILE + TILE / 2, Qz = quartierAt(cx, cz);
+  if (cx < BX0 + 1 || cx > BX1 - 1 || cz < BZ0 + 1 || cz > BZ1 - 1) return 'c’est le bord de la carte';
+  if (Qz && !qOpen(Qz)) return 'quartier fermé : ouvre-le depuis la carte du village';
+  if (cx > RIVER.x0 - 0.9 && cx < RIVER.x1 + 0.9) return 'c’est la rivière';
+  if (Math.hypot(cx - HILL.x, cz - HILL.z) < HILL.r1) return 'c’est la butte du château';
+  if (!landOwned(cx, cz)) return 'ce terrain n’est pas à toi : touche sa pastille dorée pour l’acheter';
+  if (Math.abs(cz) < 2.3) return 'c’est la grand-route';
+  if (occTiles().has(tileKey(ix, iz))) return 'bloqué par une maison ou un décor';
+  return 'bloqué par un bâtiment ou un sol aménagé'; }
 
 // ---- selection of an existing thing in build mode ----
 const KIND2MOV = { shop: 'shop', oven: 'oven', mill: 'mill', plot: 'champ', market: 'market', garden: 'potager', cake: 'cake', bq: 'bq', mairie: 'mairie', parking: 'parking', church: 'church', bistrot: 'bistrot', fontaine: 'fontaine', ferme: 'ferme', hangar: 'hangar', chapelle: 'chapelle', cathedrale: 'cathedrale', chezmoi: 'chezmoi', reserve: 'reserve' };
 function buildTap(sx, sy) {
   const gp = groundHit(sx, sy);
   if (ROADM) { if (gp) { if (TRACE) trTap(gp[0], gp[1]); else if (!ROADM.v) paintRoad(gp[0], gp[1]); } return true; }
-  if (PLC) { if (gp) { PLC.x = gp[0]; PLC.z = gp[1]; showPlace(); } return true; }
+  if (PLC) { if (gp) plMoveTo(gp[0], gp[1]); return true; }
   ndc.set(sx / window.innerWidth * 2 - 1, -(sy / window.innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam);
   for (const h of ray.intersectObjects(scene.children, true)) { let o = h.object; while (o && !(o.userData && o.userData.kind)) o = o.parent; if (!o) continue; const u = o.userData;
     if (u.kind === 'cityhouse' || u.kind === 'citydeco') { select({ t: 'mi', i: u.id, g: o }); return true; }
@@ -4448,28 +4722,28 @@ function buildTap(sx, sy) {
   if (gp) { let best = null, ba = 1e9; Object.keys(MOV).forEach((k) => { const M = MOV[k]; if (!M.placed || !M.objs || !M.objs[0] || !M.objs[0].ob || typeof M.x !== 'number') return; const f = mfp(M, M.r);
       if (Math.abs(gp[0] - M.x) <= f[0] / 2 && Math.abs(gp[1] - M.z) <= f[1] / 2 && f[0] * f[1] < ba) { ba = f[0] * f[1]; best = k; } });
     if (best) { select({ t: 'mp', k: best, g: MOV[best].objs[0].ob }); return true; } }
-  SEL = null; selRing.visible = false; $('selbar').hidden = true; return true;
+  SEL = null; selRing.visible = false; $('selbar').hidden = true; plSay('', IDLE_T, 'idle'); dockSync(); return true;
 }
 function select(s) { SEL = s; selRing.visible = true; const sz = s.t === 'mi' ? itemFp(S.city.items[s.i]) : mfp(MOV[s.k], MOV[s.k].r); selRing.scale.setScalar(Math.max(sz[0], sz[1]) * 0.6);
-  const nm = s.t === 'mi' ? (S.city.items[s.i].t === 'h' ? HOUSE_T[S.city.items[s.i].m].n : DECOS[S.city.items[s.i].k].n) : MOV[s.k].n; $('sel-t').textContent = nm; $('sel-del').hidden = s.t !== 'mi'; $('selbar').hidden = false; }
+  const nm = s.t === 'mi' ? (S.city.items[s.i].t === 'h' ? HOUSE_T[S.city.items[s.i].m].n : DECOS[S.city.items[s.i].k].n) : MOV[s.k].n; plSay(nm, s.t === 'mi' ? 'Que veux-tu en faire ?' : 'Tu peux le déplacer ou le tourner.', 'sel');
+  $('sel-del').hidden = s.t !== 'mi'; $('sel-rot').hidden = s.t === 'mp' && !MOV[s.k].rot; $('selbar').hidden = false; dockSync(); }
 $('sel-move').addEventListener('click', () => { const s = SEL; if (!s) return; $('selbar').hidden = true; selRing.visible = false;
   if (s.t === 'mp') { const M = MOV[s.k]; PLC = { t: 'mp', k: s.k, x: M.x, z: M.z, r: M.r }; }
   else { const it = S.city.items[s.i]; PLC = { t: 'mi', i: s.i, g: cityObjs[s.i], x: it.x, z: it.z, r: it.r || 0, col: rects.find((c) => c.city && Math.abs(c[0] - it.x) < 0.01 && Math.abs(c[1] - it.z) < 0.01) }; }
   SEL = null; showPlace(); });
 $('sel-rot').addEventListener('click', () => { const s = SEL; if (!s) return; $('sel-move').click(); if (PLC) { PLC.r = (PLC.r + Math.PI / 2) % (Math.PI * 2); showPlace(); } });
 $('sel-del').addEventListener('click', () => { const s = SEL; if (!s || s.t !== 'mi') return; const it = S.city.items[s.i], back = it.t === 'h' && it.wq > 0 ? (it.wc || 0) : it.t === 'h' ? Math.round(HOUSE_T[it.m].c / 2) : it.mon || it.free ? 0 : Math.round((DECOS[it.k] ? DECOS[it.k].c : 0) / 2);
-  const nm = it.t === 'h' ? HOUSE_T[it.m].n : DECOS[it.k] ? DECOS[it.k].n : 'cette construction'; /* on demande toujours avant de démolir (Romain, 19/11/2026) */
-  openSheet('Êtes-vous sûr ?', 'Démolir « ' + nm + ' » ? ' + (it.t === 'h' ? 'Ses habitants partiront. ' : '') + (back ? 'Tu récupères ' + fmt(back) + ' ' + C + (it.wq > 0 ? ', tout le prix : le chantier n’a pas commencé.' : ', la moitié du prix.') : 'Rien n’est remboursé.') + ' On ne peut pas revenir en arrière.', [
+  const nm = it.t === 'h' ? HOUSE_T[it.m].n : DECOS[it.k] ? DECOS[it.k].n : 'cette construction'; /* on demande toujours avant de démolir (Romain, 19/11/2026) ; on tutoie, « Démolir » en rouge (test mobile, 29/11/2026) */
+  openSheet('Démolir « ' + nm + ' » ?', (it.t === 'h' ? 'Ses habitants partiront. ' : '') + (back ? 'Tu récupères ' + fmt(back) + ' ' + C + (it.wq > 0 ? ', tout le prix : le chantier n’a pas commencé.' : ', la moitié du prix.') : 'Rien n’est remboursé.') + ' Tu ne pourras pas revenir en arrière.', [
     { t: '🗑️ Oui, démolir', s: nm, btn: 'Démolir', ok: true, run: () => { closeSheet(); if (SEL !== s || S.city.items[s.i] !== it) return; demolish(s, back); } },
-    { t: 'Non, garder', s: 'Ne rien changer.', btn: 'Garder', ok: true, run: closeSheet } ]); });
+    { t: 'Non, garder', s: 'Rien ne change.', btn: 'Garder', ok: true, run: closeSheet } ]); sheetTone(); });
 function demolish(s, back) {
-  S.coins += back; S.city.items.splice(s.i, 1); SEL = null; selRing.visible = false; $('selbar').hidden = true; dirty = true; floatAt(player, '+' + back + ' ' + C); rebuildCity(); }
-$('sel-x').addEventListener('click', () => { SEL = null; selRing.visible = false; $('selbar').hidden = true; });
+  S.coins += back; S.city.items.splice(s.i, 1); SEL = null; selRing.visible = false; $('selbar').hidden = true; dirty = true; floatAt(player, '+' + back + ' ' + C); rebuildCity(); bdSay('🗑️ Démoli' + (back ? ' · ' + fmt(back) + ' ' + C + ' rendus' : '')); dockSync(); }
 $('pl-ok').addEventListener('click', () => { if (ROADM) { roadEnd(); return; } confirmPlace(); });
-$('pl-rot').addEventListener('click', () => { if (ROADM && ROADM.t >= 0) { if (TRACE) trStop(); else trStart(); return; } if (!PLC) return; PLC.r = (PLC.r + Math.PI / 2) % (Math.PI * 2); showPlace(); });
+$('pl-rot').addEventListener('click', () => { if (ROADM && ROADM.t >= 0) { if (TRACE) trStop(); else trStart(); return; } if (!PLC) return; PLC.r = (PLC.r + Math.PI / 2) % (Math.PI * 2); PLC.done = 0; PLC.nudged = 0; showPlace(); });
 $('pl-x').addEventListener('click', () => { if (ROADM) { roadEnd(); return; } cancelPlace(); });
 $('b-build').addEventListener('click', openBuild); $('bd-move').addEventListener('click', () => amenager());
-$('bb-cat').addEventListener('click', () => { cancelPlace(); roadEnd(); openBuild(); });
+$('bb-cat').addEventListener('click', () => { cancelPlace(); if (ROADM) roadEnd(); SEL = null; selRing.visible = false; openBuild(); });
 $('bb-done').addEventListener('click', exitBuild);
 $('b-pop').addEventListener('click', () => { if (!S.started) return; const sc = servCap(), cap = capTotal();
   openSheet('🏠 ' + fmt(S.pop) + ' habitants', 'Objectif du village : ' + fmt(GOAL_POP) + ' habitants.', [
@@ -4477,17 +4751,17 @@ $('b-pop').addEventListener('click', () => { if (!S.started) return; const sc = 
     { t: 'Beauté : ' + Math.round(beauty()), s: 'Plus le village est beau, plus les logements se remplissent et plus les loyers montent (×' + rentMult().toFixed(2) + ').', btn: 'Décorer', ok: true, run: () => { closeSheet(); BTAB = 'jardins'; openBuild(); } },
     { t: sc[1] ? 'Prochain palier : ' + fmt(sc[0]) + ' habitants' : 'Tous les services sont là', s: sc[1] ? 'Il faudra ' + sc[2] + ' pour le dépasser.' : 'Plus rien ne freine la croissance.', btn: 'Bâtiments', ok: !!sc[1], run: () => { closeSheet(); BTAB = 'batiments'; openBuild(); } }]); });
 $('win-ok').addEventListener('click', () => { $('win').hidden = true; });
-// while placing, a drag that starts on the thing being placed moves it
+// while placing, a drag that starts on the thing being placed moves it ; lâché sur une place prise, il file sur la place libre la plus proche
 { let drag = false; const cv = $('c');
-  cv.addEventListener('pointerdown', (e) => { if (!BUILD || !PLC || ROADM) return; const gp = groundHit(e.clientX, e.clientY); if (!gp) return; const [w, d] = plSize(PLC.r);
-    if (Math.abs(gp[0] - PLC.x) <= w / 2 + 1.5 && Math.abs(gp[1] - PLC.z) <= d / 2 + 1.5) { drag = { ox: gp[0] - PLC.x, oz: gp[1] - PLC.z }; e.stopImmediatePropagation(); } }, { capture: true });
-  cv.addEventListener('pointermove', (e) => { if (!drag || !PLC) return; e.stopImmediatePropagation(); const gp = groundHit(e.clientX, e.clientY); if (gp) { PLC.x = gp[0] - drag.ox; PLC.z = gp[1] - drag.oz; showPlace(); } }, { capture: true });
-  window.addEventListener('pointerup', () => { drag = false; }); }
+  cv.addEventListener('pointerdown', (e) => { BCAM = null; if (!BUILD || !PLC || ROADM) return; const gp = groundHit(e.clientX, e.clientY); if (!gp) return; const [w, d] = plSize(PLC.r);
+    if (Math.abs(gp[0] - PLC.x) <= w / 2 + 1.5 && Math.abs(gp[1] - PLC.z) <= d / 2 + 1.5) { drag = { ox: gp[0] - PLC.x, oz: gp[1] - PLC.z, moved: false }; e.stopImmediatePropagation(); } }, { capture: true });
+  cv.addEventListener('pointermove', (e) => { if (!drag || !PLC) return; e.stopImmediatePropagation(); const gp = groundHit(e.clientX, e.clientY); if (gp) { PLC.x = gp[0] - drag.ox; PLC.z = gp[1] - drag.oz; PLC.nudged = 0; PLC.none = 0; PLC.done = 0; drag.moved = true; showPlace(); } }, { capture: true });
+  window.addEventListener('pointerup', () => { if (drag && drag.moved && PLC && BUILD && !plFree(true)) { const hit = spotNear(PLC.x, PLC.z, 6); if (hit) { PLC.x = hit[0]; PLC.z = hit[1]; PLC.r = hit[2]; PLC.nudged = 1; } showPlace(); } drag = false; }); }
 // in road mode a finger drag paints instead of walking
 { let down = false; const cv = $('c');
-  cv.addEventListener('pointerdown', (e) => { if (!BUILD || !ROADM || TRACE) return; if (down && e.isPrimary === false) { if (VST) { VST = null; trShow([]); $('pl-t').textContent = trIdle(); } down = false; return; } /* un second doigt : on zoome, le tracé est abandonné */ down = true; e.stopImmediatePropagation(); const gp = groundHit(e.clientX, e.clientY); if (gp) { if (ROADM.v) vDown(gp[0], gp[1]); else paintRoad(gp[0], gp[1]); } }, { capture: true });
+  cv.addEventListener('pointerdown', (e) => { if (!BUILD || !ROADM || TRACE) return; if (down && e.isPrimary === false) { if (VST) { VST = null; trShow([]); bdSay(trIdle()); } down = false; return; } /* un second doigt : on zoome, le tracé est abandonné */ down = true; e.stopImmediatePropagation(); const gp = groundHit(e.clientX, e.clientY); if (gp) { if (ROADM.v) vDown(gp[0], gp[1]); else paintRoad(gp[0], gp[1]); } }, { capture: true });
   cv.addEventListener('pointermove', (e) => { if (!BUILD || !ROADM || !down || TRACE) return; e.stopImmediatePropagation(); const gp = groundHit(e.clientX, e.clientY); if (gp) { if (ROADM.v) vMove(gp[0], gp[1]); else paintRoad(gp[0], gp[1]); } }, { capture: true });
-  window.addEventListener('pointerup', () => { if (down && ROADM && ROADM.v) vUp(); down = false; }); window.addEventListener('pointercancel', () => { if (VST) { VST = null; trShow([]); } down = false; }); }
+  window.addEventListener('pointerup', () => { if (down && ROADM && ROADM.v) vUp(); down = false; }); window.addEventListener('pointercancel', () => { if (VST) { VST = null; trShow([]); bdSay('⛔ Tracé interrompu : glisse d’un seul doigt, ou essaie « 📏 Tracer »', true); } down = false; }); }
 
 /* ================= free camera: drag to look around, pinch / wheel to zoom, overview, back to the baker ================= */
 let camFree = false, viewSaved = null;
@@ -4585,26 +4859,38 @@ function tickVisit(dt) { const V = VISIT; if (!V.on) return; const fin = () => {
 $('v-quit').addEventListener('click', () => endVisit(false)); $('v-build').addEventListener('click', () => endVisit(true));
 // la barre du bas (PA, 24/11/2026) : Village, Quêtes, Construire, Améliorer, Plus — chaque bouton ouvre peu de choses, toutes au même thème
 const barOk = () => S.started && !VISIT.on;
-$('b-village').addEventListener('click', () => { if (!barOk()) return; openSheet('🏘️ ' + vil().n, 'Voir ton village, le visiter, s’y amuser.', [
-  { t: '📊 Tableau de bord', s: 'Ce qui rentre, ce qui sort, ce qu’il reste à ramasser et qui s’occupe de quoi.', btn: 'Voir', ok: true, run: () => { closeSheet(); tableau(); } },
-  { t: '📖 L’histoire du village', s: 'Les chapitres et les lettres de M. Vautrin.', btn: 'Lire', ok: true, run: () => { closeSheet(); histoireSheet(); } },
-  { t: '🏛️ Conseil municipal', s: 'Les métiers du village, le moral, les doléances.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); conseilSheet(); } },
-  { t: '🔓 Prochains déblocages', s: 'Ce que chaque niveau va ouvrir, et le carnet des interventions.', btn: 'Voir', ok: true, run: () => { closeSheet(); unlockSheet(); } },
-  { t: '🗺️ Carte des quartiers', s: 'Les quartiers ouverts, ceux à ouvrir, et leurs terrains.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); $('b-map').click(); } },
-  { t: '🚶 Visiter le village', s: 'La caméra descend dans les rues et se promène de maison en maison, comme un habitant.', btn: 'Visiter', ok: true, run: () => { closeSheet(); startVisit(); } },
-  { t: '🎲 Jeux du village', s: 'Pétanque, pêche, champignons, chamboule-tout : des écus et des cadeaux.', btn: 'Jouer', ok: true, run: () => { closeSheet(); jeuxSheet(); } },
-  { t: '🛡️ Nom et blason', s: 'Le nom, le blason et la devise de ton village.', btn: 'Modifier', ok: true, run: () => { closeSheet(); villageSheet(); } } ]); });
-$('b-quests').addEventListener('click', () => { if (!barOk()) return; const nd = S.orders.filter(canDeliver).length, nm = missionsReady(); openSheet('📜 Quêtes', 'Ce que les habitants attendent de toi.', [
-  { t: '📜 Missions des quartiers' + (nm ? ' · ' + nm + ' à faire' : ''), s: 'Les habitants de chaque quartier ont besoin de toi.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); missionsSheet(); } },
-  { t: '📋 Commandes' + (nd ? ' · ' + nd + ' prête' + (nd > 1 ? 's' : '') + ' à livrer' : ''), s: 'Ce que le village te commande.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); $('b-od').click(); } },
-  { t: '📖 Carnet du village', s: 'Les histoires des habitants, le secret des Rocheval, les clins d’œil trouvés.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); carnetSheet(); } } ]); });
-$('b-menu').addEventListener('click', () => { if (!barOk()) return; openSheet('☰ Plus', 'Le guide, les réglages, ta sauvegarde.', [
-  { t: '📘 Guide du village', s: 'Le but du jeu et comment tout fonctionne, en huit pages illustrées.', btn: 'Lire', ok: true, run: () => { closeSheet(); guideOpen(0); } },
-  { t: '🎵 Son et musique' + (SND.mute ? ' · coupée' : ''), s: 'Couper la musique, régler son volume, choisir : selon le quartier, selon l’heure, ou toujours la même.', btn: 'Régler', ok: true, run: () => { closeSheet(); sonSheet(); } },
-  { t: '💾 Sauvegarde', s: 'Ta partie s’enregistre toute seule. Copie un code pour la reprendre sur un autre appareil.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); saveSheet(); } },
-  { t: '🛒 Boutique', s: 'Pass de saison et offres.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); $('b-shop').click(); } },
-  { t: '▶️ +' + fmt(adReward()) + ' écus d’or', s: 'Regarder une publicité, si tu veux.', btn: 'Voir', ok: true, run: () => { closeSheet(); $('b-ad').click(); } },
-  { t: '🔒 Confidentialité', s: 'Statistiques, publicités, achats.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); privSheet(); } } ]); });
+/* les menus du bas en tuiles (refonte téléphone, 29/11/2026) : une icône, deux mots, une pastille quand quelque chose attend ; le détail est dans chaque écran */
+function tileSheet(title, sub, tiles) { const g = document.createElement('div'); g.className = 'tiles';
+  tiles.filter((T) => T && !T.hide).forEach((T) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tile' + (T.hot ? ' hot' : '');
+    b.innerHTML = '<i></i><span></span>' + (T.n ? '<em class="n"></em>' : ''); b.querySelector('i').textContent = T.ic; b.querySelector('span').textContent = T.t; if (T.sm) { const m = document.createElement('small'); m.textContent = T.sm; b.querySelector('span').appendChild(m); } if (T.n) b.querySelector('.n').textContent = T.n;
+    b.addEventListener('click', () => { closeSheet(); T.run(); }); g.appendChild(b); });
+  openSheet(title, sub, [], null, g); }
+function conseilFree() { try { return Math.max(0, metPlaces() - metS().length); } catch (e) { return 0; } }
+function allerSheet() { const T = [{ ic: '🥖', t: 'La boulangerie', run: () => { $('b-center').hidden = false; $('b-center').click(); } }];
+  if (MOV.mairie && MOV.mairie.placed) T.push({ ic: '🏛️', t: 'La mairie', run: () => camTo(MOV.mairie.x, MOV.mairie.z) });
+  if ((S.cst || 0) >= 1 || level() >= 3) T.push({ ic: '🏰', t: 'Le château', run: () => camTo(CASTLE[0], CASTLE[1] + 6) });
+  QUARTIERS.filter((Q) => qOpen(Q) && Q.id !== 'bourg').forEach((Q) => T.push({ ic: Q.ic, t: qName(Q), run: () => camTo((Q.x0 + Q.x1) / 2, (Q.z0 + Q.z1) / 2) }));
+  tileSheet('🧭 Aller à…', 'Touche un lieu : la caméra y va.', T); }
+$('b-village').addEventListener('click', () => { if (!barOk()) return; const cf = conseilFree(); tileSheet('🏘️ ' + vil().n, 'Ton village.', [
+  { ic: '📊', t: 'Tableau de bord', run: tableau },
+  { ic: '🏛️', t: 'Conseil', sm: metPlaces() ? 'moral ' + Math.round(moral()) : 'à 150 habitants', n: cf, hot: cf > 0, run: conseilSheet },
+  { ic: '📖', t: 'L’histoire', run: histoireSheet },
+  { ic: '🧭', t: 'Aller à…', run: allerSheet },
+  { ic: '🚶', t: 'Visiter', run: startVisit },
+  { ic: '🎲', t: 'Jeux', run: jeuxSheet },
+  { ic: '🔓', t: 'Déblocages', run: unlockSheet },
+  { ic: '🛡️', t: 'Nom et blason', run: villageSheet } ]); });
+$('b-quests').addEventListener('click', () => { if (!barOk()) return; const nd = S.orders.filter(canDeliver).length, nm = missionsReady(); tileSheet('📜 Quêtes', 'Ce que les habitants attendent de toi.', [
+  { ic: '🗺️', t: 'Missions', sm: 'des quartiers', n: nm, hot: nm > 0, run: missionsSheet },
+  { ic: '📋', t: 'Commandes', n: nd, hot: nd > 0, run: () => $('b-od').click() },
+  { ic: '📖', t: 'Carnet', sm: 'secrets et histoires', run: carnetSheet } ]); });
+$('b-menu').addEventListener('click', () => { if (!barOk()) return; tileSheet('☰ Plus', 'Le guide, les réglages, ta sauvegarde.', [
+  { ic: '📘', t: 'Guide', run: () => guideOpen(0) },
+  { ic: SND.mute ? '🔇' : '🎵', t: 'Son', sm: SND.mute ? 'coupé' : '', run: sonSheet },
+  { ic: '💾', t: 'Sauvegarde', run: saveSheet },
+  { ic: '🛒', t: 'Boutique', run: () => $('b-shop').click() },
+  { ic: '▶️', t: '+' + fmt(adReward()) + ' écus', sm: 'une pub, si tu veux', run: () => $('b-ad').click() },
+  { ic: '🔒', t: 'Confidentialité', run: privSheet } ]); });
 
 /* ================= le livre de comptes et le tableau de bord (Eugénie, 21/11/2026) =================
    Chaque entrée ou sortie d'écus d'or est rangée par quart d'heure, sur 24 heures. Ce qui n'est pas étiqueté va dans « Autres ». */
@@ -5052,7 +5338,7 @@ function vLay(E, w) { const C = vS(), U = { voie: {}, roads: {}, items: [], pont
     U.voie[k] = C.voie[k]; U.roads[k] = S.city.roads[k]; C.voie[k] = w; S.city.roads[k] = RT; }
   [...E.decos].sort((a, b) => b - a).forEach((i) => { const it = S.city.items[i]; if (!it) return; U.items.push(it); S.city.items.splice(i, 1); S.rdeco[it.k] = (S.rdeco[it.k] || 0) + 1; });
   E.bridges.forEach(([z, D]) => { C.ponts.push([z, D]); pontAdd(z, D); U.ponts.push(z); });
-  S.coins -= E.cost; led(VW[w].ic + ' Rues', -E.cost); VUNDO = U; if (U.items.length) rebuildCity(); vChanged(); }
+  S.coins -= E.cost; led(VW[w].ic + ' Rues', -E.cost); addRecent('v:' + w); VUNDO = U; if (U.items.length) rebuildCity(); vChanged(); }
 function vUndo() { const U = VUNDO; if (!U) return; const C = vS(); VUNDO = null;
   Object.keys(U.voie).forEach((k) => { if (U.voie[k] === undefined) delete C.voie[k]; else C.voie[k] = U.voie[k]; if (U.roads[k] === undefined) delete S.city.roads[k]; else S.city.roads[k] = U.roads[k]; });
   U.items.forEach((it) => { S.city.items.push(it); if (S.rdeco[it.k] > 0) S.rdeco[it.k]--; });
@@ -5169,7 +5455,7 @@ function trShow(tiles, colOf) { let n = 0; const c = new THREE.Color(); tiles.fo
 const isVoieMode = () => !!(ROADM && ROADM.v);
 function vNodes() { const s = VST; return s.nodes.concat(s.tip || []); }
 function vPreview(E, w) { const tiles = [...E.tiles.values()].concat(E.stopTiles); trShow(tiles, (t) => VPREV_COL[t[2]] || '#FFA800');
-  const m = E.len * TILE, dec = E.decos.size; $('pl-t').textContent = VW[w].ic + ' ' + m + ' m · ' + E.cost + ' ' + C + (dec ? ' · ' + dec + ' déco' + (dec > 1 ? 's' : '') + ' à ranger' : '') + (E.bridges.length ? ' · 🌉 pont' : '') + (E.stop ? ' · ⛔ ' + (E.stop[0] === 'lock' ? 'quartier fermé' : E.stop[1]) : ''); }
+  const m = E.len * TILE, dec = E.decos.size; bdSay(VW[w].ic + ' ' + m + ' m · ' + E.cost + ' ' + C + (dec ? ' · ' + dec + ' déco' + (dec > 1 ? 's' : '') + ' à ranger' : '') + (E.bridges.length ? ' · 🌉 pont' : '') + (E.stop ? ' · ⛔ ' + (E.stop[0] === 'lock' ? 'quartier fermé' : E.stop[1]) : '')); }
 // le doigt glisse : la rue avance tout droit, et tourne d'un angle droit quand le doigt s'écarte franchement
 function vStrokeTo(q) { const s = VST; let guard = 0;
   for (;;) { if (guard++ > 6) break; const L = s.nodes[s.nodes.length - 1], dx = q[0] - L[0], dz = q[1] - L[1];
@@ -5180,49 +5466,56 @@ function vStrokeTo(q) { const s = VST; let guard = 0;
 function vDown(x, z) { const w = ROADM.v; VST = { w, nodes: [vSnap(w, x, z)], axis: null, tip: [], X: vCtx() }; vPreview(vEval(vNodes(), w, VST.X), w); }
 function vMove(x, z) { if (!VST) return; vStrokeTo(vSnap(VST.w, x, z)); vPreview(vEval(vNodes(), VST.w, VST.X), VST.w); }
 function vUp() { if (!VST) return; const s = VST, w = s.w, E = vEval(vNodes(), w, s.X); VST = null; vCommit(E, w); }
-// poser : tout de suite si c'est simple ; avec une question s'il faut ranger des décos ou bâtir un pont
-function vCommit(E, w) { const done = (msg) => { trShow([]); $('pl-t').textContent = TRACE ? (msg ? '📏 Posée · touche un nouveau départ' : '📏 Touche le point de départ') : (msg || trIdle()); };
-  if (!E.n) { done(); if (E.stop) toast('⛔ Pas ici', E.stop[0] === 'lock' ? 'Ce quartier n’est pas encore ouvert : ouvre-le depuis la carte du village pour y tracer des rues.' : 'La rue ne peut pas passer : ' + E.stop[1] + '.'); return; }
-  if (S.coins < E.cost) { done(); return toast('Il te manque des écus d’or', 'Cette ' + VW[w].n.toLowerCase() + ' coûte ' + E.cost + ' écus d’or.'); }
+// poser : tout de suite si c'est simple (au doigt) ; avec une question s'il faut ranger des décos, bâtir un pont, ou si le chemin vient de « 📏 Tracer »
+// chaque fois que rien n'est posé, la barre du bas dit pourquoi, en rouge, et les cases qui bloquent restent rouges un instant (test mobile, 29/11/2026)
+function vCommit(E, w, ask) { const done = (msg) => { trShow([]); bdSay(msg || (TRACE ? '📏 ' + roadName() + ' · touche le point de départ' : trIdle())); };
+  const fail = (txt) => { bdSay('⛔ ' + txt, true); toast('⛔ Rien n’est posé', txt.charAt(0).toUpperCase() + txt.slice(1) + '.'); SFX.err && SFX.err();
+    if (E.stopTiles.length) { trShow(E.stopTiles, () => '#E5383B'); const mark = E; vCommit.last = mark; setTimeout(() => { if (vCommit.last === mark && !VST) trShow([]); }, 2500); } else trShow([]); };
+  if (!E.n) { if (E.stop) return fail(E.stop[0] === 'lock' ? 'ce quartier n’est pas encore ouvert : ouvre-le depuis la carte du village' : 'bloqué par ' + E.stop[1]); return fail([...E.tiles.values()].some((t) => t[2] === 'have') ? 'il y a déjà une rue ici' : 'rien à paver ici : c’est déjà la grand-route, un chemin ou un pont'); }
+  if (S.coins < E.cost) return fail('pas assez d’écus : cette ' + VW[w].n.toLowerCase() + ' coûte ' + E.cost + ' écus d’or');
   const stopTxt = E.stop ? (E.stop[0] === 'lock' ? 'Elle s’arrête au bord d’un quartier pas encore ouvert.' : 'Elle s’arrête avant ' + E.stop[1] + '.') : '';
-  if (!E.decos.size && !E.bridges.length) { vLay(E, w); SFX.done(); done(VW[w].ic + ' ' + E.len * TILE + ' m posés · ' + E.cost + ' ' + C + ' · glisse pour continuer'); if (E.stop) toast('⛔ ' + VW[w].n + ' arrêtée', stopTxt); return; }
+  if (!ask && !E.decos.size && !E.bridges.length) { vLay(E, w); SFX.done(); done(VW[w].ic + ' ' + E.len * TILE + ' m posés · ' + E.cost + ' ' + C + ' · glisse pour continuer'); if (E.stop) toast('⛔ ' + VW[w].n + ' arrêtée', stopTxt); return; }
   const parts = [E.len * TILE + ' m de ' + VW[w].n.toLowerCase() + ' (' + VW[w].m + ' m de large)'];
   if (E.decos.size) { const names = {}; E.decos.forEach((i) => { const it = S.city.items[i], d = DECOS[it.k]; const n = d ? d.n : it.k; names[n] = (names[n] || 0) + 1; }); parts.push(Object.keys(names).map((n) => (names[n] > 1 ? names[n] + ' × ' : '') + n).join(', ') + ' : rangé' + (E.decos.size > 1 ? 's' : '') + ' dans ta réserve, gratuit' + (E.decos.size > 1 ? 's' : '') + ' à reposer'); }
   if (E.bridges.length) parts.push('🌉 un pont de pierre sur la rivière (' + PONT_C[w] + ' ' + C + ')');
   openSheet(VW[w].ic + ' Poser cette ' + VW[w].n.toLowerCase() + ' ?', parts.join(' · ') + '. ' + stopTxt, [
-    { t: '✅ Poser', s: 'Tu pourras annuler juste après.', btn: E.cost + ' ' + C, ok: S.coins >= E.cost, run: () => { closeSheet(); if (S.coins < E.cost) return; vLay(E, w); SFX.done(); done(VW[w].ic + ' Posée · glisse pour continuer'); if (E.decos.size) toast('📦 ' + E.decos.size + ' déco' + (E.decos.size > 1 ? 's' : '') + ' dans ta réserve', 'Dans Construire, elles sont gratuites à reposer.'); } },
-    { t: 'Non, annuler', s: 'Rien n’est posé.', btn: 'Annuler', ok: true, run: () => { closeSheet(); done(); } }]); }
+    { t: '✅ Poser', s: 'Tu pourras annuler juste après.', btn: E.cost + ' ' + C, ok: S.coins >= E.cost, run: () => { closeSheet(); if (S.coins < E.cost) return; vLay(E, w); SFX.done(); done(VW[w].ic + ' Posée · ' + (TRACE ? 'touche un nouveau départ' : 'glisse pour continuer')); if (E.decos.size) toast('📦 ' + E.decos.size + ' déco' + (E.decos.size > 1 ? 's' : '') + ' dans ta réserve', 'Dans Construire, elles sont gratuites à reposer.'); } },
+    { t: 'Non, annuler', s: 'Rien n’est posé.', btn: 'Annuler', ok: true, run: () => { closeSheet(); done(); } }]); sheetCalm(); }
 // le bouton « ↩️ Annuler » de la barre de pose
 function vUndoBtn() { let b = document.getElementById('pl-undo'); if (!b) { b = document.createElement('button'); b.id = 'pl-undo'; b.type = 'button'; b.className = 'btn ghost'; b.textContent = '↩️ Annuler'; b.addEventListener('click', (e) => { e.stopPropagation(); vUndo(); }); const ok = $('pl-ok'); ok.parentNode.insertBefore(b, ok); }
   b.hidden = !(ROADM && ROADM.t >= 0 && VUNDO && now() - VUNDO.at < 300000); }
 
-// ---- « 📏 Tracer » : départ, arrivée, le jeu trouve le chemin ----
-const trIdle = () => isVoieMode() ? VW[ROADM.v].ic + ' ' + VW[ROADM.v].n + ' (' + VW[ROADM.v].m + ' m) · glisse le doigt pour tracer, lâche pour poser' : ROAD_T[ROADM.t].ic + ' ' + ROAD_T[ROADM.t].n + ' · touche ou glisse pour tracer';
+// ---- « 📏 Tracer » : départ, arrivée, le jeu trouve le chemin (le mode par défaut depuis le 29/11/2026 : c'est ce qui marche à coup sûr au doigt) ----
+const trIdle = () => roadName() + ' · glisse le doigt pour tracer, lâche pour poser';
 const trPrice = (n, t) => Math.ceil(n * ROAD_T[t].c * (n >= 10 ? 0.75 : 1));
-function trStart() { if (!ROADM || ROADM.t < 0) return; TRACE = { a: null }; trShow([]); $('pl-t').textContent = '📏 Touche le point de départ'; rich($('pl-rot'), '✏️ Au doigt'); }
-function trStop() { TRACE = null; trShow([]); if (ROADM && ROADM.t >= 0) { $('pl-t').textContent = trIdle(); rich($('pl-rot'), '📏 Tracer'); } }
-function trReset(msg) { TRACE = { a: null }; trShow([]); $('pl-t').textContent = msg || '📏 Touche le point de départ'; }
+function trStart() { if (!ROADM || ROADM.t < 0) return; TRACE = { a: null }; trShow([]); bdSay('📏 ' + roadName() + ' · touche le point de départ'); rich($('pl-rot'), '✏️ Au doigt'); $('pl-rot').setAttribute('aria-label', 'Tracer au doigt'); }
+function trStop() { TRACE = null; trShow([]); if (ROADM && ROADM.t >= 0) { bdSay(trIdle()); rich($('pl-rot'), '📏 Tracer'); $('pl-rot').setAttribute('aria-label', 'Tracer en deux touches'); } }
+function trReset(msg) { TRACE = { a: null }; trShow([]); bdSay(msg || '📏 ' + roadName() + ' · touche le point de départ'); }
+function trNo(txt) { bdSay('⛔ ' + txt, true); toast('📏 Pas ici', txt.charAt(0).toUpperCase() + txt.slice(1) + '.'); }
 function trTap(x, z) { if (isVoieMode()) return trTapVoie(x, z); const t = ROADM.t, p = [tileOf(x), tileOf(z)];
-  if (!TRACE.a || TRACE.path) { if (tileState(p[0], p[1], null, true) === 0) return toast('📏 Pas ici', 'Choisis un départ sur un terrain à toi, hors des maisons.'); TRACE = { a: p }; trShow([p]); $('pl-t').textContent = '📏 Touche maintenant le point d’arrivée'; return; }
+  if (!TRACE.a || TRACE.path) { if (tileState(p[0], p[1], null, true) === 0) { TRACE = { a: null }; trShow([[p[0], p[1], 'no']], () => '#E5383B'); return trNo(tileWhy(p[0], p[1]) + ' · choisis un autre départ'); } TRACE = { a: p }; trShow([p]); bdSay('📏 Touche maintenant le point d’arrivée'); return; }
   const a = TRACE.a, occ = occTiles(), M = 14, bx = [Math.max(tileOf(BX0), Math.min(a[0], p[0]) - M), Math.min(tileOf(BX1), Math.max(a[0], p[0]) + M), Math.max(tileOf(BZ0), Math.min(a[1], p[1]) - M), Math.min(tileOf(BZ1), Math.max(a[1], p[1]) + M)];
   const path = routeFind(a, p, bx, (ix, iz) => { const s = tileState(ix, iz, occ, true); return s === 3 && S.city.roads[tileKey(ix, iz)] === RT ? 0 : s; });
-  if (!path) { trReset(); return toast('📏 Pas de passage', 'Aucun chemin libre entre ces deux points (maisons, rivière ou terrain pas encore acheté). Essaie un autre tracé.'); }
+  if (!path) { trReset(); return trNo((tileState(p[0], p[1], occ, true) === 0 ? 'l’arrivée est impossible : ' + tileWhy(p[0], p[1]) : 'aucun chemin libre : des maisons, la rivière ou un terrain pas à toi barrent le passage') + ' · touche un nouveau départ'); }
   const cases = path.filter((q) => q[2] === 1), cost = trPrice(cases.length, t); TRACE.path = path; trShow(cases.length ? cases : path);
-  if (!cases.length) { $('pl-t').textContent = '📏 Ce chemin existe déjà · touche un nouveau départ'; return; }
-  $('pl-t').textContent = '📏 ' + cases.length + ' cases · ' + cost + ' ' + C;
-  openSheet('📏 Tracer cette ruelle ?', ROAD_T[t].ic + ' ' + ROAD_T[t].n + ' · ' + cases.length + ' cases neuves (' + cases.length * TILE + ' m)' + (cases.length >= 10 ? ' · −25 % pour une longue ruelle' : '') + '. Ce qui est déjà là est gardé tel quel.', [
-    { t: '✅ Poser', s: 'Le chemin en jaune, en évitant les maisons.', btn: cost + ' ' + C, ok: S.coins >= cost, run: () => { if (S.coins < cost) return; closeSheet(); led('🧱 Rues', -cost); S.coins -= cost; cases.forEach((q) => { S.city.roads[tileKey(q[0], q[1])] = t; }); vChanged(); SFX.done(); trReset('📏 Posée · touche un nouveau départ'); } },
-    { t: 'Non, annuler', s: 'Rien n’est posé.', btn: 'Annuler', ok: true, run: () => { closeSheet(); trReset(); } }]); }
+  if (!cases.length) { bdSay('⛔ Ce chemin existe déjà · touche un nouveau départ', true); return; }
+  if (S.coins < cost) { trReset(); return trNo('pas assez d’écus : ces ' + cases.length + ' cases coûtent ' + cost + ' écus d’or'); }
+  bdSay('📏 ' + cases.length + ' cases · ' + cost + ' ' + C);
+  openSheet('📏 Poser cette ruelle ?', ROAD_T[t].ic + ' ' + ROAD_T[t].n + ' · ' + cases.length + ' case' + (cases.length > 1 ? 's' : '') + ' neuve' + (cases.length > 1 ? 's' : '') + ' (' + cases.length * TILE + ' m)' + (cases.length >= 10 ? ' · −25 % pour une longue ruelle' : '') + '. Ce qui est déjà là est gardé tel quel.', [
+    { t: '✅ Poser', s: 'Le chemin en jaune, en évitant les maisons.', btn: cost + ' ' + C, ok: S.coins >= cost, run: () => { if (S.coins < cost) return; closeSheet(); led('🧱 Rues', -cost); S.coins -= cost; cases.forEach((q) => { S.city.roads[tileKey(q[0], q[1])] = t; }); addRecent('r:' + t); vChanged(); SFX.done(); trReset('✅ Posée · touche un nouveau départ, ou Terminer'); } },
+    { t: 'Non, annuler', s: 'Rien n’est posé.', btn: 'Annuler', ok: true, run: () => { closeSheet(); trReset(); } }]); sheetCalm(); }
 function trTapVoie(x, z) { const w = ROADM.v, p = vSnap(w, x, z), X = vCtx();
-  if (!TRACE.a) { TRACE = { a: p }; trShow(vStamp(w, p).map((t) => [t[0], t[1], 'have']), () => '#FFA800'); $('pl-t').textContent = '📏 Touche maintenant le point d’arrivée'; return; }
+  if (!TRACE.a) { const bad = vStamp(w, p).map((t) => [t, vClass(t[0], t[1], X)]).find(([, c]) => c[0] === 'no' || c[0] === 'lock'); /* un départ impossible le dit tout de suite (test mobile, 29/11/2026) */
+    if (bad) { trShow(vStamp(w, p).map((t) => [t[0], t[1], 'no']), () => '#E5383B'); return trNo((bad[1][0] === 'lock' ? 'quartier fermé : ouvre-le depuis la carte du village' : 'bloqué par ' + bad[1][1]) + ' · choisis un autre départ'); }
+    TRACE = { a: p }; trShow(vStamp(w, p).map((t) => [t[0], t[1], 'have']), () => '#FFA800'); bdSay('📏 Touche maintenant le point d’arrivée'); return; }
   const a = TRACE.a, M = 10, bx = [Math.min(a[0], p[0]) - M, Math.max(a[0], p[0]) + M, Math.min(a[1], p[1]) - M, Math.max(a[1], p[1]) + M];
   const st = (nx, nz) => { let s = 3; for (const t of vStamp(w, [nx, nz])) { const c = vClass(t[0], t[1], X)[0]; if (c === 'no' || c === 'lock') return 0; if (c === 'deco') s = Math.min(s, 2); else if (c === 'ok' || c === 'river') s = Math.min(s, 1); } return s; };
   const path = routeFind(a, p, bx, st, 3); TRACE = { a: null };
-  if (!path) { trShow([]); $('pl-t').textContent = '📏 Touche le point de départ'; return toast('📏 Pas de passage', 'Aucun chemin libre entre ces deux points : des maisons ou un quartier fermé barrent la route. Essaie un autre tracé.'); }
+  if (!path) { trShow([]); return trNo('aucun chemin libre : des maisons ou un quartier fermé barrent la route · touche un nouveau départ'); }
   const nodes = path.filter((q, i) => i === 0 || i === path.length - 1 || (path[i - 1][0] !== path[i + 1][0] && path[i - 1][1] !== path[i + 1][1])).map((q) => [q[0], q[1]]);
-  const E = vEval(nodes, w, X); vPreview(E, w); $('pl-t').textContent = '📏 Touche le point de départ';
+  const E = vEval(nodes, w, X); vPreview(E, w);
   if (E.stop && /rivière/.test(E.stop[1] || '')) toast('📏 Pas de pont en biais', 'La rue doit traverser la rivière tout droit, d’ouest en est. Essaie un départ et une arrivée de part et d’autre de l’eau, à la même hauteur.');
-  vCommit(E, w); }
+  vCommit(E, w, true); }
 
 /* ================= les missions de quartier (18/11/2026) =================
    Chaque quartier a son personnage, qui se tient dans le quartier. Il confie trois missions (retrouver un objet perdu, apporter du pain,
@@ -5750,7 +6043,7 @@ function guideShow(i) { gdI = Math.max(0, Math.min(GUIDE.length - 1, i)); const 
 // au premier lancement (short), une seule page : bienvenue et le but ; le guide complet reste dans ☰ Plus
 let gdShort = false;
 function guideOpen(i, short) { if (typeof closeSheet === 'function') closeSheet(); gdShort = !!short; gdEl.hidden = false; guideShow(i || 0); }
-function guideClose() { gdEl.hidden = true; const was = gdShort; gdShort = false; if (S && !S.guideSeen) { S.guideSeen = true; S.introSeen = true; dirty = true; } if (was) setTimeout(() => { try { questTick(); questLook(true); } catch (e) {} }, 250); }
+function guideClose() { gdEl.hidden = true; const was = gdShort; gdShort = false; if (S && !S.guideSeen) { S.guideSeen = true; S.introSeen = true; dirty = true; } if (was) setTimeout(() => { try { questTick(); questLook('snap'); } catch (e) {} }, 250); }
 $('gd-x').addEventListener('click', guideClose);
 $('gd-prev').addEventListener('click', () => guideShow(gdI - 1));
 $('gd-next').addEventListener('click', () => (gdShort || gdI === GUIDE.length - 1 ? guideClose() : guideShow(gdI + 1)));
@@ -6319,7 +6612,9 @@ function impSpawn() {
     const I = Object.assign({ id: ++IMP.seq, k, t0: now(), st: 'wait' }, tg); IMP.list.push(I); impFx(I); impLabel(I); impAnnounce(I); return true; }
   return false;
 }
-function impAnnounce(I) { const T = IMP_T[I.k], svcOk = T.svc === 'pomp' ? caserneOpen() : T.svc === 'poste' ? posteOpen() : true;
+/* une fenêtre à la fois : après l'annonce d'un imprévu, pas de page d'histoire pendant 30 s (test mobile, 29/11/2026) */
+let popCalm = 0;
+function impAnnounce(I) { popCalm = Math.max(popCalm, now() + 30000); const T = IMP_T[I.k], svcOk = T.svc === 'pomp' ? caserneOpen() : T.svc === 'poste' ? posteOpen() : true;
   const where = I.k === 'feu' ? 'chez les ' + I.fam : I.k === 'four' ? 'au four de la boulangerie' : I.k === 'chat' ? 'le chat des ' + I.fam : I.k === 'guepes' ? 'à ' + I.nom : I.k === 'colis' ? 'pour les ' + I.fam : I.k === 'vol' ? 'à ' + I.nom : I.k === 'grippe' ? 'chez les ' + I.fam : 'au courrier';
   const head = { feu: '🔥 Au feu, ', four: '💨 Le four fume, ', chat: '🐱 Un chat perché : ', guepes: '🐝 Des guêpes ', colis: '📦 Un colis urgent ', carte: '💌 Une carte postale est arrivée ', vol: '👜 Au voleur ', grippe: '🤧 La grippe ' }[I.k];
   toast(head + where + ' !', I.k === 'carte' ? 'Touche la bulle 💌 pour la lire.' : I.k === 'chat' && met('veterinaire') ? 'Paulette, la vétérinaire, arrive dans une minute. Tu peux aussi y aller toi-même.' : !T.svc ? 'Touche la bulle : personne au conseil ne s’en charge, c’est à toi de jouer.' : svcOk ? 'Touche la bulle pour envoyer ' + (T.svc === 'pomp' ? 'les pompiers.' : 'Josette, la factrice.') : 'Touche la bulle : sans ' + (T.svc === 'pomp' ? 'caserne' : 'Poste') + ', c’est à toi de t’en occuper.'); buzz(60); }
@@ -6376,13 +6671,13 @@ function impVehTick(v, dt) { if (!v || !v.g.visible || !v.path.length) return; c
   if (v.g.userData.light) v.g.userData.light.material.color.set(Math.floor(now() / 220) % 2 ? '#3A7BFF' : '#FF4040'); }
 function impHome(kind) { const M = MOV[kind], st = STN[kind]; return st ? [st[0], st[1]] : [M.x, M.z + 4]; }
 function impNear(I) { const o = I.obj.position; return [o.x, o.z + (I.k === 'four' ? 3.5 : 4.2)]; }
-function impSend(I) { const T = IMP_T[I.k], pomp = T.svc === 'pomp'; let v = pomp ? IMP.truck : IMP.bike; if (!v) { v = pomp ? (IMP.truck = impTruckMake()) : (IMP.bike = impBikeMake()); }
+function impSend(I) { if (I.st !== 'wait') { toast('C’est déjà en cours', 'Ou déjà réglé : regarde la bulle.'); return; } if (!I.lab) impLabel(I); /* fiche restée ouverte pendant que l'imprévu changeait (test mobile, 29/11/2026) */ const T = IMP_T[I.k], pomp = T.svc === 'pomp'; let v = pomp ? IMP.truck : IMP.bike; if (!v) { v = pomp ? (IMP.truck = impTruckMake()) : (IMP.bike = impBikeMake()); }
   if (v.busy) return; v.busy = true; I.st = 'go'; I.who = 'svc'; const [hx, hz] = impHome(pomp ? 'caserne' : 'poste'), [tx, tz] = impNear(I);
   setLabel(I.lab, pomp ? '🚒 En route…' : '🚲 En route…', 'timer');
   if (!pomp) { const [mx, mz] = MOV.mairie && MOV.mairie.placed ? impHome('mairie') : [hx, hz]; impRoute(v, hx, hz, mx, mz, () => impRoute(v, mx, mz, tx, tz, () => impArrive(I, v, hx, hz))); }
   else impRoute(v, hx, hz, tx, tz, () => impArrive(I, v, hx, hz)); }
 function impArrive(I, v, hx, hz) { I.st = 'work'; I.workEnd = now() + (I.k === 'colis' ? 1200 : 4000); I.veh = v; I.back = [hx, hz]; if (I.fx && I.k === 'colis') I.fx.visible = true; }
-function impSelf(I) { I.st = 'walk'; I.who = 'moi'; const [tx, tz] = impNear(I); setLabel(I.lab, '🚶 J’arrive…', 'timer');
+function impSelf(I) { if (I.st !== 'wait') { toast('C’est déjà en cours', 'Ou déjà réglé : regarde la bulle.'); return; } if (!I.lab) impLabel(I); /* fiche restée ouverte pendant que l'imprévu changeait (test mobile, 29/11/2026) */ I.st = 'walk'; I.who = 'moi'; const [tx, tz] = impNear(I); setLabel(I.lab, '🚶 J’arrive…', 'timer');
   goTo(tx, tz, 1.4, () => { I.st = 'work'; I.workEnd = now() + (I.k === 'colis' ? 1500 : 6000) * (IMP_T[I.k].svc === 'pomp' && !met('pompier') ? 3 : 1); if (I.fx && I.k === 'colis') I.fx.visible = true; });
   if (!QUIET) floatAt(player, IMP_T[I.k].self.split(' ')[0] + ' J’y vais !'); }
 
@@ -6443,6 +6738,21 @@ function unlockSheet() { const lv = level(), L = lvUnlockList(), next = L.filter
   const C2 = S.inter || {}, tot = (C2.svc || 0) + (C2.moi || 0);
   h += '<div class="unl-l"><b>🚨 Carnet des interventions</b>' + (tot ? '<span>🔥 Feux éteints : ' + (C2.feu || 0) + '</span><span>💨 Fours sauvés : ' + (C2.four || 0) + '</span><span>🐱 Chats sauvés : ' + (C2.chat || 0) + '</span><span>🐝 Nids de guêpes : ' + (C2.guepes || 0) + '</span><span>📦 Colis livrés : ' + (C2.colis || 0) + '</span><span>💌 Cartes postales : ' + (C2.carte || 0) + '</span><span>🚒 Par les secours : ' + (C2.svc || 0) + ' · 🧑 par toi : ' + (C2.moi || 0) + '</span>' : '<span>Aucune intervention pour l’instant' + (lv < 12 ? ' : les imprévus commencent au niveau 12.' : '.') + '</span>') + '</div>';
   el.innerHTML = h; openSheet('🔓 Prochains déblocages', 'Chaque niveau ouvre de nouvelles choses à bâtir.', [{ t: 'Continuer', s: 'Gagne de l’expérience en faisant vivre le village.', btn: 'OK', ok: true, run: closeSheet }], null, el); }
+
+/* une flèche au bord de l'écran vers chaque imprévu qu'on ne voit pas ; on la touche, la caméra y va (refonte téléphone, 29/11/2026) */
+const IMP_IC = { feu: '🔥', four: '💨', chat: '🐱', guepes: '🐝', colis: '📦', carte: '💌', vol: '👜', grippe: '🤧' };
+let impDirEl = null; const impV = new THREE.Vector3();
+function impDirs() { if (!impDirEl) { impDirEl = document.createElement('div'); impDirEl.id = 'impdirs'; document.body.appendChild(impDirEl); }
+  const w = window.innerWidth, h = window.innerHeight, act = S.started && !BUILD && !VISIT.on ? IMP.list.filter((I) => I.st === 'wait' && I.obj) : [], keep = new Set(), used = [];
+  for (const I of act) { keep.add(String(I.id)); let b = impDirEl.querySelector('[data-i="' + I.id + '"]');
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'impdir'; b.dataset.i = I.id; b.innerHTML = '<i>➤</i><span></span>'; b.querySelector('span').textContent = IMP_IC[I.k] || '❗';
+      b.addEventListener('click', () => { const o = I.obj.position; camTo(o.x, o.z + 2); }); impDirEl.appendChild(b); }
+    const o = I.obj.position; impV.set(o.x, groundY(o.x, o.z) + 2, o.z).project(cam);
+    if (Math.abs(impV.x) < 0.9 && impV.y < 0.72 && impV.y > -0.72) { b.hidden = true; continue; } b.hidden = false;
+    const ang = Math.atan2(-impV.y, impV.x), mx = w / 2 - 34, my = h / 2 - 130, k = Math.min(mx / Math.max(1e-3, Math.abs(Math.cos(ang))), my / Math.max(1e-3, Math.abs(Math.sin(ang))));
+    let x = w / 2 + Math.cos(ang) * k, y = h / 2 + Math.sin(ang) * k; for (const u of used) if (Math.abs(u[0] - x) < 56 && Math.abs(u[1] - y) < 56) y += 58; used.push([x, y]);
+    b.style.transform = 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px) translate(-50%,-50%)'; b.querySelector('i').style.transform = 'rotate(' + ang.toFixed(2) + 'rad)'; }
+  impDirEl.querySelectorAll('.impdir').forEach((b) => { if (!keep.has(b.dataset.i)) b.remove(); }); }
 
 /* ---------------- boutique, publicités, confidentialité (semaine 1 vers les stores, 28/11/2026) ----------------
    Dans l'app (Capacitor, iOS et Android) : vrais achats par RevenueCat, vraies pubs récompensées par AdMob, consentement RGPD
@@ -6560,7 +6870,7 @@ function appPage() {
   if (APP) { document.body.classList.add('app');
     document.querySelectorAll('.mode[data-mode="comp"], #fast-row').forEach((el) => { el.hidden = true; }); // Coup de feu et mode présentation : pas dans l'app pour la sortie
     const fs = $('fast'); if (fs) fs.checked = false; }
-  const k = document.querySelector('#start .kick'); if (k) k.textContent = APP ? 'Bienvenue au village' : 'Version d’essai · titre provisoire';
+  const k = document.querySelector('#start .kick'); if (k) k.textContent = 'Bienvenue au village';
   const rb = $('b-restore-buy'); if (rb) { rb.hidden = !APP; rb.addEventListener('click', storeRestore); }
   if (APP) setTimeout(() => privFirst(), 900);
 }
@@ -6653,7 +6963,7 @@ function moralHit(d) { S.moral = Math.max(0, Math.min(100, moral() + d)); dirty 
 let metT = 0, metWarnAt = 0;
 function tickMet(dt) { if (!S.started || VISIT.on) return; metS(); if (typeof S.moral !== 'number') S.moral = 60;
   if ((metT += dt) < 2) return; metT = 0;
-  { const mp = $('mo-pill'), on = metPlaces() > 0; if (mp && mp.hidden === on) mp.hidden = !on; if (on && mp) { const mm = Math.round(moral()); $('mor').textContent = mm; $('morbar').style.width = mm + '%'; $('morbar').style.background = mm >= 65 ? 'var(--green)' : mm >= 40 ? 'var(--gold)' : 'var(--red)'; $('mo-ic').textContent = (mm >= 65 ? '😊' : mm >= 40 ? '🙂' : '😟') + ' Moral'; } }
+  { const mp = $('mo-pill'), on = metPlaces() > 0; if (mp && mp.hidden === on) mp.hidden = !on; if (on && mp) { const mm = Math.round(moral()); $('mor').textContent = mm; $('morbar').style.width = mm + '%'; $('morbar').style.background = mm >= 65 ? 'var(--green)' : mm >= 40 ? 'var(--gold)' : 'var(--red)'; $('mo-ic').textContent = (mm >= 65 ? '😊' : mm >= 40 ? '🙂' : '😟'); } }
   const tg = moralTarget(), m = moral(); if (Math.abs(tg - m) > 0.1) { S.moral = m + Math.sign(tg - m) * Math.min(Math.abs(tg - m), 0.15); } /* environ 4,5 points par minute : une doléance se sent en 10 minutes */
   if (metPlaces() > 0 && !S.metOpenAt) { S.metOpenAt = now(); dirty = true; }
   const free = metPlaces() - metS().length, n = now();
@@ -6671,13 +6981,16 @@ function metApply(id, on) { if (!S.hired) return; if (id === 'pompier') S.hired.
 function metMigrate() { metS(); if (S.metMig) return; S.metMig = 1; if (S.hired && S.hired.fernand && !met('pompier')) S.metiers.push('pompier'); if (S.hired && S.hired.josette && !met('factrice')) S.metiers.push('factrice'); if (typeof S.moral !== 'number') S.moral = 60; dirty = true; }
 const elecOpen = () => now() >= (S.elecAt || 0);
 
+function metConfirm(M) { openSheet(M.ic + ' Nommer ' + M.n.toLowerCase() + ' ?', M.who.charAt(0).toUpperCase() + M.who.slice(1) + ' rejoindra le conseil.', [
+    { t: '➕ ' + M.bon, s: M.sans ? '➖ Sans ce métier : ' + M.sans : '', btn: 'Nommer', ok: true, run: () => { if (metNommer(M.id)) { closeSheet(); conseilSheet(); } } },
+    { t: 'Pas maintenant', s: 'Retour au conseil.', btn: 'Retour', ok: true, run: () => conseilSheet() }]); }
 function conseilSheet(pick) {
   metMigrate(); if (!S.conseilVu) { S.conseilVu = 1; dirty = true; } const pl = metPlaces(), used = metS().length, nx = metNextPalier();
   const box = document.createElement('div'); box.className = 'metbox';
   const m = Math.round(moral()), dol = doleances();
   box.innerHTML = '<div class="mor"><b>' + (m >= 70 ? '😊' : m >= 45 ? '🙂' : '😟') + ' Moral du village : ' + m + ' / 100</b><div class="bar"><i style="width:' + m + '%"></i></div></div>'
-    + (dol.length ? '<div class="dol"><b>Doléances à la mairie</b>' + dol.map((d) => '<p>' + d[0] + ' ' + d[1] + '</p>').join('') + '</div>' : '<div class="dol ok">✅ Aucune doléance : les habitants sont satisfaits.</div>')
-    + '<p class="pl">Places au conseil : <b>' + used + ' / ' + pl + '</b>' + (nx ? ' · une place de plus à ' + nx + ' habitants' : '') + (!used ? '' : elecOpen() ? ' · élections ouvertes : tu peux remplacer un métier.' : ' · prochaines élections dans ' + longT(S.elecAt - now()) + '.') + '</p>';
+    + (dol.length ? '<div class="dol"><b>Doléances à la mairie</b>' + dol.slice().sort((a, b) => (b[2] || 0) - (a[2] || 0)).slice(0, 2).map((d) => '<p>' + d[0] + ' ' + d[1] + '</p>').join('') + (dol.length > 2 ? '<p>… et ' + (dol.length - 2) + ' autre' + (dol.length > 3 ? 's' : '') + ' : les métiers ⭐ y répondent.</p>' : '') + '</div>' : '<div class="dol ok">✅ Aucune doléance : les habitants sont satisfaits.</div>')
+    + '<p class="pl">Places au conseil : <b>' + used + ' / ' + pl + '</b>' + (nx ? ' · une place de plus à ' + nx + ' habitants' : '') + (used < pl ? '' : elecOpen() ? ' · élections ouvertes : tu peux remplacer un métier.' : ' · prochaines élections dans ' + longT(S.elecAt - now()) + '.') + '</p>';
   if (!pl) { openSheet('🏛️ Conseil municipal', 'Le maire réunira le conseil quand le village aura 150 habitants (chapitre 2).', [], null, box); return; }
   const opts = [];
   metS().forEach((id) => { const M = MET_BY[id]; opts.push({ t: M.ic + ' ' + M.n + ' · ' + M.who, s: '✅ ' + M.bon, btn: elecOpen() ? 'Remplacer' : 'En poste', ok: elecOpen(), run: () => { if (!elecOpen()) return;
@@ -6685,12 +6998,15 @@ function conseilSheet(pick) {
       { t: '🗳️ Oui, libérer la place', s: M.sans ? 'Sans ce métier : ' + M.sans : 'Son bonus disparaît.', btn: 'Libérer', ok: true, run: () => { metRetirer(id); closeSheet(); conseilSheet(); } },
       { t: 'Non, garder', s: '', btn: 'Garder', ok: true, run: () => { closeSheet(); conseilSheet(); } }]); } }); });
   const want = {}; dol.forEach((d) => { want[{ '🛟': 'secours', '🛒': 'commerce', '🌷': 'beaute', '🏛️': 'services', '🧹': 'cantonnier' }[d[0]]] = 1; });
-  if (used < pl || pick) Object.keys(METF).forEach((f) => METIERS.filter((M) => M.fam === f && !met(M.id)).forEach((M) => {
-    opts.push({ t: (want[f] || want[M.id] ? '⭐ ' : '') + METF[f].split(' ')[0] + ' ' + M.ic + ' ' + M.n + (want[f] || want[M.id] ? ' · réclamé par les habitants' : ''), s: '➕ ' + M.bon + (M.sans ? ' · ➖ Sans : ' + M.sans : ''), btn: 'Nommer', ok: used < pl, run: () => { if (metNommer(M.id)) { closeSheet(); conseilSheet(); } } }); }));
+  /* refonte téléphone (29/11/2026) : les métiers réclamés d'abord, une ligne courte chacun ; le détail (avec et sans) et la confirmation au moment de nommer */
+  if (used < pl || pick) { const cand = []; Object.keys(METF).forEach((f) => METIERS.filter((M) => M.fam === f && !met(M.id)).forEach((M) => cand.push([M, !!(want[f] || want[M.id])])));
+    cand.sort((a, b) => b[1] - a[1]).forEach(([M, w]) => opts.push({ t: (w ? '⭐ ' : '') + M.ic + ' ' + M.n, s: M.bon, btn: 'Nommer', ok: used < pl, run: () => metConfirm(M) })); }
   openSheet('🏛️ Conseil municipal', used < pl ? 'Choisis qui fait vivre ton village. Chaque choix change la partie.' : 'Toutes les places sont prises.', opts, null, box);
 }
 
 try { $('mo-pill').addEventListener('click', () => conseilSheet()); } catch (e) {}
+/* barre du haut sur une ligne : le moral rejoint les chiffres, les loyers deviennent un bouton sous le pouce (test mobile, 29/11/2026) */
+try { const h = document.querySelector('.hud'), mp = $('mo-pill'), pp = $('b-pop'), rb = $('b-rents'); if (h && mp && pp) pp.after(mp); if (rb) document.body.appendChild(rb); } catch (e) {}
 
 /* ---------------- l'histoire en 5 chapitres : « Le village qu'on voulait raser » (BIBLE.md, section 2) ----------------
    Chaque chapitre s'ouvre à un palier d'habitants par une page d'histoire ; entre deux, une lettre du promoteur Lucien Vautrin.
@@ -6731,11 +7047,12 @@ function vautrinShow(i, again) { const V = VAUTRIN[i]; if (!V) return; const box
   openSheet('✉️ Une lettre de M. Vautrin', again ? 'Le promoteur' : 'Firmin l’a déposée à la mairie, en grommelant.', [{ t: 'Ranger la lettre', s: 'Elle rejoint l’histoire du village.', btn: 'OK', ok: true, run: closeSheet }], null, box); }
 let chapT = 0;
 function tickChap(dt) { if (!S.started || VISIT.on || BUILD || (chapT += dt) < 3) return; chapT = 0;
-  if ((S.q || 0) < 3 || !$('sheet').hidden || !$('back').hidden) return;
+  if ((S.q || 0) < 3 || !$('sheet').hidden || !$('back').hidden || !$('talk').hidden || BUILD) return;
+  if (now() < popCalm || (typeof IMP !== 'undefined' && IMP.list.some((I) => I.st === 'walk' || I.st === 'go' || I.st === 'work'))) return; /* une fenêtre à la fois : jamais pendant un imprévu, une minute entre deux pages */
   const c = chapIdx(), p = S.popMax || S.pop || 0;
-  if (typeof S.chap !== 'number') { S.chap = c - 1; S.vlet = VAUTRIN.filter((V) => p >= V.pop).length - (c > 0 ? 0 : 0); dirty = true; } /* partie déjà avancée : seulement le chapitre en cours */
-  if (S.chap < c) { S.chap = c; dirty = true; chapShow(c); return; }
-  const v = S.vlet || 0; if (v < VAUTRIN.length && p >= VAUTRIN[v].pop) { S.vlet = v + 1; dirty = true; vautrinShow(v); } }
+  if (typeof S.chap !== 'number') { S.chap = p >= 3000 ? c : c - 1; S.vlet = VAUTRIN.filter((V) => p >= V.pop).length; dirty = true; } /* partie déjà avancée : seulement le chapitre en cours ; une partie déjà finie (3 000 habitants) ne revoit pas « un nouveau chapitre commence » (test mobile, 29/11/2026) */
+  if (S.chap < c) { S.chap = c; dirty = true; popCalm = now() + 60000; chapShow(c); return; }
+  const v = S.vlet || 0; if (v < VAUTRIN.length && p >= VAUTRIN[v].pop) { S.vlet = v + 1; dirty = true; popCalm = now() + 60000; vautrinShow(v); } }
 function histoireSheet() { const c = Math.max(0, S.chap || 0), opts = [];
   for (let i = 0; i <= c; i++) opts.push({ t: CHAPS[i].ic + ' ' + CHAPS[i].t, s: CHAPS[i].goal, btn: 'Relire', ok: true, run: () => chapShow(i, true) });
   for (let i = 0; i < (S.vlet || 0); i++) opts.push({ t: '✉️ Lettre de M. Vautrin n° ' + (i + 1), s: 'À partir de ' + VAUTRIN[i].pop + ' habitants.', btn: 'Relire', ok: true, run: () => vautrinShow(i, true) });
@@ -6745,7 +7062,10 @@ function histoireSheet() { const c = Math.max(0, S.chap || 0), opts = [];
 /* ---------------- the loop ---------------- */
 const clockT = new THREE.Clock(); let lastCoins = -1, guideEl = null, hudT = 1, saveT = 0, loadT = 0, zoneId = '', zoneT = 0;
 L.mairie.dy = 11.8; L.church.dy = 15.6; L.mill.dy = 9.4;
-function showErr(where, e) { try { const el = $('err'); el.hidden = false; el.textContent = where + ' : ' + (e && e.message ? e.message : e) + (e && e.stack ? ' @ ' + String(e.stack).split('\n').slice(1, 3).join(' | ').replace(/https?:\/\/[^ )]*\//g, '') : ''); } catch (x) {} }
+/* une erreur ne bloque jamais l'écran : bandeau discret en bas, qu'un tap ferme, et qui part seul après 12 s (test mobile, 29/11/2026).
+   Le texte technique reste dans #err pour le banc d'essai et les testeurs. */
+let errT = 0; { const el = document.getElementById('err'); if (el) el.addEventListener('click', () => { el.hidden = true; }); }
+function showErr(where, e) { try { const el = $('err'); el.hidden = false; clearTimeout(errT); if (!window.__bot) errT = setTimeout(() => { el.hidden = true; }, 12000); el.textContent = where + ' : ' + (e && e.message ? e.message : e) + (e && e.stack ? ' @ ' + String(e.stack).split('\n').slice(1, 3).join(' | ').replace(/https?:\/\/[^ )]*\//g, '') : ''); } catch (x) {} }
 window.addEventListener('error', (ev) => showErr('erreur', ev.error || ev.message));
 window.addEventListener('unhandledrejection', (ev) => showErr('promesse', ev.reason));
 /* ---------------- la veille (économie V3, Romain 28/11/2026 : « j'ai fini le jeu en le laissant tourner ») ----------------
@@ -6943,7 +7263,7 @@ function step() {
     carT -= dt;
     if (carT <= 0) { carT = Math.max(5, Math.min(45, 3.5 / (D * 0.4))) * (0.7 + Math.random() * 0.6) * (S.pain > 0 ? 1 : 1.6) * (garageOpen() ? 0.7 : 1); /* le garage attire les voitures */ if (MOV.parking.placed && queue.length < 8 && Math.random() < Math.min(1, 0.3 + (S.pop || 0) / ECO.carPop)) spawnCar(); /* pas de parking, pas de voitures */ }
   }
-  tickCars(dt); try { tickVCars(dt); } catch (e) {} try { tickLife(dt); } catch (e) { if (!tickLife.err) { tickLife.err = 1; console.warn('vie des commerces', e); } } try { tickMet(dt); } catch (e) {} try { tickChap(dt); } catch (e) {} try { tickImp(dt); } catch (e) { if (!tickImp.err) { tickImp.err = 1; console.warn('imprévus', e); } }
+  tickCars(dt); try { tickVCars(dt); } catch (e) {} try { tickLife(dt); } catch (e) { if (!tickLife.err) { tickLife.err = 1; console.warn('vie des commerces', e); } } try { tickMet(dt); } catch (e) {} try { tickChap(dt); } catch (e) {} try { tickImp(dt); } catch (e) { if (!tickImp.err) { tickImp.err = 1; console.warn('imprévus', e); } } try { impDirs(); } catch (e) {}
   const serveGap = S.hired.margot && !S.tasks.margot ? 220 : 480; let worst = 0;
   for (let i = villagers.length - 1; i >= 0; i--) {
     const v = villagers[i], d = v.userData.v; d.walk += dt * 12; let moving = true;
@@ -6982,7 +7302,7 @@ function step() {
       const bq = $('c-bq'), on3 = S.lv.bq > 0; if (bq.hidden === on3) bq.hidden = !on3; if (on3) chip('c-bq', S.btill > 0 ? '+' + S.btill + ' ' + C + ' à encaisser' : S.pull + ' pull' + (S.pull > 1 ? 's' : '') + ' en rayon', S.btill > 0); }
     { const nd = DAILY.filter((d, i) => S.day.done.indexOf(i) < 0 && canDeliver(d.mk(level()))).length; chip('c-mairie', !S.day.basket ? 'Panier du jour !' : nd + ' commande' + (nd > 1 ? 's' : '') + ' du jour prête' + (nd > 1 ? 's' : ''), S.q >= 10 && (!S.day.basket || nd > 0)); }
     { const nd = S.orders.filter(canDeliver).length; $('od-n').hidden = !S.orders.length; $('od-n').textContent = nd || S.orders.length; $('od-n').style.background = nd ? '#5E8F3E' : '#6E6578'; }
-    $('freq').textContent = Math.round(S.freq); $('freqbar').style.width = S.freq + '%'; $('freqbar').style.background = S.freq < 25 ? '#C9573F' : S.freq < 50 ? '#E3A73C' : '#5E8F3E';
+    $('fq-pill').classList.toggle('low', S.mode === 'comp' || S.freq < 40); $('freq').textContent = Math.round(S.freq); $('freqbar').style.width = S.freq + '%'; $('freqbar').style.background = S.freq < 25 ? '#C9573F' : S.freq < 50 ? '#E3A73C' : '#5E8F3E';
     const na = ups().filter((u) => u.cost !== null && !u.wait && S.coins >= u.cost).length; $('up-n').hidden = !na; $('up-n').textContent = na; { const nd2 = S.orders.filter(canDeliver).length, nm = typeof missionsReady === 'function' ? missionsReady() : 0, qn = (S.q || 0) < 6 ? 0 : nd2 + nm; /* pas de pastille pendant les premiers objectifs */ $('q-n').hidden = !qn; $('q-n').textContent = qn; $('menu-n').hidden = true; }
   }
   questTick();
@@ -7167,7 +7487,7 @@ function startPlay(mode) {
   try { window.focus(); canvas.focus(); } catch (e) {} dirty = true; loadNear();
   if (GOD && MOV.shop) { target.set(MOV.shop.x, 0, MOV.shop.z + 4); placeCam(); }
   musicTo(musicWant()); // après avoir placé la caméra : on entend tout de suite le quartier de la boulangerie
-  if (!S.guideSeen) { guideOpen(0, true); } else setTimeout(questLook, 400); /* au premier lancement, une seule page d'accueil, puis Odette parle et la caméra montre le champ */ // le guide du village remplace l'ancienne introduction, et s'ouvre une fois pour tous (même les parties en cours)
+  if (!S.guideSeen) { guideOpen(0, true); } else setTimeout(() => questLook('snap'), 400); /* au premier lancement, une seule page d'accueil, puis Odette parle et la caméra montre le champ */ // le guide du village remplace l'ancienne introduction, et s'ouvre une fois pour tous (même les parties en cours)
 }
 // home screen: continue, or a brand-new game in one of the two modes
 let hadSave = false;
