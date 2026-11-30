@@ -4910,7 +4910,8 @@ $('b-menu').addEventListener('click', () => { if (!barOk()) return; tileSheet('�
   { ic: '💾', t: 'Sauvegarde', run: saveSheet },
   { ic: '🛒', t: 'Boutique', run: () => $('b-shop').click() },
   { ic: '▶️', t: '+' + fmt(adReward()) + ' écus', sm: 'une pub, si tu veux', run: () => $('b-ad').click() },
-  { ic: '🔒', t: 'Confidentialité', run: privSheet } ]); });
+  { ic: '🔒', t: 'Confidentialité', run: privSheet },
+  ...(APP ? [] : [{ ic: '🧪', t: 'Mon bilan de testeur', sm: 'à envoyer à Romain', run: bilanSheet }]) ]); });
 
 /* ================= le livre de comptes et le tableau de bord (Eugénie, 21/11/2026) =================
    Chaque entrée ou sortie d'écus d'or est rangée par quart d'heure, sur 24 heures. Ce qui n'est pas étiqueté va dans « Autres ». */
@@ -7216,9 +7217,37 @@ function defiQuestText() { const i = defiNext(); return i < 0 ? '🏆 Tous les g
 
 /* ---------------- chaque image ---------------- */
 let finT = 0;
-function tickFin(dt) { if ((finT += dt) < 1) return; finT = 0; try { tickDobj(); } catch (e) {} try { tickDefis(1); } catch (e) {}
+function tickFin(dt) { if ((finT += dt) < 1) return; finT = 0; try { tickJours(); } catch (e) {} try { tickDobj(); } catch (e) {} try { tickDefis(1); } catch (e) {}
   /* le bouton 🪙 : avec Médor, il annonce tout ce qu'il y a à rapporter */
   if (S.dog && S.started) { const b = $('b-rents'); if (b) { const t = tillsTotal(), on = t >= 20 && !BUILD && !VISIT.on; if (b.hidden === on) b.hidden = !on; if (on) { $('rents-ic').textContent = '🐕'; $('rents').textContent = fmt(t); $('rents-s').textContent = TOUR.on ? 'il court…' : 'Médor'; } } } }
+
+/* ---------------- le bilan du testeur (Romain, 30/11/2026 : test avec 20 à 30 inconnus, sans compte ni service en ligne) ----------------
+   Le jeu note les jours où l'on joue et le temps passé. Au bout d'une semaine, le testeur envoie son bilan par SMS ou WhatsApp :
+   rien ne part tout seul sur internet. On mesure ainsi qui revient le lendemain (J2) et 7 jours après (J8). */
+const jourS = () => (S.jours && typeof S.jours === 'object' ? S.jours : (S.jours = {}));
+function tickJours() { if (!S.started || document.hidden || VISIT.on || (window.__bot && window.__bot.manual)) return; if (!S.firstAt) { S.firstAt = Date.now(); dirty = true; }
+  const k = today(), J = jourS(); if (!J[k]) dirty = true; J[k] = (J[k] || 0) + 1;
+  const d = jourN(); if (d >= 7 && !S.bilanAsk && !APP) { S.bilanAsk = 1; dirty = true; setTimeout(() => toast('🧪 Merci d’avoir testé Petite France !', 'Une semaine déjà : envoie ton bilan à Romain (☰ Plus › Mon bilan de testeur).'), 4000); } }
+/* le numéro du jour depuis le premier lancement : 0 = le premier jour */
+const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+function jourN(t) { return S.firstAt ? Math.round((dayStart(t || Date.now()) - dayStart(S.firstAt)) / 86400000) : 0; }
+function bilanJours() { const J = jourS(), L = []; Object.keys(J).forEach((k) => { const [y, m, d] = k.split('-').map(Number), n = jourN(new Date(y, m - 1, d).getTime()); if (n >= 0 && J[k] >= 30) L.push([n + 1, J[k]]); }); return L.sort((a, b) => a[0] - b[0]); }
+const dureeTxt = (s) => { const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? h + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; };
+function bilanTexte() { const L = bilanJours(), has = (n) => L.some((x) => x[0] === n), ua = navigator.userAgent, dev = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : 'ordinateur';
+  const deb = S.firstAt ? new Date(S.firstAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '?';
+  return 'Petite France · mon bilan de testeur\n'
+    + 'Commencé le ' + deb + ' · aujourd’hui jour ' + (jourN() + 1) + '\n'
+    + 'Jours joués : ' + (L.length ? L.map((x) => 'J' + x[0] + ' (' + dureeTxt(x[1]) + ')').join(', ') : 'aucun') + '\n'
+    + 'Revenu le lendemain : ' + (has(2) ? 'oui' : 'non') + ' · une semaine après : ' + (L.some((x) => x[0] >= 8) ? 'oui' : 'non') + '\n'
+    + 'Temps total : ' + playTxt() + ' · ' + fmt(Math.floor(S.pop || 0)) + ' habitants · niveau ' + level() + ' · objectif n° ' + ((S.q || 0) + 1) + ' · ' + dev + '\n'
+    + '\nMa note sur 10 : \nCe que j’ai aimé : \nCe qui m’a gêné : '; }
+function bilanSheet() { const L = bilanJours(), txt = bilanTexte(), box = document.createElement('div');
+  box.innerHTML = '<p style="margin:0 0 8px">Tu joues depuis <b>' + (jourN() + 1) + ' jour' + (jourN() ? 's' : '') + '</b>, dont <b>' + L.length + '</b> avec une vraie partie. Ton bilan reste sur ton téléphone tant que tu ne l’envoies pas.</p><pre style="white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.4;background:rgba(255,255,255,.6);border-radius:12px;padding:10px;margin:0">' + txt.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>';
+  const done = (how) => { S.bilanSent = (S.bilanSent || 0) + 1; dirty = true; toast('🧪 Merci !', how); };
+  openSheet('🧪 Mon bilan de testeur', 'Envoie-le à Romain par SMS ou WhatsApp, et ajoute ta note et ton avis à la fin.', [
+    ...(navigator.share ? [{ t: '📤 Envoyer mon bilan', s: 'Ouvre SMS, WhatsApp ou ta messagerie.', btn: 'Envoyer', ok: true, run: () => { navigator.share({ text: txt }).then(() => done('Bilan envoyé. Ton avis compte énormément.')).catch(() => {}); } }] : []),
+    { t: '📋 Copier mon bilan', s: 'Puis colle-le dans un message à Romain.', btn: 'Copier', ok: true, run: () => { const ok = () => done('Bilan copié : colle-le dans un message à Romain.');
+      try { navigator.clipboard.writeText(txt).then(ok).catch(() => { prompt('Copie ce texte :', txt); ok(); }); } catch (e) { prompt('Copie ce texte :', txt); ok(); } } }], null, box); }
 
 /* ---------------- the loop ---------------- */
 const clockT = new THREE.Clock(); let lastCoins = -1, guideEl = null, hudT = 1, saveT = 0, loadT = 0, zoneId = '', zoneT = 0;
