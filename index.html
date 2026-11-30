@@ -14,6 +14,7 @@
   html, body { touch-action:pan-x pan-y; } button, .btn, .sheet, #sheet, label, a { touch-action:manipulation; }
   input, textarea, select { font-size:16px !important; } /* en dessous de 16 px, Safari sur iPhone zoome la page au toucher et ne revient pas (bug de PA, 23/11/2026) */
   /* pas de zoom de la page au pincement ni au double appui ; le canevas du jeu garde ses propres gestes */
+  #bk-list { text-align:left; margin:4px 0 12px; display:flex; flex-direction:column; gap:6px; } #bk-list .bkl { display:flex; gap:10px; align-items:flex-start; background:rgba(255,255,255,.6); border-radius:12px; padding:7px 10px; } #bk-list .bkl i { font-style:normal; font-size:20px; line-height:1.2; } #bk-list .bkl b { display:block; font-size:14px; } #bk-list .bkl span { display:block; font-size:12.5px; opacity:.8; }
   #gobub { position:fixed; left:0; top:0; transform:translate(-50%,-100%); padding:5px 10px; background:#FFFDF8; border:2.5px solid var(--ink, #2B2535); border-radius:14px; font-weight:900; font-size:14px; white-space:nowrap; pointer-events:none; z-index:6; box-shadow:0 3px 0 rgba(43,37,53,.2); }
   #gobub::after { content:''; position:absolute; left:50%; bottom:-8px; margin-left:-6px; border:6px solid transparent; border-top-color:var(--ink, #2B2535); border-bottom:0; }
   body.visiting #gobub { display:none !important; }
@@ -397,7 +398,7 @@
   <button class="pill lvl" id="lvl-pill" type="button" title="Niveau"><i id="lvl">1</i><span class="lvc"><small>Niveau</small><span class="bar"><b id="xpbar"></b></span></span></button>
   <button class="pill coins" id="coins-pill" type="button" title="Tableau de bord"><i class="cn"></i><b id="coins">0</b></button>
   <button class="pill popp" id="b-pop" type="button"><i>🏠</i><span><b><span id="pop">10</span><em class="pgoal"> / 3 000</em></b><span class="bar"><b id="popbar"></b></span><small id="poptip" hidden></small></span></button>
-  <button class="pill rents" id="b-rents" type="button" hidden>🪙 <b id="rents">0</b><small id="rents-s">loyers</small></button>
+  <button class="pill rents" id="b-rents" type="button" hidden><span id="rents-ic">🪙</span> <b id="rents">0</b><small id="rents-s">loyers</small></button>
   <div class="pill cause" id="cause-pill"><small>Cagnotte de la saison (démo)</small><div class="bar"><b id="causebar"></b></div><span id="cause">0,00 €</span></div>
 </div>
 <div class="res" id="res"><button class="fq" id="fq-pill" type="button" title="Fréquentation"><span>👥 Fréquentation</span><span class="bar"><b id="freqbar"></b></span><b id="freq">60</b></button><button class="fq" id="mo-pill" type="button" title="Moral du village" hidden><span id="mo-ic">🙂 Moral</span><span class="bar"><b id="morbar"></b></span><b id="mor">60</b></button><button type="button" id="c-field">🌾 <b></b></button><button type="button" id="c-mill">⚙️ <b></b></button><button type="button" id="c-oven">🔥 <b></b></button><button type="button" id="c-shop">🥖 <b></b></button><button type="button" id="c-mkt" hidden>🥕 <b></b></button><button type="button" id="c-farm" hidden>🐔 <b></b></button><button type="button" id="c-cake" hidden>🧁 <b></b></button><button type="button" id="c-bq" hidden>👕 <b></b></button><button type="button" id="c-mairie">🏛️ <b></b></button></div>
@@ -458,6 +459,7 @@
     <div class="kick">Bon retour !</div>
     <h2 id="bk-t"></h2>
     <p id="bk-s"></p>
+    <div id="bk-list" hidden></div>
     <button class="btn gold wide" id="bk-ok" type="button">Encaisser</button>
     <button class="btn wide" id="bk-ad" type="button" style="margin-top:10px">▶️ Doubler (pub)</button>
   </div>
@@ -1606,7 +1608,7 @@ function tickBoars(dt, t, n) {
   }
   dog.visible = !!S.dog;
   if (S.dog) { let tg = null, bd = 1e9; for (const b of boars.concat(wildDogTargets())) if (b.phase !== 'flee') { const d = Math.hypot(dog.position.x - b.g.position.x, dog.position.z - b.g.position.z); if (d < bd) { bd = d; tg = b.g.position; } }
-    const moving = !stepToward(dog, tg || DOGHOME, tg ? 5.5 : 2.6, dt); dog.position.y = moving ? Math.abs(Math.sin(t * 16)) * 0.1 : 0; dog.userData.tail.rotation.z = 0.6 * Math.sin(t * (tg ? 18 : 6)); }
+    const tt = tg ? null : tourTarget(), moving = !stepToward(dog, tg || tt || DOGHOME, tg ? 5.5 : tt ? 9 : 2.6, dt); /* la tournée de Médor (lot 4) */ dog.position.y = moving ? Math.abs(Math.sin(t * 16)) * 0.1 : 0; dog.userData.tail.rotation.z = 0.6 * Math.sin(t * (tg ? 18 : 6)); }
 }
 
 /* ---------------- upgrades ---------------- */
@@ -1637,7 +1639,7 @@ function ups() {
   if (reserveOn() && !S.garde) a.push({ ic: '🧑‍🌾', t: 'Gaspard, le garde forestier', s: 'Il veille sur la réserve naturelle : plus aucun animal ne s\'en échappe.', cost: 1500, buy: () => { S.garde = true; } });
   if ((S.popMax || S.pop || 0) >= 60) { const nf = S.fetes || 0, fc = feteCost(nf); a.push({ ic: '🎉', t: 'Fête du village' + (nf ? ' · ' + nf + ' donnée' + (nf > 1 ? 's' : '') : ''), s: 'Bal, lampions et grande tablée sur la place. +' + feteRenom(fc) + ' de renommée, et +5 % de beauté pendant une heure. Une fête toutes les 20 minutes au plus.', cost: fc, wait: (S.feteNext || 0) > now() ? 'Dans ' + Math.ceil((S.feteNext - now()) / 60000) + ' min' : '', buy: () => { S.feteNext = now() + 1200000; S.feteB = now() + 3600000 * MK('feteDur'); S.fetes = nf + 1; S.renom = (S.renom || 0) + Math.round(feteRenom(fc) * MK('fete')); S.feteUntil = now() + 240000; toast('🎉 Fête du village', 'Renommée : ' + fmt(S.renom) + ' ⭐'); }, noXp: true }); }
   { const o = nextHouseUp(), nf = S.city ? S.city.items.filter((it) => it.t === 'h' && it.l >= 1 && it.l < 3 && !(it.end > 0)).length : 0; if (o) a.push({ ic: '🌷', t: 'Embellir les maisons · ' + nf + ' à embellir', s: (o.it.l === 1 ? 'Fleurir' : 'Faire une maison de maître de') + ' « ' + HOUSE_T[o.it.m].n + ' » : +' + Math.round(HOUSE_T[o.it.m].cap * 0.3) + ' habitants et de la beauté.' + (busyMasons() >= S.masons ? ' Maçons occupés.' : ''), cost: o.c, wait: busyMasons() >= S.masons ? 'Maçons occupés' : '', buy: () => upHouse(o), noXp: true }); }
-  if (!S.dog) a.push({ ic: '🐕', t: 'Médor, le chien du village', s: 'Il fait la tournée des maisons et te rapporte les loyers toutes les 3 minutes.', cost: 150, buy: () => { S.dog = true; dog.position.copy(DOGHOME); } });
+  if (!S.dog) a.push({ ic: '🐕', t: 'Médor, le chien du village', s: 'Il rapporte les loyers toutes les 3 minutes. Et quand tu touches le bouton 🪙, il fait la tournée de toutes les caisses du village.', cost: 150, buy: () => { S.dog = true; dog.position.copy(DOGHOME); } });
   a.forEach((u) => { const req = upLv(u); if (req && u.cost !== null && !u.wait && level() < req) { u.wait = '🔒 Niveau ' + req; u.s += ' · Se débloque au niveau ' + req + '.'; } }); /* les étapes se débloquent au fil des niveaux (Romain, 25/11/2026) */
   return a.filter(upVisible);
 }
@@ -2199,7 +2201,7 @@ const Q = [
   { who: 'M. Bonnefoy, le maire', av: 'B', c: '#4E5D78', t: 'Dernière ligne droite : 3 000 habitants.', say: 'Trois mille ! On parlera de nous jusqu\'à la préfecture. Peut-être même au journal de 13 heures !', build: 1, goal: () => (S.pop || 0) >= 3000, xp: 200, coins: 2000 },
   { who: 'La comtesse de Rocheval', av: 'H', c: '#7B5EA7', t: 'Termine les 5 étapes du château.', say: 'Mes ancêtres vous regardent depuis leurs portraits. Ils ont l\'air sévères, mais ils sont ravis. Enfin je crois.', goal: () => S.cst >= 5, xp: 0, coins: 200 },
   { who: 'M. Bonnefoy, le maire', av: 'B', c: '#4E5D78', t: 'La grande fête : 3 000 habitants et le château restauré.', say: 'Mes amis, le jury du concours national vient dimanche ! Trois mille habitants, un château comme neuf… Préparez les lampions, je prépare mon discours.', build: 1, goal: () => { if ((S.pop || 0) >= 3000 && S.cst >= 5) { if (!S.finale) finaleShow(); return true; } return false; }, xp: 300, coins: 3000 },
-  { who: 'M. Bonnefoy, le maire', av: 'B', c: '#4E5D78', t: 'Continue d\'embellir le village : la prochaine région arrive bientôt.', say: 'Mes amis, notre village est sauvé. Je vais pouvoir prendre ma retraite. Non, je plaisante, je me représente.', goal: () => false, xp: 0, coins: 0 },
+  { who: 'M. Bonnefoy, le maire', av: 'B', c: '#4E5D78', get t() { return S.finale ? defiQuestText() : 'Continue d’embellir le village.'; }, defis: 1, say: 'Mes amis, notre village est sauvé. Je vais pouvoir prendre ma retraite. Non, je plaisante, je me représente.', goal: () => false, xp: 0, coins: 0 },
 ];
 /* la fin de l'histoire (Romain, 24/11/2026) : à 3 000 habitants et le château restauré, la grande fête, et le titre de Village de l'année (pas « plus beau village de France » : marque déposée) */
 function finaleShow() { S.finale = now(); dirty = true; SFX.done();
@@ -2225,6 +2227,7 @@ function questTick() {
   if ($('q-text').textContent !== q.t) $('q-text').textContent = q.t;
   const b = $('q-btn');
   if (q.up) { b.hidden = false; b.textContent = '🔨 Améliorer'; b.onclick = openUp; }
+  else if (q.defis) { b.hidden = false; b.textContent = '🏆 Défis'; b.onclick = () => defisSheet(); }
   else if (q.conseil) { b.hidden = false; b.textContent = '🏛️ Conseil'; b.onclick = () => conseilSheet(); }
   else if (q.visit) { b.hidden = false; b.textContent = '👀 Visiter'; b.onclick = () => startVisit(); }
   else if (q.build) { b.hidden = false; b.textContent = '🏗️ Construire'; const mk = /MOV\.(\w+)\.placed/.exec(q.goal.toString()); b.onclick = mk && MOV[mk[1]] ? () => openBuildAt(mk[1]) : openBuild; }
@@ -2244,7 +2247,7 @@ function calcOffline(last) {
   offGain = Math.round((breads * PRICES[S.lv.shop - 1] + other * secs * 0.25) * 0.45); offSecs = secs; /* l'absence rapporte à peu près autant que le jeu, pas trois fois plus */
 }
 function showOffline() {
-  if (!(offGain > 0)) return; const h = Math.floor(offSecs / 3600), m = Math.round((offSecs % 3600) / 60);
+  if (!(offGain > 0)) return; try { bkList(); } catch (e) {} const h = Math.floor(offSecs / 3600), m = Math.round((offSecs % 3600) / 60);
   $('bk-t').textContent = '+' + fmt(offGain) + ' écus d’or'; $('bk-s').textContent = 'Pendant ton absence (' + (h ? h + ' h ' : '') + m + ' min), ton équipe a continué de vendre. Plus le grenier et les réserves sont grands, plus elle vend sans toi (4 heures au plus).'; $('back').hidden = false;
 }
 $('bk-ok').addEventListener('click', () => { led('🌙 Pendant ton absence', offGain); S.coins += offGain; offGain = 0; dirty = true; $('back').hidden = true; SFX.coin(); });
@@ -4363,7 +4366,7 @@ function tickCity(n, dt) {
     else if ((it.rent || 0) >= 5 && zoom < 40) setLabel(lb, '🪙 +' + Math.floor(it.rent), 'coin'); /* de loin, un seul bouton « loyers » au lieu de cinquante pastilles */
     else setLabel(lb, '', ''); });
   { let tot = 0, full = false; S.city.items.forEach((it, i) => { if (it.t === 'h' && it.l > 0 && !(it.end > 0)) { tot += Math.floor(it.rent || 0); if ((it.rent || 0) >= capOf(it) * RENT_K * rm * 119) full = true; } });
-    const b = $('b-rents'), on = tot >= 20 && !BUILD && !VISIT.on; if (b.hidden === on) b.hidden = !on; if (on) { $('rents').textContent = fmt(tot); $('rents-s').textContent = full ? 'loyers · pleins !' : 'loyers'; } }
+    /* avec Médor, le bouton annonce toutes les caisses (3j-fin.js) */ if (!S.dog) { const b = $('b-rents'), on = tot >= 20 && !BUILD && !VISIT.on; if (b.hidden === on) b.hidden = !on; if (on) { $('rents-ic').textContent = '🪙'; $('rents').textContent = fmt(tot); $('rents-s').textContent = full ? 'loyers · pleins !' : 'loyers'; } } }
   if (S.started && n > (S.bHintAt || 0) && capTotal() - (S.pop || 0) > 30 && beauty() < capTotal() * 0.85 && (S.pop || 0) >= popTarget() - 3) { S.bHintAt = n + 900000; toast('🌷 Tes maisons ne sont pas pleines', 'Il manque de la beauté : décore le village (🏗️ Construire → Jardins) pour attirer du monde.'); }
   if (!links) computeLinks();
   // population drifts toward its target; arrivals and departures are gentle
@@ -4382,7 +4385,7 @@ let popT = 0;
 
 function collectRents() { let tot = 0; S.city.items.forEach((it, i) => { if (it.t !== 'h') return; const r = Math.floor(it.rent || 0); if (r >= 1) { it.rent -= r; tot += r; if (cityObjs[i] && tot < 4000) burst(it.x, 2.5, it.z, ['#E3A73C', '#F3CF7A'], 3, 3); } }); if (!tot) return 0; led('🏠 Loyers', tot); S.coins += tot; dirty = true; SFX.coin(); buzz(25); toast('🪙 Loyers ramassés', '+' + fmt(tot) + ' écus d’or'); return tot; }
 // le bouton « loyers » : tous les loyers se ramassent à la mairie (ou à la boulangerie tant qu'il n'y a pas de mairie) ; le boulanger y va
-$('b-rents').addEventListener('click', () => { const M = MOV.mairie && MOV.mairie.placed && STN.mairie ? STN.mairie : null, x = M ? M[0] : STN.shop[0], z = M ? M[1] : STN.shop[1]; walkCollect(x, z, () => collectRents(), M ? M[2] || 2 : 1.8); if (!QUIET) toast('🪙 Les loyers', M ? 'Le boulanger va les ramasser à la mairie.' : 'Le boulanger va les ramasser à la boulangerie.'); });
+$('b-rents').addEventListener('click', () => { if (S.dog && medorTour()) return; const M = MOV.mairie && MOV.mairie.placed && STN.mairie ? STN.mairie : null, x = M ? M[0] : STN.shop[0], z = M ? M[1] : STN.shop[1]; walkCollect(x, z, () => collectRents(), M ? M[2] || 2 : 1.8); if (!QUIET) toast('🪙 Les loyers', M ? 'Le boulanger va les ramasser à la mairie.' : 'Le boulanger va les ramasser à la boulangerie.'); });
 /* ---- tapping a house in play mode: rent, level up ---- */
 /* embellir l'existant, depuis « Améliorer » : la maison la moins chère à fleurir (ou à passer maison de maître) */
 function upHouseCost(it) { return Math.round(housePrice(it.m) * (it.l === 1 ? 0.5 * MK('fleurir') : 1)); }
@@ -4896,9 +4899,11 @@ $('b-village').addEventListener('click', () => { if (!barOk()) return; const cf 
   { ic: '🔓', t: 'Déblocages', run: unlockSheet },
   { ic: '🛡️', t: 'Nom et blason', run: villageSheet } ]); });
 $('b-quests').addEventListener('click', () => { if (!barOk()) return; const nd = S.orders.filter(canDeliver).length, nm = missionsReady(); tileSheet('📜 Quêtes', 'Ce que les habitants attendent de toi.', [
+  (() => { const I = dobjInfo(); return { ic: '🎯', t: 'Objectif du jour', sm: I.o.done ? 'réussi ✓' : I.prog, hot: false, run: dobjSheet }; })(),
   { ic: '🗺️', t: 'Missions', sm: 'des quartiers', n: nm, hot: nm > 0, run: missionsSheet },
   { ic: '📋', t: 'Commandes', n: nd, hot: nd > 0, run: () => $('b-od').click() },
-  { ic: '📖', t: 'Carnet', sm: 'secrets et histoires', run: carnetSheet } ]); });
+  { ic: '📖', t: 'Carnet', sm: 'secrets et histoires', run: carnetSheet },
+  { ic: '🏆', t: 'Grands défis', sm: S.finale ? defiS().length + ' / ' + DEFIS.length : 'après la grande fête', run: defisSheet } ]); });
 $('b-menu').addEventListener('click', () => { if (!barOk()) return; tileSheet('☰ Plus', 'Le guide, les réglages, ta sauvegarde.', [
   { ic: '📘', t: 'Guide', run: () => guideOpen(0) },
   { ic: SND.mute ? '🔇' : '🎵', t: 'Son', sm: SND.mute ? 'coupé' : '', run: sonSheet },
@@ -7101,6 +7106,119 @@ function histoireSheet() { const c = Math.max(0, S.chap || 0), opts = [];
   for (let i = 0; i < (S.vlet || 0); i++) opts.push({ t: '✉️ Lettre de M. Vautrin n° ' + (i + 1), s: 'À partir de ' + VAUTRIN[i].pop + ' habitants.', btn: 'Relire', ok: true, run: () => vautrinShow(i, true) });
   if (c < CHAPS.length - 1) opts.push({ t: '🔒 ' + CHAPS[c + 1].t, s: 'À ' + CHAPS[c + 1].pop + ' habitants.', btn: '…', ok: false, run: () => {} });
   openSheet('📖 L’histoire du village', 'Le village qu’on voulait raser.', opts); }
+/* ================= lot 4 : la fin de partie et le retour au jeu (Romain avec PA, 30/11/2026) =================
+   - La tournée de Médor : un toucher sur le bouton 🪙, et Médor court de caisse en caisse puis rapporte TOUT (loyers, boulangerie, commerces, coopérative).
+   - L'objectif du jour : un petit défi par jour, récompensé par un décor offert et de la renommée (pas des écus).
+   - Le tableau du maire : à la fenêtre « Bon retour », ce qui t'attend au village.
+   - Les grands défis du maire : après la grande fête, dix défis longs remplacent « la prochaine région arrive bientôt ». */
+
+/* ---------------- les caisses du village ---------------- */
+const finAt = (k) => (STN[k] ? [STN[k][0], STN[k][1]] : MOV[k] && MOV[k].placed ? [MOV[k].x, MOV[k].z] : null);
+function allTills() { const L = [], add = (k, v, at, fn) => { v = Math.floor(v || 0); if (v >= 1 && at) L.push({ k, v, at, fn }); };
+  add('shop', S.shop, finAt('shop'), collectShopTill);
+  if (S.lv.mk > 0) add('market', S.mtill, finAt('market'), collectMarket);
+  if (S.lv.bq > 0) add('bq', S.btill, finAt('bq'), collectBq);
+  add('gate', S.gate, [GATEP[0], GATEP[1]], collectGate);
+  if (MOV.bistrot && MOV.bistrot.placed) add('bistrot', S.bitill, finAt('bistrot'), collectBistro);
+  if (MOV.reserve && MOV.reserve.placed) add('reserve', S.rtill, finAt('reserve'), collectReserve);
+  if (MOV.superette && MOV.superette.placed) add('superette', S.sutill, finAt('superette'), collectSuper);
+  if (MOV.poste && MOV.poste.placed) add('poste', S.potill, finAt('poste'), collectPoste);
+  if (MOV.ecole && MOV.ecole.placed) add('ecole', S.etill, finAt('ecole'), collectEcole);
+  if (MOV.garage && MOV.garage.placed) add('garage', S.gtill, finAt('garage'), collectGarage);
+  if (farmOn()) add('farm', S.farm && S.farm.till, [HANGAR[0] - 4, HANGAR[1]], collectFarm);
+  bizOpen().forEach((i) => { const it = S.city.items[i]; add('biz' + i, it.till, [it.x, it.z], () => collectBiz(i)); });
+  return L; }
+const rentsTotal = () => (S.city ? Math.floor(S.city.items.reduce((a, it) => a + (it.t === 'h' ? Math.floor(it.rent || 0) : 0), 0)) : 0);
+const tillsTotal = () => allTills().reduce((a, t) => a + t.v, 0) + rentsTotal();
+
+/* ---------------- la tournée de Médor ---------------- */
+const TOUR = { on: false, pts: [], got: 0, at: 0 };
+function medorTour() { if (!S.dog) return false;
+  if (TOUR.on) { toast('🐕 Médor est déjà en tournée', 'Il revient dans un instant avec les caisses.'); return true; }
+  const n = now(); if (n < (S.tourAt || 0)) { toast('🐕 Médor reprend son souffle', 'Prochaine tournée dans ' + Math.max(1, Math.ceil((S.tourAt - n) / 1000)) + ' s.'); return true; }
+  const L = allTills().sort((a, b) => b.v - a.v).slice(0, 5); if (!L.length && rentsTotal() < 1) { toast('🐕 Rien à rapporter', 'Les caisses sont vides pour l’instant.'); return true; }
+  /* le chemin : les cinq plus grosses caisses, dans l'ordre le plus court depuis la niche, puis retour à la niche (le reste est ramassé au retour) */
+  const pts = [], left = L.slice(); let cx = dog.position.x, cz = dog.position.z;
+  while (left.length) { let bi = 0, bd = 1e9; left.forEach((t, i) => { const d = Math.hypot(t.at[0] - cx, t.at[1] - cz); if (d < bd) { bd = d; bi = i; } }); const t = left.splice(bi, 1)[0]; pts.push(t); cx = t.at[0]; cz = t.at[1]; }
+  Object.assign(TOUR, { on: true, pts, got: 0, at: n }); S.tourAt = n + 60000; S.tours = (S.tours || 0) + 1; dirty = true;
+  floatAt(dog, '🐕 Wouf ! J’y vais !'); try { buzz(30); } catch (e) {} return true; }
+function tourStop(pos) { const T = TOUR.pts[0]; if (!T) return; TOUR.pts.shift(); const before = S.coins; try { QUIET = true; T.fn(); } catch (e) {} finally { QUIET = false; } TOUR.got += Math.max(0, S.coins - before); }
+function tourEnd() { const before = S.coins; try { QUIET = true; allTills().forEach((t) => { try { t.fn(); } catch (e) {} }); } finally { QUIET = false; }
+  let r = 0; S.city.items.forEach((it) => { if (it.t !== 'h') return; const v = Math.floor(it.rent || 0); if (v >= 1) { it.rent -= v; r += v; } }); if (r) { led('🏠 Loyers', r); S.coins += r; }
+  TOUR.got += Math.max(0, S.coins - before); TOUR.on = false; dirty = true;
+  if (TOUR.got > 0) { SFX.coin(); burst(dog.position.x, 1, dog.position.z, ['#E3A73C', '#F3CF7A'], 18, 5); floatAt(dog, 'Wouf ! +' + fmt(TOUR.got) + ' ' + C); toast('🐕 Médor a fait la tournée', '+' + fmt(TOUR.got) + ' ' + C + ' : loyers, boulangerie et toutes les caisses du village.'); } }
+/* appelé par le déplacement du chien (3-jeu.js) : la cible de la tournée, ou null */
+function tourTarget() { if (!TOUR.on) return null; if (now() - TOUR.at > 45000) { TOUR.pts = []; } /* au bout de 45 s, il rentre quoi qu'il arrive */
+  const T = TOUR.pts[0]; if (T) { if (Math.hypot(dog.position.x - T.at[0], dog.position.z - T.at[1]) < 1.2) { tourStop(); return tourTarget(); } return { x: T.at[0], z: T.at[1] }; }
+  if (Math.hypot(dog.position.x - DOGHOME.x, dog.position.z - DOGHOME.z) < 1.2) { tourEnd(); return null; } return DOGHOME; }
+
+/* ---------------- l'objectif du jour ---------------- */
+const houseUps = () => (S.city ? S.city.items.filter((it) => it.t === 'h' && it.l >= 2 && !(it.end > 0)).length : 0);
+const decoN = () => (S.city ? S.city.items.filter((it) => it.t === 'd').length : 0);
+const DOBJ = [
+  { k: 'pain', ic: '🥖', t: (n) => 'Vendre ' + n + ' baguettes', n: () => 40 + 10 * Math.min(20, level()), v: () => S.vendus || 0, ok: () => true },
+  { k: 'cmd', ic: '📋', t: (n) => 'Livrer ' + n + ' commandes du village', n: () => 2, v: () => S.livrees || 0, ok: () => !!(MOV.mairie && MOV.mairie.placed) },
+  { k: 'deco', ic: '🌷', t: (n) => 'Poser ' + n + ' décors', n: () => 4, v: decoN, ok: () => level() >= 3 },
+  { k: 'fleur', ic: '🏡', t: (n) => 'Embellir ' + n + ' maisons (chantier fini)', n: () => 2, v: houseUps, ok: () => (S.popMax || 0) >= 150 && !!nextHouseUp() },
+  { k: 'mis', ic: '🗺️', t: (n) => 'Aider ' + n + ' habitants des quartiers', n: () => 2, v: () => S.misDone || 0, ok: () => (S.popMax || 0) >= 60 },
+  { k: 'four', ic: '🔥', t: (n) => 'Cuire ' + n + ' fournées', n: () => 6 + Math.min(10, Math.floor(level() / 3)), v: () => S.fournees || 0, ok: () => true },
+  { k: 'fete', ic: '🎉', t: () => 'Donner une fête du village', n: () => 1, v: () => S.fetes || 0, ok: () => (S.popMax || 0) >= 60 } ];
+function dobj() { const id = today(); if (!S.dobj || S.dobj.id !== id) { const ok = DOBJ.filter((d) => d.ok()), h = [...String(id)].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0, d = ok[h % ok.length];
+    S.dobj = { id, k: d.k, n: d.n(), base: d.v(), done: false }; dirty = true; } return S.dobj; }
+function dobjInfo() { const o = dobj(), D = DOBJ.find((d) => d.k === o.k) || DOBJ[0], v = Math.max(0, Math.min(o.n, D.v() - o.base)); return { o, D, v, txt: D.ic + ' ' + D.t(o.n), prog: v + ' / ' + o.n }; }
+/* la récompense : un décor offert (rangé dans la réserve, gratuit à poser) et de la renommée */
+function dobjGift() { const lv = level(), L = Object.values(DECOS).filter((d) => !d.hide && !d.gift && !d.mon && (d.lvl || 1) <= lv && d.c > 0 && d.cat !== 'monuments'); if (!L.length) return null;
+  L.sort((a, b) => b.c - a.c); const top = L.slice(0, Math.max(6, Math.ceil(L.length / 4))); return top[Math.floor(Math.random() * top.length)]; }
+function tickDobj() { if (!S.started || VISIT.on) return; const I = dobjInfo(); if (I.o.done || I.v < I.o.n) return;
+  I.o.done = true; S.dobjN = (S.dobjN || 0) + 1; const g = dobjGift(), rn = 20 + 5 * Math.min(10, S.dobjN); S.renom = (S.renom || 0) + rn;
+  if (g) { vS(); S.rdeco[g.id] = (S.rdeco[g.id] || 0) + 1; try { addRecent('d:' + g.id); } catch (e) {} }
+  dirty = true; SFX.done(); toast('🎯 Objectif du jour réussi !', (g ? 'Décor offert : ' + g.n + ' (🏗️ Construire › Récents, gratuit). ' : '') + '+' + rn + ' ⭐ de renommée. À demain pour le prochain !'); }
+function dobjSheet() { const I = dobjInfo(), g = S.dobjN || 0;
+  openSheet('🎯 Objectif du jour', I.o.done ? 'Réussi ! Le prochain arrive demain matin.' : 'Un petit défi par jour. Récompense : un beau décor offert et de la renommée.', [
+    { t: I.txt, s: I.o.done ? '✅ Fait. Ton décor t’attend dans Construire › Récents.' : 'Où tu en es : ' + I.prog + '.', btn: I.o.done ? '✅' : 'OK', ok: true, run: closeSheet },
+    { t: '📅 Objectifs réussis : ' + g, s: 'Chaque objectif réussi rapporte un peu plus de renommée (jusqu’à +70 ⭐).', btn: 'OK', ok: true, run: closeSheet }]); }
+
+/* ---------------- le tableau du maire, au retour ---------------- */
+function bkList() { const el = $('bk-list'); if (!el) return; const L = [];
+  try { const t = tillsTotal(); if (t >= 1) L.push(['🪙', fmt(t) + ' ' + C + ' dans les caisses et les loyers', S.dog ? 'Touche le bouton 🐕 en bas à droite : Médor rapporte tout.' : 'Touche 🪙 en bas à droite pour les loyers.']); } catch (e) {}
+  try { const I = dobjInfo(); L.push(['🎯', 'Objectif du jour : ' + I.txt.replace(/^\S+ /, ''), I.o.done ? 'Déjà réussi aujourd’hui.' : 'Récompense : un décor offert. ' + I.prog + '.']); } catch (e) {}
+  try { const nm = missionsReady(); if (nm) L.push(['🗺️', nm + ' mission' + (nm > 1 ? 's' : '') + ' à valider', '📜 Quêtes › Missions.']); } catch (e) {}
+  try { const nd = S.orders.filter(canDeliver).length; if (nd) L.push(['📋', nd + ' commande' + (nd > 1 ? 's' : '') + ' prête' + (nd > 1 ? 's' : '') + ' à livrer', '📜 Quêtes › Commandes.']); } catch (e) {}
+  try { const fr = metPlaces() - metS().length; if (fr > 0) L.push(['🏛️', fr + ' place' + (fr > 1 ? 's' : '') + ' libre' + (fr > 1 ? 's' : '') + ' au conseil', 'Touche la mairie pour nommer un métier.']); else if (doleances().length) L.push(['😟', 'Une doléance à la mairie', doleances()[0][1]]); } catch (e) {}
+  try { const w = IMP.list.filter((I) => I.st === 'wait').length; if (w) L.push(['🚨', w + ' imprévu' + (w > 1 ? 's' : '') + ' en attente', 'Suis les flèches rouges au bord de l’écran.']); } catch (e) {}
+  el.innerHTML = L.slice(0, 4).map((r) => '<div class="bkl"><i>' + r[0] + '</i><div><b>' + r[1] + '</b><span>' + r[2] + '</span></div></div>').join(''); el.hidden = !L.length; }
+
+/* ---------------- les grands défis du maire, après la grande fête ---------------- */
+const houseN = () => (S.city ? S.city.items.filter((it) => it.t === 'h').length : 0);
+const DEFIS = [
+  { ic: '🏘️', t: 'Atteindre 4 000 habitants', ok: () => (S.pop || 0) >= 4000, titre: 'Maire bâtisseur' },
+  { ic: '🌷', t: 'Embellir 30 maisons', ok: () => houseUps() >= 30, titre: 'Maire jardinier' },
+  { ic: '🏛️', t: 'Réunir un conseil municipal complet (8 métiers)', ok: () => metS().length >= 8, titre: 'Maire rassembleur' },
+  { ic: '😊', t: 'Faire monter le moral du village à 85', ok: () => moral() >= 85, titre: 'Maire bien-aimé' },
+  { ic: '📋', t: 'Livrer 100 commandes du village', ok: () => (S.livrees || 0) >= 100, titre: 'Maire serviable' },
+  { ic: '🎉', t: 'Donner 15 fêtes du village', ok: () => (S.fetes || 0) >= 15, titre: 'Maire festif' },
+  { ic: '🗺️', t: 'Ouvrir tous les quartiers', ok: () => QUARTIERS.every((q) => qOpen(q)), titre: 'Maire explorateur' },
+  { ic: '✨', t: 'Donner au village 10 000 de beauté', ok: () => beauty() >= 10000, titre: 'Maire esthète' },
+  { ic: '🎯', t: 'Réussir 14 objectifs du jour', ok: () => (S.dobjN || 0) >= 14, titre: 'Maire assidu' },
+  { ic: '🏰', t: 'Atteindre 5 000 habitants', ok: () => (S.pop || 0) >= 5000, titre: 'Maire légendaire' } ];
+const defiS = () => (Array.isArray(S.defis) ? S.defis : (S.defis = []));
+const defiNext = () => DEFIS.findIndex((d, i) => defiS().indexOf(i) < 0);
+const finDone = () => !!S.finale;
+let defiT = 0;
+function tickDefis(dt) { if (!S.started || !finDone() || (defiT += dt) < 3) return; defiT = 0;
+  DEFIS.forEach((d, i) => { if (defiS().indexOf(i) >= 0 || !d.ok()) return; defiS().push(i); S.renom = (S.renom || 0) + 150; dirty = true; SFX.done();
+    toast('🏆 Grand défi réussi : ' + d.titre, d.t + ' · +150 ⭐ de renommée. ' + (defiS().length < DEFIS.length ? (DEFIS.length - defiS().length) + ' défi' + (DEFIS.length - defiS().length > 1 ? 's' : '') + ' à relever.' : 'Tous les défis sont relevés : chapeau, Monsieur le maire !')); }); }
+function defisSheet() { const opts = DEFIS.map((d, i) => { const ok = defiS().indexOf(i) >= 0; return { t: (ok ? '✅ ' : d.ic + ' ') + d.t, s: ok ? 'Titre gagné : ' + d.titre : 'Récompense : le titre « ' + d.titre + ' » et 150 ⭐.', btn: ok ? '🏆' : 'OK', ok: true, run: closeSheet }; });
+  openSheet('🏆 Les grands défis du maire', finDone() ? defiS().length + ' sur ' + DEFIS.length + ' relevés. Le village est sauvé, mais un maire ne s’arrête jamais.' : 'Ils s’ouvrent après la grande fête des 3 000 habitants et du château restauré.', opts); }
+function defiTitle() { const L = defiS(); return L.length ? DEFIS[L[L.length - 1]].titre : ''; }
+/* le texte de l'objectif éternel, en bas de l'histoire */
+function defiQuestText() { const i = defiNext(); return i < 0 ? '🏆 Tous les grands défis sont relevés. Le village est à toi, profite !' : 'Grand défi (' + (defiS().length + 1) + '/' + DEFIS.length + ') : ' + DEFIS[i].t + '.'; }
+
+/* ---------------- chaque image ---------------- */
+let finT = 0;
+function tickFin(dt) { if ((finT += dt) < 1) return; finT = 0; try { tickDobj(); } catch (e) {} try { tickDefis(1); } catch (e) {}
+  /* le bouton 🪙 : avec Médor, il annonce tout ce qu'il y a à rapporter */
+  if (S.dog && S.started) { const b = $('b-rents'); if (b) { const t = tillsTotal(), on = t >= 20 && !BUILD && !VISIT.on; if (b.hidden === on) b.hidden = !on; if (on) { $('rents-ic').textContent = '🐕'; $('rents').textContent = fmt(t); $('rents-s').textContent = TOUR.on ? 'il court…' : 'Médor'; } } } }
 
 /* ---------------- the loop ---------------- */
 const clockT = new THREE.Clock(); let lastCoins = -1, guideEl = null, hudT = 1, saveT = 0, loadT = 0, zoneId = '', zoneT = 0;
@@ -7306,7 +7424,7 @@ function step() {
     carT -= dt;
     if (carT <= 0) { carT = Math.max(5, Math.min(45, 3.5 / (D * 0.4))) * (0.7 + Math.random() * 0.6) * (S.pain > 0 ? 1 : 1.6) * (garageOpen() ? 0.7 : 1); /* le garage attire les voitures */ if (MOV.parking.placed && queue.length < 8 && Math.random() < Math.min(1, 0.3 + (S.pop || 0) / ECO.carPop)) spawnCar(); /* pas de parking, pas de voitures */ }
   }
-  tickCars(dt); try { tickVCars(dt); } catch (e) {} try { tickLife(dt); } catch (e) { if (!tickLife.err) { tickLife.err = 1; console.warn('vie des commerces', e); } } try { tickMet(dt); } catch (e) {} try { tickChap(dt); } catch (e) {} try { tickImp(dt); } catch (e) { if (!tickImp.err) { tickImp.err = 1; console.warn('imprévus', e); } } try { impDirs(); } catch (e) {} try { gobubTick(); } catch (e) {}
+  tickCars(dt); try { tickVCars(dt); } catch (e) {} try { tickLife(dt); } catch (e) { if (!tickLife.err) { tickLife.err = 1; console.warn('vie des commerces', e); } } try { tickMet(dt); } catch (e) {} try { tickChap(dt); } catch (e) {} try { tickImp(dt); } catch (e) { if (!tickImp.err) { tickImp.err = 1; console.warn('imprévus', e); } } try { impDirs(); } catch (e) {} try { gobubTick(); } catch (e) {} try { tickFin(dt); } catch (e) {}
   const serveGap = S.hired.margot && !S.tasks.margot ? 220 : 480; let worst = 0;
   for (let i = villagers.length - 1; i >= 0; i--) {
     const v = villagers[i], d = v.userData.v; d.walk += dt * 12; let moving = true;
@@ -7564,7 +7682,7 @@ function boot(loaded, hot) {
     $('home-info').textContent = 'Niveau ' + level() + ' · ' + Math.floor(S.pop || 0) + ' habitants · ' + (S.mode === 'comp' ? '🔥 Coup de feu' : '🌿 Douceur de vivre') + (S.finale ? ' · 🏆 Village de l’année' : '');
   }
   else if (loaded && loaded.rid && loaded.rid !== RID) { $('home-warn').textContent = 'Le jeu a changé : nouvelles règles, nouvelle économie. Tous les villages repartent de zéro.'; $('home-warn').hidden = false; }
-  if (location.hash === '#debug') window.__pf = { get S() { return S; }, set S(v) { S = v; }, player, goTo, travel, tap, level, ups, buyUp, stationGo, findPath, solids, rects, GLB, renderer, cam, scene, get zoom() { return zoom; }, set zoom(v) { zoom = v; resize(); }, get quality() { return quality; }, startRaid, spawnCar, tapMairie, tapMill, tapOven, tapShop, harvest, stockBread, deliver, queue, villagers, crew, conseilSheet, gobubTick, get P() { return P; }, metNommer, metCost, metOk, farmOn, superOpen, popTarget, missionsSheet, upList: () => { try { return ups().map((u) => u.t); } catch (e) { return String(e); } }, setFast: (v) => { fast = v; } };
+  if (location.hash === '#debug') window.__pf = { get S() { return S; }, set S(v) { S = v; }, player, goTo, travel, tap, level, ups, buyUp, stationGo, findPath, solids, rects, GLB, renderer, cam, scene, get zoom() { return zoom; }, set zoom(v) { zoom = v; resize(); }, get quality() { return quality; }, startRaid, spawnCar, tapMairie, tapMill, tapOven, tapShop, harvest, stockBread, deliver, queue, villagers, crew, conseilSheet, gobubTick, medorTour, dobjInfo, dobjSheet, tillsTotal, defisSheet, bkList, showOffline, get TOUR() { return TOUR; }, dog, get P() { return P; }, metNommer, metCost, metOk, farmOn, superOpen, popTarget, missionsSheet, upList: () => { try { return ups().map((u) => u.t); } catch (e) { return String(e); } }, setFast: (v) => { fast = v; } };
   Object.keys(crew).forEach((k) => { crew[k].visible = !!S.hired[k]; }); if (S.inesBag > 0) { crew.ines.userData.bag = S.inesBag; S.inesBag = 0; }
   try { cityBoot(); } catch (e) { showErr('village', e); }
   try { ambBoot(); } catch (e) { showErr('ambiance', e); }
