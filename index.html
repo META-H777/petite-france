@@ -555,7 +555,7 @@ function fresh() {
     plots: Array.from({ length: PLOTS }, (_, i) => ({ s: i < 4 ? 'ripe' : 'empty', end: 0 })), unlocked: 4,
     lv: { mill: 1, oven: 1, shop: 1, fence: 0, mk: 0, seed: 1, team: 1, hen: 0, cow: 0, sheep: 0, cake: 0, bq: 0 }, dog: false, bike: false, eggs: 0, wool: 0, cake: 0, carryC: 0, cakeJob: null, pull: 0, bqJob: null, btill: 0,
     pen: { hen: { n: 0, t: 0 }, cow: { n: 0, t: 0 }, sheep: { n: 0, t: 0 } }, carry: 0, posees: 0, vcarry: [], stall: [], mtill: 0, gun: 0,
-    garden: Array.from({ length: 6 }, () => ({ s: 'empty', end: 0, pr: 0 })), orders: [], orderAt: 0, livrees: 0, cst: 0, cbuild: 0, gate: 0, freq: 60, over: false, lost: 0, chased: 0, raids: 0, mill: null, oven: null,
+    garden: Array.from({ length: 6 }, () => ({ s: 'empty', end: 0, pr: 0 })), orders: [], orderAt: 0, livrees: 0, cst: 0, cbuild: 0, gate: 0, gst: 0, gbuild: 0, freq: 60, over: false, lost: 0, chased: 0, raids: 0, mill: null, oven: null,
     hired: { leo: false, jules: false, ines: false, margot: false, paul: false, lucie: false, camille: false }, tasks: {},
     q: 0, qv: 13, rid: RID, boostUntil: 0, pass: false, trialUntil: 0, trialUsed: false, starter: false, caisseUntil: 0, flyersUntil: 0, donors: 0, lastSeen: 0, croissants: 0,
     mode: 'chill', day: { id: '', basket: false, done: [], letter: 0 }, travels: 0, px: 0, pz: 0 };
@@ -848,7 +848,7 @@ function groundPart(xa, xb) { const w = xb - xa, G = new THREE.PlaneGeometry(w, 
   const gm = new THREE.Mesh(G, ambPatch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'tint')); gm.receiveShadow = true; gm.userData.dyn = true; scene.add(gm); }
 groundPart(-230, RIVER.x0); groundPart(RIVER.x1, 230);
 // far hills all around, to close the world
-[[-150, -60, 22], [-145, 50, 18], [120, -50, 24], [125, 55, 20], [-40, -160, 26], [40, -165, 28], [0, 135, 24], [-70, 138, 20], [70, 138, 22]].forEach((h, i) => { const m = mesh(new THREE.IcosahedronGeometry(h[2], 2), i % 2 ? '#86B454' : '#93BF5E', h[0], -h[2] * 0.55, h[1], scene, { noShadow: true }); m.scale.y = 0.5; m.castShadow = false; });
+/* remplacées le 04/12/2026 par le vrai paysage de 2b-horizon.js */ [].forEach((h, i) => { const m = mesh(new THREE.IcosahedronGeometry(h[2], 2), i % 2 ? '#86B454' : '#93BF5E', h[0], -h[2] * 0.55, h[1], scene, { noShadow: true }); m.scale.y = 0.5; m.castShadow = false; });
 // the road
 // the road: a dirt track in the campagne, Paris cobblestones from the bridge on
 function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -1380,6 +1380,7 @@ RELIEF.forEach((f) => { const ST = ['#CFC3A8', '#C4B79B', '#D8CDB6'];
 /* arbres retirés le 18/11/2026 : toute la carte se bâtit, la forêt est au-delà des limites */
 
 /* ---- the forest all around the village: dense, dark, impenetrable; the world ends where it begins ---- */
+const FOREST = []; /* les arbres de la forêt, pour y ouvrir l'avenue de la gare (2d-gare.js) */
 { let fs = 11; const fr2 = () => (fs = (fs * 16807) % 2147483647) / 2147483647;
   const outY = (x, z) => { const out = Math.max(0, Math.max(BX0 - 8 - x, x - BX1 - 8, BZ0 - 8 - z, z - BZ1 - 8)), rv = Math.min(1, Math.max(0, (Math.abs(x - RMID) - 3) / 10)); return -0.02 + reliefY(x, z) + rv * (-out * 0.02 + (out > 0 ? Math.sin(x * 0.2) * Math.cos(z * 0.17) * Math.min(4, out * 0.25) : 0)); };
   const T = [], DEPTH = 30;
@@ -1395,7 +1396,7 @@ RELIEF.forEach((f) => { const ST = ['#CFC3A8', '#C4B79B', '#D8CDB6'];
   const inst = (geo, mat, list, per, setter) => { const n = list.length * per, leafA = new Float32Array(n), m = new THREE.InstancedMesh(geo, mat, n); let k = 0;
     list.forEach((t) => { for (let j = 0; j < per; j++) { setter(t, j); m.setMatrixAt(k, M); m.setColorAt(k, col); leafA[k] = 0.05 + 0.95 * ((t[4] * 7.31 + j * 0.37) % 1); k++; } });
     geo.setAttribute('aLeaf', new THREE.InstancedBufferAttribute(leafA, 1)); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    m.castShadow = !TOUCH; m.receiveShadow = true; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); return m; };
+    m.castShadow = !TOUCH; m.receiveShadow = true; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); FOREST.push({ m, list, per }); return m; };
   const leafMat = ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'leaf leafattr nosnow');
   const trunkMat = new THREE.MeshLambertMaterial({ color: '#5E4630' }), pineMat = ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'nosnow'); /* les résineux restent verts toute l'année */
   // deciduous: a trunk and two or three blobs of leaves, bigger the deeper in the wood
@@ -1416,6 +1417,342 @@ RELIEF.forEach((f) => { const ST = ['#CFC3A8', '#C4B79B', '#D8CDB6'];
   window.__forestN = N; }
 HOUSES.forEach((h) => { h.userData.keep = true; });
 mergeStatic();
+
+/* ================= LE PAYSAGE AU-DELÀ DE LA FORÊT (Romain, 04/12/2026 : « derrière la forêt, c'est le néant ») =================
+   Une campagne française qui s'efface dans la brume : collines, champs en patchwork bordés de haies, bosquets,
+   hameaux avec leur clocher. La vallée de la rivière et la grand-route restent ouvertes et filent vers l'horizon.
+   Tout est en quelques gros maillages (un sol, des arbres et des maisons « instanciés ») : presque rien à dessiner pour le téléphone. */
+const HZ = { x0: -340, x1: 300, z0: -330, z1: 300, step: 5, e0: 33 };
+/* la voie ferrée (Romain, 04/12/2026) : elle longe le village au sud, à 42 m de la lisière, sort d'un tunnel à l'ouest et rentre dans un autre à l'est,
+   et passe la rivière sur un viaduc de pierre. y = hauteur des rails. */
+const RAIL = { z: BZ1 + 42, x0: -185, x1: 150, y: 6.2 };
+/* la gare (Romain, 04/12/2026) : le dernier chantier, après la grande fête. x = milieu du quai ; on = le train s'y arrête */
+const GARE = { x: 12, on: false };
+let HZY = null; // la hauteur du paysage, pour poser la gare, la voie et le train
+{ let hs = 77; const hr = () => (hs = (hs * 16807) % 2147483647) / 2147483647;
+  const h2 = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+    return (h2(i, j) * (1 - u) + h2(i + 1, j) * u) * (1 - v) + (h2(i, j + 1) * (1 - u) + h2(i + 1, j + 1) * u) * v; };
+  const fbm = (x, z) => vn(x, z) * 0.55 + vn(x * 2.1 + 5.2, z * 2.1 - 1.3) * 0.3 + vn(x * 4.3 - 2.7, z * 4.3 + 7.1) * 0.15;
+  const edge = (x, z) => Math.max(BX0 - x, x - BX1, BZ0 - z, z - BZ1);
+  // le sol tel que 2-monde.js le dessine déjà au-delà des limites (même formule) : le paysage se pose dessus, sans marche
+  const g0 = (x, z) => { const out = Math.max(0, Math.max(BX0 - 8 - x, x - BX1 - 8, BZ0 - 8 - z, z - BZ1 - 8)), rv = Math.min(1, Math.max(0, (Math.abs(x - RMID) - 3) / 10));
+    return -0.02 + reliefY(x, z) + rv * (-out * 0.02 + (out > 0 ? Math.sin(x * 0.2) * Math.cos(z * 0.17) * Math.min(4, out * 0.25) : 0)); };
+  const ss = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+  // la vallée : la rivière (nord et sud) et la grand-route (est et ouest) gardent leur passage jusqu'à l'horizon
+  const valley = (x, z) => { let v = 1; if (z < BZ0 || z > BZ1) v = Math.min(v, ss(6, 46, Math.abs(x - RMID))); if (x < BX0 || x > BX1) v = Math.min(v, ss(7.5, 40, Math.abs(z))); return v; };
+  const hole = (x, z) => ((z < BZ0 + 4 || z > BZ1 - 4) && Math.abs(x - RMID) < 6) || ((x < BX0 + 4 || x > BX1 - 4) && Math.abs(z) < 7.5);
+  const rise = (x, z) => { const e = edge(x, z); if (e < HZ.e0) return 0; const k = ss(HZ.e0, HZ.e0 + 70, e);
+    return valley(x, z) * (k * (1.5 + 11 * vn(x * 0.0085, z * 0.0085) + 4 * vn(x * 0.021 + 3.1, z * 0.021 - 7.7)) + 9 * ss(90, 240, e)); };
+  const bump = (x, z) => { const dz = z - RAIL.z, a = x - (RAIL.x0 - 24), b = x - (RAIL.x1 + 24); return 18 * (Math.exp(-a * a / 968 - dz * dz / 1352) + Math.exp(-b * b / 968 - dz * dz / 1352)); };
+  const railW = (x, z) => (x < RAIL.x0 - 6 || x > RAIL.x1 + 6) ? 0 : (1 - ss(5, 24, Math.abs(z - RAIL.z))) * ss(6, 22, Math.abs(x - RMID));
+  const HY = (x, z) => { const h = g0(x, z) + 0.12 + rise(x, z) + bump(x, z), w = railW(x, z); return h + (RAIL.y - 0.3 - h) * w; };
+  const nearRail = (x, z) => Math.abs(z - RAIL.z) < 9 && x > RAIL.x0 - 6 && x < RAIL.x1 + 6;
+  window.__hzY = HZY = HY;
+  // les parcelles : une grille inclinée, chaque case tirée parmi les cultures de la région ; des haies sur les bords
+  // parcelles alignées sur la grille du village (bords nets), 30 × 20 m, décalées d'un rang à l'autre
+  const fieldOf = (x, z) => { const j = Math.floor(z / 20), ox = ((j % 3) + 3) % 3 * 10, i = Math.floor((x + ox) / 30), u = (x + ox) - i * 30, w = z - j * 20;
+    return { i, j, du: Math.min(u, 30 - u), dw: Math.min(w, 20 - w) }; };
+  const CROPS = ['#93B957', '#82AB4C', '#A3C462', '#D4BC63', '#E0C878', '#8AB451', '#B79B68', '#BFC870', '#74A247', '#9DBD5A'];
+  const isWood = (x, z) => fbm(x * 0.02 + 3.3, z * 0.02 - 8.1) > 0.62 || (edge(x, z) < HZ.e0 + 14 && h2(Math.floor(x / 9), Math.floor(z / 9)) < 0.35);
+  const P = [], C = [], c = new THREE.Color(), hedge = new THREE.Color('#4E7A36'), meadow = new THREE.Color('#86B454'), woodF = new THREE.Color('#4B7A38');
+  const colAt = (x, z) => { const e = edge(x, z), f = fieldOf(x, z), v = valley(x, z);
+    if (v < 0.35 || e < HZ.e0 + 4) c.copy(meadow); else if (isWood(x, z)) c.copy(woodF);
+     else c.set(CROPS[Math.floor(h2(f.i, f.j) * CROPS.length)]);
+    const n = fbm(x * 0.05, z * 0.05) - 0.5; c.offsetHSL(n * 0.02, 0, n * 0.06 + Math.min(0.05, rise(x, z) * 0.002)); return c; };
+  const S = HZ.step, NRM = (x, z) => { const d = 1.5, hx = HY(x + d, z) - HY(x - d, z), hz = HY(x, z + d) - HY(x, z - d); return V0.set(-hx, 2 * d, -hz).normalize(); }, V0 = new THREE.Vector3(), N = [];
+  for (let x = HZ.x0; x < HZ.x1; x += S) for (let z = HZ.z0; z < HZ.z1; z += S) {
+    const cx = x + S / 2, cz = z + S / 2; if (edge(cx, cz) < HZ.e0 - 1) continue; if (hole(cx, cz)) continue;
+    const q = [[x, z], [x, z + S], [x + S, z + S], [x + S, z]].map((p) => [p[0], HY(p[0], p[1]), p[1]]);
+    colAt(cx, cz); [q[0], q[1], q[2], q[0], q[2], q[3]].forEach((p) => { P.push(p[0], p[1], p[2]); C.push(c.r, c.g, c.b); const n = NRM(p[0], p[2]); N.push(n.x, n.y, n.z); }); }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  const gm = new THREE.Mesh(G, ambPatch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'tint')); gm.receiveShadow = false; gm.castShadow = false; gm.userData.dyn = true; gm.raycast = () => {}; scene.add(gm);
+  // les arbres : bosquets, lisière qui prolonge la forêt, arbres isolés dans les haies
+  const T = [];
+  for (let k = 0; k < 26000 && T.length < 4200; k++) { const x = HZ.x0 + hr() * (HZ.x1 - HZ.x0), z = HZ.z0 + hr() * (HZ.z1 - HZ.z0), e = edge(x, z);
+    if (e < HZ.e0 - 4 || hole(x, z) || valley(x, z) < 0.3) continue; const f = fieldOf(x, z), wood = isWood(x, z), inHedge = f.du < 2.2 || f.dw < 2.2;
+    if (nearRail(x, z) || !((wood && hr() < 0.55) || (e < HZ.e0 + 10 && hr() < 0.7))) continue; T.push([x, z, hr(), hr(), 1]); }
+  // les haies du bocage : des rangées de buissons sur une partie des bords de champs, plus serrées près du village
+  const HG = [];
+  for (let j = Math.floor(HZ.z0 / 20); j <= Math.floor(HZ.z1 / 20); j++) { const ox = ((j % 3) + 3) % 3 * 10;
+    for (let i = Math.floor((HZ.x0 + ox) / 30); i <= Math.floor((HZ.x1 + ox) / 30); i++) { const x0 = i * 30 - ox, z0 = j * 20;
+      [[x0, z0, x0 + 30, z0], [x0, z0, x0, z0 + 20]].forEach((sg, k) => { if (h2(i * 3 + k, j * 7 - k) > 0.55) return;
+        const L = Math.hypot(sg[2] - sg[0], sg[3] - sg[1]); for (let d = 0.8; d < L; d += 1.7) { const x = sg[0] + (sg[2] - sg[0]) * d / L, z = sg[1] + (sg[3] - sg[1]) * d / L, e = edge(x, z);
+          if (e < HZ.e0 + 2 || e > 170 || nearRail(x, z) || hole(x, z) || valley(x, z) < 0.4 || isWood(x, z)) continue; HG.push([x + (hr() - 0.5) * 0.5, z + (hr() - 0.5) * 0.5, hr(), hr()]); } }); } }
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), E = new THREE.Euler();
+  const GR = ['#3E6B33', '#4B7A38', '#557F3B', '#355F2E', '#5E8A40', '#2F5629'].map((s) => new THREE.Color(s));
+  { const geo = new THREE.IcosahedronGeometry(1, 1), n = T.length, la = new Float32Array(n), m = new THREE.InstancedMesh(geo, ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'leaf leafattr nosnow'), n);
+    T.forEach((t, k) => { const s = (1.5 + t[2] * 1.1) * t[4]; M.compose(V.set(t[0], HY(t[0], t[1]) + s * 0.8, t[1]), Q.setFromEuler(E.set(t[3] * 3, t[2] * 3, 0)), Sc.set(s, s * 0.95, s)); m.setMatrixAt(k, M);
+      m.setColorAt(k, c.copy(GR[Math.floor(t[3] * 6)])); la[k] = 0.05 + 0.95 * ((t[2] * 7.31) % 1); });
+    geo.setAttribute('aLeaf', new THREE.InstancedBufferAttribute(la, 1)); m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
+  { const geo = new THREE.IcosahedronGeometry(1, 0), n = HG.length, la = new Float32Array(n), m = new THREE.InstancedMesh(geo, ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'leaf leafattr nosnow'), n);
+    HG.forEach((t, k) => { const s = 0.85 + t[2] * 0.5; M.compose(V.set(t[0], HY(t[0], t[1]) + s * 0.55, t[1]), Q.setFromEuler(E.set(t[3] * 3, t[2] * 3, 0)), Sc.set(s * 1.1, s * 0.85, s * 1.1)); m.setMatrixAt(k, M);
+      m.setColorAt(k, c.copy(GR[Math.floor(t[3] * 3) + 1])); la[k] = 0.05 + 0.95 * ((t[3] * 5.17) % 1); });
+    geo.setAttribute('aLeaf', new THREE.InstancedBufferAttribute(la, 1)); m.castShadow = false; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
+  { const cones = T.filter((t) => t[3] < 0.18 && t[4] === 1), geo = new THREE.ConeGeometry(1, 1, 6).translate(0, 0.5, 0), m = new THREE.InstancedMesh(geo, ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'nosnow'), cones.length);
+    cones.forEach((t, k) => { const s = 1 + t[2] * 0.8; M.compose(V.set(t[0] + 1.2, HY(t[0] + 1.2, t[1]), t[1] - 0.8), Q.identity(), Sc.set(s * 1.4, s * 5.2, s * 1.4)); m.setMatrixAt(k, M); m.setColorAt(k, c.copy(GR[t[2] < 0.5 ? 5 : 3])); });
+    m.castShadow = false; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
+  // les hameaux : des maisons crème aux toits de tuiles ou d'ardoise, serrées autour de leur église
+  const HAM = [[-175, -150, 9], [-205, 40, 7], [150, -140, 8], [185, 165, 10], [-60, -205, 6], [60, 190, 8], [-150, 170, 7], [130, 20, 6]];
+  const walls = [], roofs = [], WALL = ['#EFE4CC', '#E8DABA', '#F3EBDA', '#E2D2B0'], ROOF = ['#B9634A', '#C8704F', '#A9583F', '#5B6B85', '#6A6F7A'];
+  HAM.forEach(([hx, hz, n], hk) => { for (let k = 0; k < n; k++) { const a = hr() * 6.28, r = 4 + hr() * 14, x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r;
+    if (hole(x, z) || nearRail(x, z) || edge(x, z) < HZ.e0 + 6) continue; const w = 4 + hr() * 3, d = 3.5 + hr() * 2, h = 3 + hr() * 1.6, ry = (hk * 0.7 + (hr() < 0.5 ? 0 : Math.PI / 2)) + (hr() - 0.5) * 0.3;
+    walls.push([x, z, w, h, d, ry, WALL[Math.floor(hr() * 4)]]); roofs.push([x, z, w + 0.4, 1.6 + hr() * 0.6, d + 0.5, ry, h, ROOF[hk % 2 ? 3 + Math.floor(hr() * 2) : Math.floor(hr() * 3)]]); } });
+  { const bg = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), m = new THREE.InstancedMesh(bg, ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'tint'), walls.length);
+    walls.forEach((w, k) => { M.compose(V.set(w[0], HY(w[0], w[1]) - 0.4, w[1]), Q.setFromEuler(E.set(0, w[5], 0)), Sc.set(w[2], w[3] + 0.4, w[4])); m.setMatrixAt(k, M); m.setColorAt(k, c.set(w[6])); });
+    m.castShadow = false; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
+  { const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, -0.5, -0.5, 0, 0.5, 0, 1, 0.5, -0.5, 0, -0.5, 0, 1, 0.5, 0, 1, -0.5, 0.5, 0, 0.5, 0.5, 0, -0.5, 0, 1, -0.5, 0.5, 0, 0.5, 0, 1, -0.5, 0, 1, 0.5, -0.5, 0, 0.5, 0.5, 0, 0.5, 0, 1, 0.5, 0.5, 0, -0.5, -0.5, 0, -0.5, 0, 1, -0.5], 3)); rg.computeVertexNormals();
+    const m = new THREE.InstancedMesh(rg, ambPatch(new THREE.MeshLambertMaterial({ flatShading: true, side: THREE.DoubleSide }), 'tint'), roofs.length);
+    roofs.forEach((r, k) => { M.compose(V.set(r[0], HY(r[0], r[1]) + r[6], r[1]), Q.setFromEuler(E.set(0, r[5], 0)), Sc.set(r[2], r[3], r[4])); m.setMatrixAt(k, M); m.setColorAt(k, c.set(r[7])); });
+    m.castShadow = false; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
+  // l'église de chaque hameau : une nef, un clocher, une flèche d'ardoise
+  const mat = (col) => ambPatch(new THREE.MeshLambertMaterial({ color: col, flatShading: true }), 'tint');
+  const stone = mat('#E3D6BC'), slate = mat('#5B6B85');
+  HAM.forEach(([hx, hz], hk) => { if (hk % 3 === 2) return; const y = HY(hx, hz), g = new THREE.Group(); g.position.set(hx, y - 0.3, hz); g.rotation.y = hk * 0.9; g.userData.dyn = true; scene.add(g);
+    const nef = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 11).translate(0, 2.5, 0), stone); g.add(nef);
+    const toit = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.6, 4, 1).rotateY(Math.PI / 4).scale(0.85, 1, 1.9).translate(0, 6.2, 0), slate); g.add(toit);
+    const tour = new THREE.Mesh(new THREE.BoxGeometry(3.2, 10, 3.2).translate(0, 5, -6.2), stone); g.add(tour);
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(2.4, 7, 8).translate(0, 13.5, -6.2), slate); g.add(fl);
+    g.traverse((o) => { o.castShadow = false; o.raycast = () => {}; }); });
+  window.__hz = { quads: P.length / 18, trees: T.length, hedges: HG.length, houses: walls.length };
+}
+
+/* ================= LA VOIE FERRÉE ET LE TRAIN QUI PASSE (Romain, 04/12/2026) =================
+   Une ligne de campagne au sud du village : ballast, traverses, deux rails, un viaduc de pierre sur la rivière, un tunnel à chaque bout.
+   De temps en temps, jamais au même rythme, un petit train à vapeur sort d'un tunnel, siffle, traverse le paysage et rentre dans l'autre. */
+const TRAIN = { on: false, x: 0, dir: 1, wait: 30 + Math.random() * 40, speed: 12, cars: [], smoke: [], whistled: 0, group: null };
+{ const RY = RAIL.y, RZ = RAIL.z, X0 = RAIL.x0 - 12, X1 = RAIL.x1 + 12, PW = RAIL.x0 - 5.2, PE = RAIL.x1 + 5.2, L = X1 - X0, XM = (X0 + X1) / 2;
+  const noPick = (o) => o.traverse((m) => { m.raycast = () => {}; });
+  // la plateforme : ballast, traverses, rails
+  const ballast = box(L, 0.55, 3.4, '#A79D8B', XM, RY - 0.62, RZ); ballast.castShadow = false; noPick(ballast);
+  { const n = Math.floor(L / 0.75), geo = new THREE.BoxGeometry(0.26, 0.12, 2.5), m = new THREE.InstancedMesh(geo, mat('#6B4E35'), n), M = new THREE.Matrix4();
+    for (let k = 0; k < n; k++) { M.makeTranslation(X0 + 0.4 + k * 0.75, RY - 0.03, RZ); m.setMatrixAt(k, M); } m.receiveShadow = true; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
+  [-0.72, 0.72].forEach((dz) => { const r = mesh(new THREE.BoxGeometry(L, 0.14, 0.1), '#8C8E94', XM, RY + 0.1, RZ + dz); r.castShadow = false; noPick(r); });
+  // le viaduc : un mur de pierre percé d'arches, sur la vallée de la rivière
+  { const W = 50, H0 = -3, H1 = RY - 0.35, n = 9, pitch = W / n, open = pitch - 1.9, sh = new THREE.Shape();
+    // un seul contour (les arches sont des encoches du bas) : des « trous » qui touchent le bord cassent la triangulation
+    sh.moveTo(-W / 2, H0);
+    for (let k = 0; k < n; k++) { const cx = -W / 2 + pitch * (k + 0.5), r = open / 2, top = H1 - 0.6 - r;
+      sh.lineTo(cx - r, H0); sh.lineTo(cx - r, top); sh.absarc(cx, top, r, Math.PI, 0, true); sh.lineTo(cx + r, H0); }
+    sh.lineTo(W / 2, H0); sh.lineTo(W / 2, H1); sh.lineTo(-W / 2, H1); sh.lineTo(-W / 2, H0);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 3.6, bevelEnabled: false }); g.translate(0, 0, -1.8);
+    const v = mesh(g, '#D8CBB0', RMID, 0, RZ); v.userData.dyn = true; noPick(v);
+    [-1.9, 1.9].forEach((dz) => { const p = box(W + 1, 0.55, 0.3, '#CFC3A8', RMID, H1 - 0.05, RZ + dz); p.userData.dyn = true; noPick(p); }); }
+  // les deux têtes de tunnel, en pierre, avec leur gueule sombre
+  const portal = (x, face) => { const sh = new THREE.Shape(), w = 10, h = 9.5, r = 2.5, sp = RY + 3.2 - (RY - 0.9); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(w / 2, h); sh.lineTo(-w / 2, h); sh.lineTo(-w / 2, 0);
+    const arch = () => { const p = new THREE.Shape(); p.moveTo(-r, 0.01); p.lineTo(r, 0.01); p.lineTo(r, sp); p.absarc(0, sp, r, 0, Math.PI, false); p.lineTo(-r, 0.01); return p; };
+    sh.holes.push(arch());
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false }); g.translate(0, 0, -1.2); g.rotateY(face > 0 ? Math.PI / 2 : -Math.PI / 2); // la face avant est à x, le corps derrière
+    const p = mesh(g, '#CBBE9F', x, RY - 0.9, RZ); p.userData.dyn = true; noPick(p);
+    const cap = box(1.6, 0.6, 10.8, '#B9AC8E', x - face * 0.6, RY - 0.9 + 9.5, RZ); cap.userData.dyn = true; noPick(cap);
+    const dg = new THREE.ShapeGeometry(arch()); dg.rotateY(face > 0 ? Math.PI / 2 : -Math.PI / 2);
+    const dark = mesh(dg, new THREE.MeshBasicMaterial({ color: '#15130f' }), x - face * 0.15, RY - 0.9, RZ); dark.castShadow = false; dark.receiveShadow = false; dark.userData.dyn = true; noPick(dark); };
+  portal(PW, 1); portal(PE, -1);
+  // le train : une locomotive à vapeur verte aux roues rouges, son tender, trois voitures vert et crème
+  const G = new THREE.Group(); G.visible = false; G.userData.dyn = true; scene.add(G); TRAIN.group = G;
+  const part = (geo, col, x, y, z, p) => { const m = mesh(geo, col, x, y, z, p); return m; };
+  const wheels = [];
+  const wheel = (p, x, z, r, col) => { const w = part(new THREE.CylinderGeometry(r, r, 0.18, 14).rotateX(Math.PI / 2), col, x, r + 0.05, z, p); wheels.push([w, r]); };
+  const car = (len, build) => { const g = new THREE.Group(); G.add(g); build(g); TRAIN.cars.push({ g, len }); return g; };
+  car(9.6, (g) => { // la locomotive, tournée vers +x
+    box(9.4, 0.45, 2.1, '#2B2535', 0, 0.95, 0, g);
+    part(new THREE.CylinderGeometry(0.95, 0.95, 5.2, 16).rotateZ(Math.PI / 2), '#2F5A3C', 1.4, 2.35, 0, g);
+    part(new THREE.CylinderGeometry(1.0, 1.0, 0.9, 16).rotateZ(Math.PI / 2), '#2B2535', 4.3, 2.35, 0, g);
+    [-0.2, 1.4, 3.0].forEach((x) => part(new THREE.CylinderGeometry(0.98, 0.98, 0.14, 16).rotateZ(Math.PI / 2), '#C9A54E', x, 2.35, 0, g));
+    cyl(0.28, 0.36, 1.15, '#2B2535', 4.25, 3.15, 0, g, 10); cyl(0.42, 0.3, 0.25, '#2B2535', 4.25, 4.25, 0, g, 10);
+    part(new THREE.SphereGeometry(0.45, 12, 8), '#C9A54E', 2.0, 3.25, 0, g);
+    box(2.5, 2.4, 2.3, '#2F5A3C', -2.6, 1.2, 0, g); box(2.9, 0.22, 2.6, '#2B2535', -2.6, 3.6, 0, g);
+    [-0.7, 0.7].forEach((z) => box(0.06, 0.8, 0.7, '#F3E6B0', -1.9, 2.4, z * 1.66, g));
+    box(0.5, 0.35, 0.3, '#F3E6B0', 4.85, 2.9, 0, g); box(0.3, 0.25, 2.3, '#B33A3A', 4.8, 1.0, 0, g);
+    [-1.0, 1.0].forEach((z) => { [-0.6, 1.1, 2.8].forEach((x) => wheel(g, x, z, 0.78, '#B33A3A')); wheel(g, 4.0, z, 0.45, '#B33A3A'); wheel(g, -3.3, z, 0.5, '#B33A3A');
+      box(4.2, 0.12, 0.08, '#C9C2B8', 1.1, 0.75, z * 1.12, g); }); });
+  car(4.6, (g) => { box(4.4, 0.4, 2.1, '#2B2535', 0, 0.85, 0, g); box(4.2, 1.7, 2.3, '#2F5A3C', 0, 1.25, 0, g); box(3.8, 0.4, 2.0, '#1E1C22', 0, 2.95, 0, g);
+    [-1.0, 1.0].forEach((z) => [-1.3, 1.3].forEach((x) => wheel(g, x, z, 0.5, '#2B2535'))); });
+  for (let k = 0; k < 3; k++) car(9.4, (g) => { box(9.2, 0.35, 2.1, '#2B2535', 0, 0.85, 0, g); box(9.0, 1.1, 2.5, '#2F5A3C', 0, 1.2, 0, g); box(9.0, 1.15, 2.5, '#EFE4CC', 0, 2.3, 0, g);
+    box(9.2, 0.45, 2.7, '#6A6F7A', 0, 3.45, 0, g);
+    for (let w = 0; w < 6; w++) [-1.27, 1.27].forEach((z) => box(0.95, 0.65, 0.04, '#3E4A5A', -3.6 + w * 1.45, 2.55, z, g));
+    [-1.0, 1.0].forEach((z) => [-3.4, -2.4, 2.4, 3.4].forEach((x) => wheel(g, x, z, 0.45, '#2B2535'))); });
+  /* pour le téléphone : chaque voiture fond ses pièces en un maillage par couleur (une centaine d'appels de dessin en moins) ; seules les roues de la locomotive tournent */
+  { const spin = new Set(wheels.filter(([w]) => w.parent === TRAIN.cars[0].g).map(([w]) => w));
+    TRAIN.cars.forEach((c) => { const by = new Map(), gone = []; c.g.children.forEach((m) => { if (!m.isMesh || spin.has(m)) return; m.updateMatrix(); let L = by.get(m.material); if (!L) by.set(m.material, L = []);
+        const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrix); L.push(g); gone.push(m); });
+      gone.forEach((m) => c.g.remove(m));
+      by.forEach((L, mt) => { const n = L.reduce((a, g) => a + g.attributes.position.array.length, 0), P = new Float32Array(n), N = new Float32Array(n); let k = 0;
+        L.forEach((g) => { P.set(g.attributes.position.array, k); N.set(g.attributes.normal.array, k); k += g.attributes.position.array.length; g.dispose(); });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.computeBoundingSphere();
+        const me = new THREE.Mesh(g, mt); me.castShadow = true; me.receiveShadow = true; c.g.add(me); }); });
+    for (let i = wheels.length - 1; i >= 0; i--) if (!spin.has(wheels[i][0])) wheels.splice(i, 1); }
+  G.traverse((o) => { o.userData.dyn = true; o.raycast = () => {}; });
+  // la fumée : quelques bouffées qui montent et s'effacent
+  const smat = new THREE.MeshLambertMaterial({ color: '#F4F1EA', transparent: true, opacity: 0.8, depthWrite: false });
+  for (let k = 0; k < 16; k++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 1), smat.clone()); s.visible = false; s.castShadow = false; s.userData.dyn = true; s.raycast = () => {}; scene.add(s); TRAIN.smoke.push({ m: s, t: 9 }); }
+  let puffT = 0, puffK = 0, last = performance.now();
+  const whistle = () => { try { if (typeof snd === 'function') { snd(784, 0.55, 'triangle', 0.045, 0.98); snd(988, 0.55, 'triangle', 0.03, 0.98); snd(784, 0.9, 'triangle', 0.045, 0.97, 0.7); snd(988, 0.9, 'triangle', 0.03, 0.97, 0.7); } } catch (e) {} };
+  const start = (dir) => { TRAIN.dir = dir || (Math.random() < 0.5 ? 1 : -1); TRAIN.x = TRAIN.dir > 0 ? X0 - 6 : X1 + 6; TRAIN.v = TRAIN.speed; TRAIN.stop = GARE.on ? { x: GARE.x + TRAIN.dir * 22.7, t: 0, done: 0 } : null; TRAIN.on = true; TRAIN.whistled = 0; G.visible = true; G.rotation.y = TRAIN.dir > 0 ? 0 : Math.PI; };
+  const tick = () => { const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000); last = t; requestAnimationFrame(tick);
+    if (!TRAIN.on) { TRAIN.wait -= dt; if (TRAIN.wait <= 0) start(); }
+    else { const st = TRAIN.stop; let v = TRAIN.v || 0; // la gare : il freine, s'arrête le long du quai, puis repart
+      if (st && !st.done) { const d = (st.x - TRAIN.x) * TRAIN.dir;
+        if (st.t > 0) { v = 0; st.t -= dt; if (st.t <= 0) { st.done = 1; whistle(); } }
+        else if (d <= 0.05) { v = 0; st.t = 16; try { if (TRAIN.onStop) TRAIN.onStop(); } catch (e) {} }
+        else v = Math.min(TRAIN.speed, Math.sqrt(3 * d) + 0.3, v + 2 * dt); }
+      else v = Math.min(TRAIN.speed, v + 1.2 * dt);
+      TRAIN.v = v; TRAIN.x += TRAIN.dir * v * dt; const len = TRAIN.cars.reduce((a, c) => a + c.len + 0.6, 0);
+      let off = 0; TRAIN.cars.forEach((c) => { const cx = TRAIN.x - TRAIN.dir * (off + c.len / 2); off += c.len + 0.6; c.g.position.set(TRAIN.dir * (cx - TRAIN.x), RY + 0.05, 0);
+        c.g.visible = cx + c.len / 2 > PW - 1 && cx - c.len / 2 < PE + 1; });
+      G.position.set(TRAIN.x, 0, RZ);
+      wheels.forEach(([w, r]) => { w.rotation.z -= v * dt / r; });
+      const head = TRAIN.x, out = head > PW && head < PE;
+      if (out && !TRAIN.whistled) { TRAIN.whistled = 1; whistle(); }
+      if (out && (puffT -= dt) <= 0) { puffT = v > 2 ? 0.22 : 0.9; const s = TRAIN.smoke[puffK++ % TRAIN.smoke.length]; s.t = 0; s.m.visible = true; s.m.position.set(head - TRAIN.dir * (TRAIN.cars[0].len / 2 - 4.25), RY + 4.6, RZ); }
+      if (TRAIN.dir > 0 ? TRAIN.x - len > X1 + 4 : TRAIN.x + len < X0 - 4) { TRAIN.on = false; G.visible = false; TRAIN.wait = 180 + Math.random() * 300; } }
+    TRAIN.smoke.forEach((s) => { if (s.t > 4) { s.m.visible = false; return; } s.t += dt; const k = s.t / 4; s.m.position.y += dt * 1.4; s.m.position.z -= dt * 0.6; s.m.scale.setScalar(0.8 + k * 3.2); s.m.material.opacity = 0.75 * (1 - k); }); };
+  requestAnimationFrame(tick);
+  window.__train = { go: (d) => start(d), T: TRAIN };
+}
+
+/* ================= LA GARE (Romain, 04/12/2026) =================
+   Le dernier grand chantier, après la grande fête : on ouvre une avenue à travers la forêt, on bâtit la gare et son quai au bord de la voie,
+   puis on pose la marquise et on inaugure. Dès lors, le petit train s'arrête au village et ses voyageurs descendent sur le quai.
+   Trois étapes payées en écus d'or, comme le château (rien en argent réel). Sauvegarde : S.gst (étapes finies, 0 à 3) et S.gbuild (fin du chantier en cours). */
+const GARE_STAGE = ['Ouvrir l’avenue de la Gare à travers la forêt', 'Bâtir la gare et son quai', 'Poser la marquise et inaugurer la ligne'];
+const GARE_COST = [60000, 150000, 300000], GARE_TIME = [14400000, 21600000, 28800000];
+let gareSheet = () => {}, gareStart = () => {};
+{ const XS = GARE.x, RY = RAIL.y, RZ = RAIL.z, F = RY + 0.3, PL = 46, PD = 4.4, PZ0 = RZ - 1.95, BD = 6, BZF = PZ0 - PD, BZ = BZF - BD / 2, AZ1 = BZF - BD;
+  // le sol de la forêt (même formule que 2-monde.js)
+  const outY = (x, z) => { const out = Math.max(0, Math.max(BX0 - 8 - x, x - BX1 - 8, BZ0 - 8 - z, z - BZ1 - 8)), rv = Math.min(1, Math.max(0, (Math.abs(x - RMID) - 3) / 10)); return -0.02 + reliefY(x, z) + rv * (-out * 0.02 + (out > 0 ? Math.sin(x * 0.2) * Math.cos(z * 0.17) * Math.min(4, out * 0.25) : 0)); };
+  const B = (w, h, d, c, x, y, z, p) => mesh(new THREE.BoxGeometry(w, h, d), c, x, y + h / 2, z, p); // y = le bas
+  const prism = (len, d, h, c, x, y, z, p) => { const s = new THREE.Shape(); s.moveTo(-d / 2, 0); s.lineTo(d / 2, 0); s.lineTo(0, h); s.lineTo(-d / 2, 0);
+    const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false }); g.translate(0, 0, -len / 2); g.rotateY(Math.PI / 2); return mesh(g, c, x, y, z, p); };
+  const hip = (w, d, h, c, x, y, z, p) => { const g = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4); g.rotateY(Math.PI / 4); g.translate(0, 0.5, 0); g.scale(w, h, d); return mesh(g, c, x, y, z, p); };
+  // fusionne les pièces d'un groupe par matériau : une poignée d'appels de dessin au lieu de deux cents
+  const merge = (grp) => { grp.updateMatrixWorld(true); const by = new Map(), gone = [];
+    grp.traverse((o) => { if (!o.isMesh || o.userData.solo) return; let b = by.get(o.material); if (!b) by.set(o.material, b = { pos: [], nor: [], cast: false });
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld); b.pos.push(g.attributes.position.array); b.nor.push(g.attributes.normal.array); b.cast = b.cast || o.castShadow; gone.push(o); });
+    gone.forEach((o) => o.parent.remove(o));
+    const out = new THREE.Group(); by.forEach((b, m) => { const n = b.pos.reduce((a, p) => a + p.length, 0), P = new Float32Array(n), N = new Float32Array(n); let k = 0;
+      b.pos.forEach((p, i) => { P.set(p, k); N.set(b.nor[i], k); k += p.length; });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.computeBoundingSphere();
+      const me = new THREE.Mesh(g, m); me.castShadow = b.cast; me.receiveShadow = true; out.add(me); });
+    out.traverse((o) => { o.userData.dyn = true; o.raycast = () => {}; }); grp.traverse((o) => { o.userData.dyn = true; o.raycast = () => {}; }); scene.add(out); return out; };
+  // ouvrir (ou refermer) la forêt là où passe l'avenue
+  const CUT = [];
+  const forestCut = (rects) => { const Z = new THREE.Matrix4().makeScale(0, 0, 0), M = new THREE.Matrix4();
+    FOREST.forEach(({ m, list, per }) => { let ch = false; list.forEach((t, i) => { if (!rects.some((r) => t[0] > r[0] && t[0] < r[1] && t[1] > r[2] && t[1] < r[3])) return;
+      for (let j = 0; j < per; j++) { m.getMatrixAt(i * per + j, M); CUT.push([m, i * per + j, M.clone()]); m.setMatrixAt(i * per + j, Z); } ch = true; }); if (ch) m.instanceMatrix.needsUpdate = true; }); };
+  const forestBack = () => { const ms = new Set(); CUT.forEach(([m, k, M]) => { m.setMatrixAt(k, M); ms.add(m); }); ms.forEach((m) => { m.instanceMatrix.needsUpdate = true; }); CUT.length = 0; };
+  // le panneau au nom du village (il suit le nom choisi dans « Mon village »)
+  const signCv = document.createElement('canvas'); signCv.width = 512; signCv.height = 80; const signTx = new THREE.CanvasTexture(signCv); signTx.colorSpace = THREE.SRGBColorSpace; signTx.anisotropy = 4;
+  const signMat = new THREE.MeshBasicMaterial({ map: signTx }); let signName = '';
+  const drawSign = () => { let n = 'Petite France'; try { n = vil().n || n; } catch (e) {} if (n === signName) return; signName = n; const g = signCv.getContext('2d');
+    g.fillStyle = '#1F3A5F'; g.fillRect(0, 0, 512, 80); g.strokeStyle = '#F3E6C4'; g.lineWidth = 4; g.strokeRect(7, 7, 498, 66);
+    const t = n.toUpperCase(); let fs = 44; g.font = '600 ' + fs + 'px Georgia, serif'; while (g.measureText(t).width > 460 && fs > 16) { fs -= 2; g.font = '600 ' + fs + 'px Georgia, serif'; }
+    g.fillStyle = '#F7F0DC'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 256, 42); signTx.needsUpdate = true; };
+  const sign = (w, x, y, z, p, ry) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 80 / 512), signMat); s.position.set(x, y, z); s.rotation.y = ry || 0; s.userData.solo = true; s.castShadow = false; p.add(s); return s; };
+  const win = (x, y, zf, w, h, p, dir) => { B(w + 0.3, h + 0.3, 0.06, '#F7F2E8', x, y - 0.15, zf, p); B(w, h, 0.1, '#3B4A5C', x, y, zf + (dir || 1) * 0.01, p); B(w + 0.4, 0.1, 0.16, '#D9CBAE', x, y - 0.24, zf + (dir || 1) * 0.04, p); };
+  const G = {}, RECTS = [[XS - 7, XS + 7, BZ1 + 0.3, BZF + 1], [XS - 17, XS + 17, AZ1 - 8, BZF + 1]]; let cutOn = false;
+  /* étape 1 : l'avenue de la Gare, à travers la forêt, et la cour devant la gare */
+  const avenue = () => { const g = new THREE.Group(); scene.add(g);
+    const strip = (x0, x1, z0, z1, c, dy) => { const P = [], n = Math.ceil(z1 - z0), m = Math.max(1, Math.ceil((x1 - x0) / 2)), v = (x, z) => [x, outY(x, z) + dy, z];
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const za = z0 + (z1 - z0) * i / n, zb = z0 + (z1 - z0) * (i + 1) / n, xa = x0 + (x1 - x0) * j / m, xb = x0 + (x1 - x0) * (j + 1) / m;
+        P.push(...v(xa, za), ...v(xa, zb), ...v(xb, zb), ...v(xa, za), ...v(xb, zb), ...v(xb, za)); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.computeVertexNormals(); const me = mesh(geo, c, 0, 0, 0, g); me.castShadow = false; return me; };
+    strip(XS - 6.5, XS + 6.5, BZ1 - 0.2, AZ1 - 6, '#6E9A49', 0.05); strip(XS - 16, XS + 16, AZ1 - 9, AZ1 + 0.6, '#6E9A49', 0.05); // l'herbe des bas-côtés
+    strip(XS - 3, XS + 3, BZ1 - 0.2, AZ1 - 6, '#DCCFB3', 0.09); strip(XS - 14, XS + 14, AZ1 - 6, AZ1 + 0.6, '#D6C8AA', 0.08); // la chaussée et la cour
+    [-1, 1].forEach((s) => strip(XS + s * 3 - 0.2, XS + s * 3 + 0.2, BZ1 - 0.2, AZ1 - 6, '#BDB4A3', 0.11));
+    for (let z = BZ1 + 3, k = 0; z < AZ1 - 7; z += 8, k++) { const x = XS + (k % 2 ? 4 : -4); lamp(x, z, false, outY(x, z) + 0.05, g); }
+    [-1, 1].forEach((s) => { const x = XS + s * 12, z = AZ1 - 3; lamp(x, z, true, outY(x, z) + 0.05, g); });
+    // des tilleuls en rang le long de la cour
+    for (let k = 0; k < 6; k++) { const x = XS + (k < 3 ? -1 : 1) * (6 + (k % 3) * 3.4), z = AZ1 - 7.6, y = outY(x, z); cyl(0.14, 0.2, 1.8, '#5E4630', x, y, z, g, 6);
+      const c = mesh(new THREE.IcosahedronGeometry(1.25, 1), '#5F8E3E', x, y + 2.6, z, g); c.scale.set(1, 0.9, 1); }
+    return merge(g); };
+  /* étape 2 : la gare (un pavillon à étage, deux ailes, des toits d'ardoise) et son quai */
+  const station = () => { const g = new THREE.Group(); scene.add(g);
+    B(PL, F - (RY - 1.8), PD, '#CBC2B0', XS, RY - 1.8, PZ0 - PD / 2, g); B(PL, 0.05, 0.3, '#F1ECE0', XS, F, PZ0 - 0.22, g); // le quai, son bord blanc
+    B(28.4, F + 3.4, BD + 0.4, '#BDB096', XS, -3.4, BZ, g); // le soubassement de pierre : la gare est adossée au talus
+    // le pavillon central
+    B(9, 6.2, BD, '#EFE3C8', XS, F, BZ, g); B(9.4, 0.3, BD + 0.3, '#D9CBAE', XS, F + 3.1, BZ, g); B(9.7, 0.28, BD + 0.5, '#D9CBAE', XS, F + 6.2, BZ, g);
+    hip(9.9, BD + 0.9, 2.7, '#5A6170', XS, F + 6.45, BZ, g); [-2.6, 2.6].forEach((x) => B(0.6, 1.6, 0.6, '#B65A43', XS + x, F + 7.4, BZ - 0.6, g));
+    [-1, 1].forEach((s) => B(0.4, 6.2, 0.4, '#C4694F', XS + s * 4.4, F, BZF - 0.18, g)); // chaînages de brique
+    win(XS - 2.9, F + 0.5, BZF, 1.1, 2.2, g); win(XS + 2.9, F + 0.5, BZF, 1.1, 2.2, g); win(XS, F + 0.02, BZF, 1.8, 2.7, g); // la porte vitrée et deux fenêtres
+    win(XS - 2.9, F + 4.5, BZF, 0.95, 1.45, g); win(XS + 2.9, F + 4.5, BZF, 0.95, 1.45, g);
+    sign(6.2, XS, F + 3.9, BZF + 0.06, g);
+    { const c = mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.14, 24).rotateX(Math.PI / 2), '#F7F2E8', XS, F + 5.25, BZF + 0.08, g); const r = mesh(new THREE.TorusGeometry(0.58, 0.06, 6, 24), '#2B2535', XS, F + 5.25, BZF + 0.15, g);
+      const h1 = mesh(new THREE.BoxGeometry(0.06, 0.38, 0.04).translate(0, 0.19, 0), '#1E1C22', XS, F + 5.25, BZF + 0.17, g), h2 = mesh(new THREE.BoxGeometry(0.05, 0.48, 0.04).translate(0, 0.24, 0), '#1E1C22', XS, F + 5.25, BZF + 0.18, g); h1.rotation.z = -1.0; h2.rotation.z = 0.5; c.castShadow = r.castShadow = false; }
+    // les deux ailes
+    [-1, 1].forEach((s) => { const wx = XS + s * 9.4, fz = BZF - 0.3; B(9.8, 4, BD - 0.6, '#EFE3C8', wx, F, BZ, g); B(10, 0.24, BD - 0.2, '#D9CBAE', wx, F + 4, BZ, g);
+      prism(10.2, BD + 0.2, 2.1, '#5A6170', wx, F + 4.2, BZ, g); B(0.4, 4, 0.4, '#C4694F', XS + s * 14.1, F, fz - 0.18, g);
+      for (let k = 0; k < 3; k++) win(wx + (k - 1) * 2.9, F + 0.6, fz, 1.0, 2.0, g); });
+    // sur le quai : bancs, réverbères, bacs à fleurs, un chariot à bagages, les panneaux aux deux bouts, une barrière blanche
+    [-17, -7, 7, 17].forEach((x) => { const z = PZ0 - 2.9; B(1.9, 0.1, 0.5, '#7A5638', XS + x, F + 0.45, z, g); B(1.9, 0.5, 0.08, '#7A5638', XS + x, F + 0.55, z - 0.24, g); [-0.8, 0.8].forEach((d) => B(0.08, 0.45, 0.45, '#2F4B3A', XS + x + d, F, z, g)); });
+    [-21, -11, 11, 21].forEach((x) => lamp(XS + x, PZ0 - 0.95, false, F, g));
+    [-15.5, -4.6, 4.6, 15.5].forEach((x) => { const z = BZF + 0.6; cyl(0.42, 0.34, 0.5, '#B65A43', XS + x, F, z, g, 10); const f = mesh(new THREE.IcosahedronGeometry(0.45, 1), x > 0 ? '#D2557A' : '#E8A33A', XS + x, F + 0.7, z, g); f.scale.set(1, 0.6, 1); });
+    { const x = XS + 9.5, z = PZ0 - 2.2; B(2.2, 0.12, 1.1, '#7A5638', x, F + 0.55, z, g); [[-0.7, -0.4], [0.7, -0.4], [-0.7, 0.4], [0.7, 0.4]].forEach(([a, b]) => B(0.06, 0.5, 0.06, '#2B2535', x + a, F + 0.05, z + b, g));
+      B(0.9, 0.55, 0.6, '#8C5A3C', x - 0.4, F + 0.67, z, g); B(0.7, 0.4, 0.5, '#4E6B8A', x + 0.5, F + 0.67, z - 0.05, g); }
+    [-1, 1].forEach((s) => { const x = XS + s * 21.5, z = PZ0 - 3.4; [-1.1, 1.1].forEach((d) => B(0.1, 2.3, 0.1, '#2F4B3A', x + d, F, z, g)); B(2.8, 0.52, 0.06, '#2F4B3A', x, F + 1.85, z, g); sign(2.6, x, F + 2.11, z + 0.04, g);
+      B(8.4, 0.85, 0.1, '#F3EEE2', XS + s * 18.4, F, PZ0 - PD + 0.06, g); });
+    return merge(g); };
+  /* étape 3 : la marquise de fonte et de verre, et les fanions tricolores de l'inauguration */
+  const marquise = () => { const g = new THREE.Group(); scene.add(g); const H = F + 3.45, d = PD - 0.5, zc = BZF + d / 2, len = 26;
+    for (let x = -12; x <= 12.1; x += 4) { cyl(0.08, 0.1, H - F, '#2F4B3A', XS + x, F, PZ0 - 0.9, g, 8); B(0.08, 0.08, d - 0.6, '#2F4B3A', XS + x, H - 0.45, zc + 0.05, g); }
+    B(len, 0.14, d + 0.2, '#93A3A6', XS, H, zc, g); B(len, 0.12, 0.3, '#2F4B3A', XS, H - 0.1, PZ0 - 0.9, g);
+    B(len, 0.42, 0.05, '#EDE6D6', XS, H - 0.36, zc + d / 2 + 0.12, g); // le lambrequin
+    for (let x = -len / 2 + 0.25; x < len / 2; x += 0.5) { const t = mesh(new THREE.ConeGeometry(0.17, 0.26, 4).rotateX(Math.PI), '#EDE6D6', XS + x, H - 0.48, zc + d / 2 + 0.12, g); t.scale.z = 0.25; }
+    for (let k = 0, x = -len / 2 + 0.4; x < len / 2; x += 0.62, k++) { const f = mesh(flagGeo, ['#2F4B7C', '#FFFDF8', '#C9573F'][k % 3], XS + x, H - 0.75 - 0.16 * Math.sin(Math.PI * ((x + len / 2) % 4.2) / 4.2), zc + d / 2 + 0.2, g); f.castShadow = false; }
+    return merge(g); };
+  /* le chantier : échafaudage, grue, pierres et madriers, posés là où l'on bâtit */
+  const chantier = (() => { const g = new THREE.Group(); scene.add(g); const W = '#C9935A';
+    for (let k = 0; k < 4; k++) { const x = -6 + k * 4; [-0.6, 0.6].forEach((dz) => B(0.12, 5.2, 0.12, W, x, 0, dz, g)); [1.6, 3.3, 5.0].forEach((h) => B(4.1, 0.08, 1.4, W, x + 2, h, 0, g)); }
+    B(0.5, 9, 0.5, '#E3A73C', 9, 0, -2, g); B(9, 0.4, 0.4, '#E3A73C', 6.5, 8.8, -2, g); B(1.2, 1, 1.2, '#5A6170', 11, 8.4, -2, g); B(0.04, 4, 0.04, '#2B2535', 3, 4.8, -2, g); B(0.9, 0.5, 0.9, '#BDB096', 3, 4.3, -2, g);
+    for (let k = 0; k < 6; k++) B(1, 0.6, 0.7, '#D8CBB0', -10 + (k % 3) * 1.05, Math.floor(k / 3) * 0.6, 3, g);
+    for (let k = 0; k < 4; k++) B(3.6, 0.22, 0.3, '#A87A4E', -2, k * 0.22, 3.2 + (k % 2) * 0.32, g);
+    const m = merge(g); m.visible = false; return m; })();
+  // les voyageurs qui descendent du train
+  const PAX = [], paxCol = ['#2F4B7C', '#7B5EA7', '#B33A3A', '#3E6B33', '#8C5A3C', '#C9935A', '#4E5D78', '#D2557A'];
+  for (let k = 0; k < 8; k++) { const p = new THREE.Group(); cyl(0.2, 0.26, 0.95, paxCol[k], 0, 0, 0, p, 8); mesh(new THREE.SphereGeometry(0.17, 10, 8), '#F0C9A0', 0, 1.12, 0, p); if (k % 3 === 0) B(0.36, 0.3, 0.18, '#6B4E35', 0.28, 0.25, 0, p);
+    p.visible = false; p.traverse((o) => { o.userData.dyn = true; o.raycast = () => {}; }); scene.add(p); PAX.push({ g: p, t: 9, d: 6, d1: 3, a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), e: new THREE.Vector3() }); }
+  let paxOn = false, paxLast = 0;
+  const paxTick = () => { const t = performance.now(), dt = Math.min(0.1, (t - paxLast) / 1000); paxLast = t; let any = false;
+    PAX.forEach((p) => { if (p.t >= p.d) { p.g.visible = false; return; } any = true; p.t += dt; p.g.visible = p.t > 0 && p.t < p.d; if (!p.g.visible) return; const hop = Math.abs(Math.sin(p.t * 9)) * 0.06;
+      if (p.t < p.d1) { p.g.position.lerpVectors(p.a, p.b, p.t / p.d1); p.g.position.y = F + hop; p.g.rotation.y = Math.atan2(p.b.x - p.a.x, p.b.z - p.a.z); } // sur le quai, jusqu'à la porte
+      else { p.g.position.lerpVectors(p.c, p.e, (p.t - p.d1) / (p.d - p.d1)); p.g.position.y = outY(p.g.position.x, p.g.position.z) + 0.1 + hop; p.g.rotation.y = Math.atan2(p.e.x - p.c.x, p.e.z - p.c.z); } }); // puis par l'avenue, jusqu'au village
+    if (any) requestAnimationFrame(paxTick); else paxOn = false; };
+  TRAIN.onStop = () => { const V = new THREE.Vector3(), n = 4 + Math.floor(Math.random() * 5);
+    for (let k = 0; k < n; k++) { const c = TRAIN.cars[2 + (k % 3)], p = PAX[k]; if (!c || !p) break; c.g.getWorldPosition(V);
+      p.a.set(V.x + (k % 2 ? 2.6 : -2.6), F, PZ0 - 0.7); p.b.set(XS + (Math.random() - 0.5) * 1.4, F, BZF + 0.3); p.t = -0.6 - k * 0.8 - Math.random() * 0.6; p.d1 = p.a.distanceTo(p.b) / 1.3 + 1.5;
+      p.c.set(XS + (Math.random() - 0.5) * 2, 0, AZ1 - 0.6); p.e.set(XS + (Math.random() - 0.5) * 3.6, 0, BZ1 - 1.5); p.d = p.d1 + p.c.distanceTo(p.e) / (1.1 + Math.random() * 0.4); }
+    if (!paxOn) { paxOn = true; paxLast = performance.now(); requestAnimationFrame(paxTick); } };
+  // l'étiquette au-dessus de la gare : on la touche pour ouvrir le chantier
+  const anchor = new THREE.Object3D(); anchor.position.set(XS, F, BZ); scene.add(anchor); let lab = null;
+  const inaugure = () => { let nm = 'Petite France'; try { nm = vil().n || nm; } catch (e) {}
+    for (let k = 0; k < 12; k++) setTimeout(() => { try { burst(XS + (Math.random() - 0.5) * 24, F + 6 + Math.random() * 4, BZ + (Math.random() - 0.5) * 6, [['#2F4B7C', '#FFFDF8'], ['#C9573F', '#FFFDF8'], ['#E3A73C', '#F3CF7A']][k % 3], 22, 6); SFX.coin(); } catch (e) {} }, 300 + k * 450);
+    setTimeout(() => openSheet('🚂 La gare de ' + nm + ' est inaugurée !', 'La fanfare joue sur le quai, le maire coupe le ruban tricolore. Le petit train s’arrête désormais au village.', [
+      { t: '🚉 Le train s’arrête à chaque passage', s: 'Ses voyageurs descendent sur le quai pour visiter ' + nm + '.', btn: '🎉', ok: true, run: () => {} },
+      { t: '🗺️ La saison suivante arrive bientôt', s: 'Un jour, ce train t’emmènera vers un nouveau village de région.', btn: 'Vivement !', ok: true, run: closeSheet }]), 5600); };
+  const finish = () => { S.gbuild = 0; S.gst = Math.min(3, (S.gst || 0) + 1); dirty = true; try { SFX.level(); buzz(60); } catch (e) {} const k = S.gst; sync();
+    if (k === 1) toast('🌳 L’avenue de la Gare est ouverte', 'Elle traverse la forêt jusqu’à la voie ferrée. Prochaine étape : bâtir la gare (🔨 Améliorer).');
+    else if (k === 2) toast('🚉 La gare est bâtie', 'Il ne manque plus que la marquise et l’inauguration (🔨 Améliorer).');
+    else { TRAIN.wait = Math.min(TRAIN.wait, 25); inaugure(); } };
+  gareStart = () => { S.gbuild = now() + dur(GARE_TIME[Math.min(2, S.gst || 0)]); dirty = true; try { SFX.start(); buzz(30); } catch (e) {} sync(); };
+  gareSheet = () => { const k = S.gst || 0; let nm = 'Petite France'; try { nm = vil().n || nm; } catch (e) {}
+    if (!S.finale) return toast('🚉 La future gare', 'Le petit train passe sans s’arrêter. Après la grande fête des 3 000 habitants, le village pourra bâtir sa gare.');
+    if (S.gbuild) return openSkip('Le chantier de la gare', GARE_STAGE[k], () => S.gbuild, () => { S.gbuild = now(); });
+    if (k >= 3) return toast('🚉 La gare de ' + nm, 'Le train s’y arrête à chaque passage. La saison suivante arrive bientôt.');
+    openSheet('La gare · étape ' + (k + 1) + ' sur 3', 'Le dernier grand chantier du village : une fois la gare inaugurée, le petit train s’arrêtera chez nous.', [
+      { t: GARE_STAGE[k], s: fmt(GARE_COST[k]) + ' écus d’or · ' + longT(dur(GARE_TIME[k])) + ' de chantier', btn: 'Bâtir', ok: S.coins >= GARE_COST[k], run: () => { led('🚉 Gare', -GARE_COST[k]); S.coins -= GARE_COST[k]; gareStart(); closeSheet(); } }]); };
+  const sync = () => { if (typeof S === 'undefined' || !S) return; const k = Math.max(0, Math.min(3, S.gst || 0));
+    if (k >= 1 && !G.a) G.a = avenue(); if (k >= 2 && !G.s) G.s = station(); if (k >= 3 && !G.m) G.m = marquise();
+    if (G.a) G.a.visible = k >= 1; const cutNeed = k >= 1 || !!S.gbuild; // les bûcherons ouvrent la forêt dès le début du premier chantier
+    if (cutNeed && !cutOn) { forestCut(RECTS); cutOn = true; } else if (!cutNeed && cutOn) { forestBack(); cutOn = false; }
+    if (G.s) G.s.visible = k >= 2; if (G.m) G.m.visible = k >= 3; if (k >= 2) drawSign();
+    GARE.on = k >= 3;
+    if (S.started && S.gbuild && now() >= S.gbuild) return finish();
+    chantier.visible = !!S.gbuild; if (k === 0) chantier.position.set(XS, outY(XS, BZ1 + 16), BZ1 + 16); else chantier.position.set(XS, F, BZ);
+    if (!lab && typeof label === 'function') { try { lab = label(anchor, 10.5); lab.act = () => gareSheet(); } catch (e) {} }
+    if (lab) setLabel(lab, !S.started || !S.finale || k >= 3 ? '' : S.gbuild ? '🏗️ Gare · ' + clock(S.gbuild - now()) : '🚉 La gare · étape ' + (k + 1) + '/3', S.gbuild ? 'timer' : ''); };
+  setInterval(() => { try { sync(); } catch (e) {} }, 500);
+  window.__gare = { pax: PAX, set: (n) => { S.gst = n; S.gbuild = 0; sync(); }, sync, finish: () => { S.gbuild = 1; sync(); } };
+}
 
 /* ---------------- people: one baked mesh each, so a crowd stays cheap on a phone ---------------- */
 function bakeGroup(g) {
@@ -1647,6 +1984,7 @@ function ups() {
   if (reserveOn() && !S.garde) a.push({ ic: '🧑‍🌾', t: 'Gaspard, le garde forestier', s: 'Il veille sur la réserve naturelle : plus aucun animal ne s\'en échappe.', cost: 1500, buy: () => { S.garde = true; } });
   if ((S.popMax || S.pop || 0) >= 60) { const nf = S.fetes || 0, fc = feteCost(nf); a.push({ ic: '🎉', t: 'Fête du village' + (nf ? ' · ' + nf + ' donnée' + (nf > 1 ? 's' : '') : ''), s: 'Bal, lampions et grande tablée sur la place. +' + feteRenom(fc) + ' de renommée, et +5 % de beauté pendant une heure. Une fête toutes les 20 minutes au plus.', cost: fc, wait: (S.feteNext || 0) > now() ? 'Dans ' + Math.ceil((S.feteNext - now()) / 60000) + ' min' : '', buy: () => { S.feteNext = now() + 1200000; S.feteB = now() + 3600000 * MK('feteDur'); S.fetes = nf + 1; S.renom = (S.renom || 0) + Math.round(feteRenom(fc) * MK('fete')); S.feteUntil = now() + 240000; toast('🎉 Fête du village', 'Renommée : ' + fmt(S.renom) + ' ⭐'); }, noXp: true }); }
   { const o = nextHouseUp(), nf = S.city ? S.city.items.filter((it) => it.t === 'h' && it.l >= 1 && it.l < 3 && !(it.end > 0)).length : 0; if (o) a.push({ ic: '🌷', t: 'Embellir les maisons · ' + nf + ' à embellir', s: (o.it.l === 1 ? 'Fleurir' : 'Faire une maison de maître de') + ' « ' + HOUSE_T[o.it.m].n + ' » : +' + Math.round(HOUSE_T[o.it.m].cap * 0.3) + ' habitants et de la beauté.' + (busyMasons() >= S.masons ? ' Maçons occupés.' : ''), cost: o.c, wait: busyMasons() >= S.masons ? 'Maçons occupés' : '', buy: () => upHouse(o), noXp: true }); }
+  if (S.finale) { const k = Math.min(3, S.gst || 0); a.push({ ic: '🚉', t: k >= 3 ? 'La gare · inaugurée' : 'La gare · étape ' + (k + 1) + ' sur 3', s: k >= 3 ? 'Le petit train s’arrête au village à chaque passage.' : GARE_STAGE[k] + '. ' + longT(dur(GARE_TIME[k])) + ' de chantier.' + (k === 2 ? ' Ensuite, le train s’arrête au village.' : ''), cost: k >= 3 ? null : GARE_COST[k], wait: S.gbuild ? '🏗️ En chantier' : null, noXp: true, buy: () => gareStart() }); } /* la gare, dernier chantier (Romain, 04/12/2026) */
   if (!S.dog) a.push({ ic: '🐕', t: 'Médor, le chien du village', s: 'Il rapporte les loyers toutes les 3 minutes. Et quand tu touches le bouton 🪙, il fait la tournée de toutes les caisses du village.', cost: 150, buy: () => { S.dog = true; dog.position.copy(DOGHOME); } });
   a.forEach((u) => { const req = upLv(u); if (req && u.cost !== null && !u.wait && level() < req) { u.wait = '🔒 Niveau ' + req; u.s += ' · Se débloque au niveau ' + req + '.'; } }); /* les étapes se débloquent au fil des niveaux (Romain, 25/11/2026) */
   return a.filter(upVisible);
@@ -2220,7 +2558,7 @@ function finaleShow() { S.finale = now(); dirty = true; SFX.done();
     { t: '👥 ' + fmt(S.pop || 0) + ' habitants, ' + maisons + ' maisons', s: 'Il y a quelques semaines, il n’y avait qu’une boulangerie, un champ et dix habitants.', btn: '🎉', ok: true, run: () => {} },
     { t: '🏰 Le château de Rocheval restauré', s: 'La comtesse ouvre ses jardins à tout le village. Elle a même retrouvé le dentier de l’arrière-grand-oncle.', btn: '🎉', ok: true, run: () => {} },
     { t: '🥖 Mamie Odette', s: '« Cinquante ans que j’attendais de revoir le village comme ça. Tu peux être fier, petit. »', btn: '🎉', ok: true, run: () => {} },
-    { t: 'Continuer à embellir', s: 'Le village reste à toi : les saisons et les villages de région arrivent bientôt.', btn: 'Merci !', ok: true, run: closeSheet } ]), 7800); }
+    { t: '🚉 Prochain chantier : la gare', s: 'Le petit train passe au sud du village sans s’arrêter. Bâtis-lui une gare (🔨 Améliorer) : c’est la dernière étape avant la saison suivante.', btn: 'Merci !', ok: true, run: closeSheet } ]), 7800); }
 function questAt() { const bb = boars.find((x) => x.phase !== 'flee'); if (bb) return [bb.g.position.x, bb.g.position.z, 1.1]; const q = Q[Math.min(S.q, Q.length - 1)]; if (q.at === undefined) return flowAt(); return typeof q.at === 'function' ? q.at() : q.at; }
 /* the villagers speak: a portrait, a name, one line, as in the best village games */
 let talkT = 0;
@@ -7710,7 +8048,7 @@ function boot(loaded, hot) {
     if (!Array.isArray(S.plots) || S.plots.length !== PLOTS) S.plots = fresh().plots;
     S.hired = Object.assign(fresh().hired, S.hired || {}); S.lv = Object.assign(fresh().lv, S.lv || {}); S.pen = Object.assign(fresh().pen, S.pen && typeof S.pen === 'object' ? S.pen : {});
     ['vcarry', 'stall', 'orders'].forEach((k) => { if (!Array.isArray(S[k])) S[k] = []; }); if (!Array.isArray(S.garden) || S.garden.length !== 6) S.garden = fresh().garden;
-    ['carry', 'mtill', 'gun', 'cst', 'cbuild', 'gate'].forEach((k) => { if (typeof S[k] !== 'number') S[k] = 0; }); S.unlocked = Math.max(4, Math.min(PLOTS, S.unlocked || 4)); if (typeof S.freq !== 'number') S.freq = 60;
+    ['carry', 'mtill', 'gun', 'cst', 'cbuild', 'gate', 'gst', 'gbuild'].forEach((k) => { if (typeof S[k] !== 'number') S[k] = 0; }); S.unlocked = Math.max(4, Math.min(PLOTS, S.unlocked || 4)); if (typeof S.freq !== 'number') S.freq = 60;
     if (!S.day || !Array.isArray(S.day.done)) S.day = fresh().day; S.tasks = S.tasks || {};
     if (typeof S.px === 'number' && S.px && isFinite(S.px) && isFinite(S.pz)) { player.position.set(S.px, groundY(S.px, S.pz), S.pz); target.set(S.px, 0, S.pz); }
     if (!hot) calcOffline(loaded.lastSeen);
