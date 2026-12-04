@@ -839,14 +839,16 @@ function hay(x, z, r) { const g = new THREE.Group(); g.position.set(x, 0, z); g.
 /* ---- ground, road, river, hill ---- */
 // the ground comes in two parts, so the river can run low between its stone quays
 const RMID = (RIVER.x0 + RIVER.x1) / 2, RW = RIVER.x1 - RIVER.x0, WY = -0.95;
-function groundPart(xa, xb) { const w = xb - xa, G = new THREE.PlaneGeometry(w, 460, Math.max(2, Math.round(w / 2.5)), 184); G.rotateX(-Math.PI / 2); G.translate((xa + xb) / 2, 0, 0); const P = G.attributes.position, col = [], c = new THREE.Color();
+/* le sol du village s'arrête 36 m après la lisière : au-delà, c'est le paysage de 2b-horizon.js (04/12/2026) */
+const GZL = BZ1 - BZ0 + 72, GZM = (BZ0 + BZ1) / 2;
+function groundPart(xa, xb) { const w = xb - xa, G = new THREE.PlaneGeometry(w, GZL, Math.max(2, Math.round(w / 2.5)), Math.round(GZL / 2.5)); G.rotateX(-Math.PI / 2); G.translate((xa + xb) / 2, 0, GZM); const P = G.attributes.position, col = [], c = new THREE.Color();
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); const n = Math.sin(x * 0.11) * Math.cos(z * 0.13) + Math.sin(x * 0.037 + z * 0.05);
     c.set(x < RIVER.x0 ? '#7FAE4C' : '#78AA49').offsetHSL(n * 0.012, 0, n * 0.022); col.push(c.r, c.g, c.b);
     const out = Math.max(0, Math.max(BX0 - 8 - x, x - BX1 - 8, BZ0 - 8 - z, z - BZ1 - 8)), rv = Math.min(1, Math.max(0, (Math.abs(x - RMID) - 3) / 10));
     P.setY(i, -0.02 + reliefY(x, z) + rv * (-out * 0.02 + (out > 0 ? Math.sin(x * 0.2) * Math.cos(z * 0.17) * Math.min(4, out * 0.25) : 0))); }
   G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.computeVertexNormals();
   const gm = new THREE.Mesh(G, ambPatch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'tint')); gm.receiveShadow = true; gm.userData.dyn = true; scene.add(gm); }
-groundPart(-230, RIVER.x0); groundPart(RIVER.x1, 230);
+groundPart(BX0 - 36, RIVER.x0); groundPart(RIVER.x1, BX1 + 36);
 // far hills all around, to close the world
 /* remplacées le 04/12/2026 par le vrai paysage de 2b-horizon.js */ [].forEach((h, i) => { const m = mesh(new THREE.IcosahedronGeometry(h[2], 2), i % 2 ? '#86B454' : '#93BF5E', h[0], -h[2] * 0.55, h[1], scene, { noShadow: true }); m.scale.y = 0.5; m.castShadow = false; });
 // the road
@@ -942,12 +944,12 @@ function paved(geo, x, y, z, rx, ry) { const m = new THREE.Mesh(geo, new THREE.M
 for (let i = BX0 - 10; i < RIVER.x0 - 1; i += 1.15) flat(0.55, 0.35, '#D2C3A4', i, -1.7 + (Math.abs(i * 7) % 3) * 1.6, 0.045);
 // the river and its bridge
 // the river runs low between Paris-style stone quays
-const water = new THREE.Mesh(new THREE.PlaneGeometry(RW, 320, 1, 60), new THREE.MeshLambertMaterial({ color: '#6FB3C8', emissive: '#2E6E86', emissiveIntensity: 0.25 }));
-water.rotation.x = -Math.PI / 2; water.position.set(RMID, WY, 0); water.userData.dyn = true; scene.add(water);
+const water = new THREE.Mesh(new THREE.PlaneGeometry(RW, GZL, 1, 46), new THREE.MeshLambertMaterial({ color: '#6FB3C8', emissive: '#2E6E86', emissiveIntensity: 0.25 }));
+water.rotation.x = -Math.PI / 2; water.position.set(RMID, WY, GZM); water.userData.dyn = true; scene.add(water);
 [[RIVER.x0, -1], [RIVER.x1, 1]].forEach(([wx, d]) => {
-  mesh(new THREE.BoxGeometry(0.4, 1.6, 320), '#CFC3A8', wx + d * 0.2, -0.75, 0, scene, { noShadow: true });
-  mesh(new THREE.BoxGeometry(0.56, 0.12, 320), STONE3, wx + d * 0.12, 0.08, 0, scene, { noShadow: true });
-  [-0.35, -0.68].forEach((y) => mesh(new THREE.BoxGeometry(0.02, 0.035, 320), '#B5A88E', wx - d * 0.005, y, 0, scene, { noShadow: true })); });
+  mesh(new THREE.BoxGeometry(0.4, 1.6, GZL), '#CFC3A8', wx + d * 0.2, -0.75, GZM, scene, { noShadow: true });
+  mesh(new THREE.BoxGeometry(0.56, 0.12, GZL), STONE3, wx + d * 0.12, 0.08, GZM, scene, { noShadow: true });
+  [-0.35, -0.68].forEach((y) => mesh(new THREE.BoxGeometry(0.02, 0.035, GZL), '#B5A88E', wx - d * 0.005, y, GZM, scene, { noShadow: true })); });
 { const ripples = []; for (let k = 0; k < 26; k++) { const r = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.12), new THREE.MeshBasicMaterial({ color: '#D8F1F8', transparent: true, opacity: 0.7 })); r.rotation.x = -Math.PI / 2; r.position.set(RIVER.x0 + 0.5 + rnd() * 2, WY + 0.02, -98 + k * 6.4); r.userData.dyn = true; r.userData.z0 = r.position.z; scene.add(r); ripples.push(r); } water.userData.ripples = ripples; }
 // the bridge: one stone arch with voussoirs and a gilded keystone, a balustrade, gilded pillars with double candélabres
 { const L = RW + 1.8, D = 5.6, TOP = 0.04, rx = RW / 2, ry = 0.7, base = WY - 0.6, sh = new THREE.Shape();
@@ -1418,116 +1420,292 @@ const FOREST = []; /* les arbres de la forêt, pour y ouvrir l'avenue de la gare
 HOUSES.forEach((h) => { h.userData.keep = true; });
 mergeStatic();
 
-/* ================= LE PAYSAGE AU-DELÀ DE LA FORÊT (Romain, 04/12/2026 : « derrière la forêt, c'est le néant ») =================
-   Une campagne française qui s'efface dans la brume : collines, champs en patchwork bordés de haies, bosquets,
-   hameaux avec leur clocher. La vallée de la rivière et la grand-route restent ouvertes et filent vers l'horizon.
-   Tout est en quelques gros maillages (un sol, des arbres et des maisons « instanciés ») : presque rien à dessiner pour le téléphone. */
-const HZ = { x0: -340, x1: 300, z0: -330, z1: 300, step: 5, e0: 33 };
-/* la voie ferrée (Romain, 04/12/2026) : elle longe le village au sud, à 42 m de la lisière, sort d'un tunnel à l'ouest et rentre dans un autre à l'est,
+/* ================= LE PAYSAGE AU-DELÀ DE LA FORÊT (Romain, 04/12/2026) =================
+   V2 (Romain : « bâclé, se marie mal avec le village ; joli, paisible, envoûtant ») : une plaine douce aux couleurs du village,
+   des champs à sillons bordés de vraies haies, des arbres faits comme ceux de la forêt, une allée de platanes sur la grand-route,
+   la rivière qui redevient sauvage et serpente, des hameaux aux toits de tuiles autour de leur clocher, des vaches, des bottes de foin.
+   Tout autour, une brume légère : le monde s'efface doucement à mesure qu'on s'éloigne du village.
+   Tout est « instancié » ou fondu en quelques maillages : très peu d'appels de dessin pour le téléphone. */
+const HZ = { R: 178, step: 5, e0: 33 };
+/* la voie ferrée : elle longe le village au sud, à 42 m de la lisière, sort d'un tunnel à l'ouest et rentre dans un autre à l'est,
    et passe la rivière sur un viaduc de pierre. y = hauteur des rails. */
 const RAIL = { z: BZ1 + 42, x0: -185, x1: 150, y: 6.2 };
-/* la gare (Romain, 04/12/2026) : le dernier chantier, après la grande fête. x = milieu du quai ; on = le train s'y arrête */
+/* la gare : le dernier chantier, après la grande fête. x = milieu du quai ; on = le train s'y arrête */
 const GARE = { x: 12, on: false };
-let HZY = null; // la hauteur du paysage, pour poser la gare, la voie et le train
-{ let hs = 77; const hr = () => (hs = (hs * 16807) % 2147483647) / 2147483647;
+let HZY = null, HZG = null;
+/* la brume autour du village : plus on est loin de la lisière, plus la couleur glisse vers celle du brouillard (qui suit l'heure du jour) */
+function hazeMat(m) { const f = m.onBeforeCompile, k = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null;
+  m.customProgramCacheKey = () => (k ? k() : '') + ':hz';
+  m.onBeforeCompile = (sh, r) => { if (f) f(sh, r);
+    sh.vertexShader = 'varying vec2 vHzW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 hzP = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n hzP = instanceMatrix * hzP;\n#endif\n vHzW = (modelMatrix * hzP).xz; }');
+    sh.fragmentShader = 'varying vec2 vHzW;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\n{ float hzE = max(max(' + BX0.toFixed(1) + ' - vHzW.x, vHzW.x - ' + BX1.toFixed(1) + '), max(' + BZ0.toFixed(1) + ' - vHzW.y, vHzW.y - ' + BZ1.toFixed(1) + ')); float hzK = smoothstep(46.0, 172.0, hzE); gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, hzK * (0.3 + 0.7 * hzK)); }\n#endif'); };
+  m.needsUpdate = true; return m; }
+function buildHorizon() {
+  if (HZG) { scene.remove(HZG); HZG.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+  const G0 = HZG = new THREE.Group(); G0.userData.dyn = true; scene.add(G0);
+  let hs = 77; const hr = () => (hs = (hs * 16807) % 2147483647) / 2147483647;
   const h2 = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
   const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
     return (h2(i, j) * (1 - u) + h2(i + 1, j) * u) * (1 - v) + (h2(i, j + 1) * (1 - u) + h2(i + 1, j + 1) * u) * v; };
   const fbm = (x, z) => vn(x, z) * 0.55 + vn(x * 2.1 + 5.2, z * 2.1 - 1.3) * 0.3 + vn(x * 4.3 - 2.7, z * 4.3 + 7.1) * 0.15;
+  const ss = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+  const lerp = (a, b, t) => a + (b - a) * t;
   const edge = (x, z) => Math.max(BX0 - x, x - BX1, BZ0 - z, z - BZ1);
-  // le sol tel que 2-monde.js le dessine déjà au-delà des limites (même formule) : le paysage se pose dessus, sans marche
+  const add = (o) => { o.userData.dyn = true; o.raycast = () => {}; o.frustumCulled = false; G0.add(o); return o; };
+  // le sol de la forêt tel que 2-monde.js le dessine (même formule) : le paysage part de là, sans marche
   const g0 = (x, z) => { const out = Math.max(0, Math.max(BX0 - 8 - x, x - BX1 - 8, BZ0 - 8 - z, z - BZ1 - 8)), rv = Math.min(1, Math.max(0, (Math.abs(x - RMID) - 3) / 10));
     return -0.02 + reliefY(x, z) + rv * (-out * 0.02 + (out > 0 ? Math.sin(x * 0.2) * Math.cos(z * 0.17) * Math.min(4, out * 0.25) : 0)); };
-  const ss = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
-  // la vallée : la rivière (nord et sud) et la grand-route (est et ouest) gardent leur passage jusqu'à l'horizon
-  const valley = (x, z) => { let v = 1; if (z < BZ0 || z > BZ1) v = Math.min(v, ss(6, 46, Math.abs(x - RMID))); if (x < BX0 || x > BX1) v = Math.min(v, ss(7.5, 40, Math.abs(z))); return v; };
-  const hole = (x, z) => ((z < BZ0 + 4 || z > BZ1 - 4) && Math.abs(x - RMID) < 6) || ((x < BX0 + 4 || x > BX1 - 4) && Math.abs(z) < 7.5);
-  const rise = (x, z) => { const e = edge(x, z); if (e < HZ.e0) return 0; const k = ss(HZ.e0, HZ.e0 + 70, e);
-    return valley(x, z) * (k * (1.5 + 11 * vn(x * 0.0085, z * 0.0085) + 4 * vn(x * 0.021 + 3.1, z * 0.021 - 7.7)) + 9 * ss(90, 240, e)); };
+
+  /* ---------- la rivière : passé le bout des quais, elle s'élargit et serpente entre des berges d'herbe ---------- */
+  const QZ1 = BZ1 + 36, QZ0 = BZ0 - 36, BED = -1.7;
+  const rivS = (z) => (z > 0 ? z - QZ1 : QZ0 - z); // distance au-delà du bout des quais
+  const rivX = (z) => { const s = rivS(z); if (s <= 0) return RMID; const k = ss(0, 70, s), sg = z > 0 ? 1 : -1; return RMID + sg * k * (11 * Math.sin(s * 0.034 + (sg > 0 ? 0.2 : 2)) + 6 * Math.sin(s * 0.0125 + 1.3)); };
+  const rivA = (z) => 1.5 + 2.3 * ss(4, 44, rivS(z)), rivB = (z) => 0.5 + 6 * ss(0, 24, rivS(z)); // demi-largeur de l'eau, largeur de la berge
+  const rivD = (x, z) => (z > BZ1 || z < BZ0 ? Math.abs(x - rivX(z)) : 1e9);
+
+  /* ---------- le relief : une plaine presque plate près du village, de grandes ondulations plus loin, des collines à l'horizon ---------- */
+  const valley = (x, z) => { let v = 1; if (z < BZ0 || z > BZ1) v = Math.min(v, ss(10, 60, Math.abs(x - rivX(z)))); if (x < BX0 || x > BX1) v = Math.min(v, ss(7.5, 45, Math.abs(z))); return v; };
+  const swell = (x, z) => (vn(x * 0.011 + 1.7, z * 0.011 - 4.2) - 0.5) * 2.4 + (vn(x * 0.004 - 3.1, z * 0.004 + 8.4) - 0.5) * 3;
+  const far = (x, z, e) => ss(92, 200, e) * (3 + 15 * vn(x * 0.0095, z * 0.0095) + 4 * vn(x * 0.022 + 3.1, z * 0.022 - 7.7));
   const bump = (x, z) => { const dz = z - RAIL.z, a = x - (RAIL.x0 - 24), b = x - (RAIL.x1 + 24); return 18 * (Math.exp(-a * a / 968 - dz * dz / 1352) + Math.exp(-b * b / 968 - dz * dz / 1352)); };
   const railW = (x, z) => (x < RAIL.x0 - 6 || x > RAIL.x1 + 6) ? 0 : (1 - ss(5, 24, Math.abs(z - RAIL.z))) * ss(6, 22, Math.abs(x - RMID));
-  const HY = (x, z) => { const h = g0(x, z) + 0.12 + rise(x, z) + bump(x, z), w = railW(x, z); return h + (RAIL.y - 0.3 - h) * w; };
-  const nearRail = (x, z) => Math.abs(z - RAIL.z) < 9 && x > RAIL.x0 - 6 && x < RAIL.x1 + 6;
+  const H0 = (x, z) => { const e = edge(x, z), k = ss(HZ.e0, HZ.e0 + 20, e), v = valley(x, z);
+    const h = lerp(g0(x, z) + 0.12, 0.3 + v * (swell(x, z) * ss(45, 110, e) + far(x, z, e)), k) + bump(x, z), w = railW(x, z); return h + (RAIL.y - 0.3 - h) * w; };
+  const HY = (x, z) => { const h = H0(x, z), d = rivD(x, z); if (d > 20) return h; const a = rivA(z), b = rivB(z); return d > a + b ? h : lerp(BED, h, ss(a, a + b, d)); };
   window.__hzY = HZY = HY;
-  // les parcelles : une grille inclinée, chaque case tirée parmi les cultures de la région ; des haies sur les bords
-  // parcelles alignées sur la grille du village (bords nets), 30 × 20 m, décalées d'un rang à l'autre
-  const fieldOf = (x, z) => { const j = Math.floor(z / 20), ox = ((j % 3) + 3) % 3 * 10, i = Math.floor((x + ox) / 30), u = (x + ox) - i * 30, w = z - j * 20;
-    return { i, j, du: Math.min(u, 30 - u), dw: Math.min(w, 20 - w) }; };
-  const CROPS = ['#93B957', '#82AB4C', '#A3C462', '#D4BC63', '#E0C878', '#8AB451', '#B79B68', '#BFC870', '#74A247', '#9DBD5A'];
-  const isWood = (x, z) => fbm(x * 0.02 + 3.3, z * 0.02 - 8.1) > 0.62 || (edge(x, z) < HZ.e0 + 14 && h2(Math.floor(x / 9), Math.floor(z / 9)) < 0.35);
-  const P = [], C = [], c = new THREE.Color(), hedge = new THREE.Color('#4E7A36'), meadow = new THREE.Color('#86B454'), woodF = new THREE.Color('#4B7A38');
-  const colAt = (x, z) => { const e = edge(x, z), f = fieldOf(x, z), v = valley(x, z);
-    if (v < 0.35 || e < HZ.e0 + 4) c.copy(meadow); else if (isWood(x, z)) c.copy(woodF);
-     else c.set(CROPS[Math.floor(h2(f.i, f.j) * CROPS.length)]);
-    const n = fbm(x * 0.05, z * 0.05) - 0.5; c.offsetHSL(n * 0.02, 0, n * 0.06 + Math.min(0.05, rise(x, z) * 0.002)); return c; };
-  const S = HZ.step, NRM = (x, z) => { const d = 1.5, hx = HY(x + d, z) - HY(x - d, z), hz = HY(x, z + d) - HY(x, z - d); return V0.set(-hx, 2 * d, -hz).normalize(); }, V0 = new THREE.Vector3(), N = [];
-  for (let x = HZ.x0; x < HZ.x1; x += S) for (let z = HZ.z0; z < HZ.z1; z += S) {
-    const cx = x + S / 2, cz = z + S / 2; if (edge(cx, cz) < HZ.e0 - 1) continue; if (hole(cx, cz)) continue;
-    const q = [[x, z], [x, z + S], [x + S, z + S], [x + S, z]].map((p) => [p[0], HY(p[0], p[1]), p[1]]);
-    colAt(cx, cz); [q[0], q[1], q[2], q[0], q[2], q[3]].forEach((p) => { P.push(p[0], p[1], p[2]); C.push(c.r, c.g, c.b); const n = NRM(p[0], p[2]); N.push(n.x, n.y, n.z); }); }
-  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  const gm = new THREE.Mesh(G, ambPatch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'tint')); gm.receiveShadow = false; gm.castShadow = false; gm.userData.dyn = true; gm.raycast = () => {}; scene.add(gm);
-  // les arbres : bosquets, lisière qui prolonge la forêt, arbres isolés dans les haies
-  const T = [];
-  for (let k = 0; k < 26000 && T.length < 4200; k++) { const x = HZ.x0 + hr() * (HZ.x1 - HZ.x0), z = HZ.z0 + hr() * (HZ.z1 - HZ.z0), e = edge(x, z);
-    if (e < HZ.e0 - 4 || hole(x, z) || valley(x, z) < 0.3) continue; const f = fieldOf(x, z), wood = isWood(x, z), inHedge = f.du < 2.2 || f.dw < 2.2;
-    if (nearRail(x, z) || !((wood && hr() < 0.55) || (e < HZ.e0 + 10 && hr() < 0.7))) continue; T.push([x, z, hr(), hr(), 1]); }
-  // les haies du bocage : des rangées de buissons sur une partie des bords de champs, plus serrées près du village
-  const HG = [];
-  for (let j = Math.floor(HZ.z0 / 20); j <= Math.floor(HZ.z1 / 20); j++) { const ox = ((j % 3) + 3) % 3 * 10;
-    for (let i = Math.floor((HZ.x0 + ox) / 30); i <= Math.floor((HZ.x1 + ox) / 30); i++) { const x0 = i * 30 - ox, z0 = j * 20;
-      [[x0, z0, x0 + 30, z0], [x0, z0, x0, z0 + 20]].forEach((sg, k) => { if (h2(i * 3 + k, j * 7 - k) > 0.55) return;
-        const L = Math.hypot(sg[2] - sg[0], sg[3] - sg[1]); for (let d = 0.8; d < L; d += 1.7) { const x = sg[0] + (sg[2] - sg[0]) * d / L, z = sg[1] + (sg[3] - sg[1]) * d / L, e = edge(x, z);
-          if (e < HZ.e0 + 2 || e > 170 || nearRail(x, z) || hole(x, z) || valley(x, z) < 0.4 || isWood(x, z)) continue; HG.push([x + (hr() - 0.5) * 0.5, z + (hr() - 0.5) * 0.5, hr(), hr()]); } }); } }
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), E = new THREE.Euler();
+  const nearRail = (x, z, m) => Math.abs(z - RAIL.z) < (m || 9) && x > RAIL.x0 - 30 && x < RAIL.x1 + 30;
+  const inGare = (x, z) => x > GARE.x - 30 && x < GARE.x + 30 && z > BZ1 + 20 && z < RAIL.z + 4;
+
+  /* ---------- les hameaux et les fermes : [x, z, maisons, angle de la rue, ardoise ?, église ?] ---------- */
+  const HAM = [[134, -27, 8, 0, 0, 1], [98, 152, 7, 0.35, 0, 1], [-96, 150, 6, -0.3, 0, 0], [-172, 40, 7, 1.15, 1, 1], [16, -170, 7, 0.15, 1, 1], [128, -152, 5, -0.6, 0, 0], [-162, -150, 5, 0.8, 1, 0],
+    [150, 64, 3, 0.9, 0, 0], [-152, -58, 3, 0.2, 1, 0], [-2, 180, 3, 0.1, 0, 0], [84, -128, 3, 1.2, 0, 0]];
+  const hamD = (x, z) => { let m = 1e9; for (const h of HAM) { const d = Math.hypot(x - h[0], z - h[1]) - (h[2] > 3 ? 24 + h[2] * 2 : 15); if (d < m) m = d; } return m; };
+  // libre : ni rivière, ni grand-route, ni voie, ni colline de tunnel, ni hameau
+  const clear = (x, z, m) => { m = m || 0; const e = edge(x, z); if (e < 50 || e > HZ.R - 4) return false; if (rivD(x, z) < rivA(z) + rivB(z) + 7 + m) return false; if ((x < BX0 || x > BX1) && Math.abs(z) < 9 + m) return false;
+    if (nearRail(x, z, 21 + m) || bump(x, z) > 1.2 || hamD(x, z) < m) return false; return true; };
+
+  /* ---------- les parcelles : 30 × 20 m, alignées sur la trame du village, décalées d'un rang à l'autre ---------- */
+  const fieldOf = (x, z) => { const j = Math.floor(z / 20), ox = ((j % 3) + 3) % 3 * 10, i = Math.floor((x + ox) / 30); return { i, j, x0: i * 30 - ox, z0: j * 20 }; };
+  // [nom, couleur, écart des sillons (m), rang de contraste dans la texture, poids]
+  const CROPS = [['pre', null, 0, 0, 22], ['ble', '#E8C450', 1.15, 1, 14], ['chaume', '#E2CB7A', 1.3, 0, 7], ['jeune', '#9CCB52', 1.4, 1, 14], ['mais', '#62A03E', 1.7, 2, 9], ['labour', '#B9936A', 1.0, 1, 4],
+    ['lavande', '#A081D8', 2.2, 3, 5], ['colza', '#F0D94A', 1.2, 0, 4], ['vigne', '#7CA843', 2.6, 3, 7], ['verger', null, 0, 0, 9]];
+  const CW = CROPS.reduce((a, c) => a + c[4], 0), FT = new Map();
+  const cropOf = (f) => { const key = f.i + ':' + f.j; let c = FT.get(key); if (c === undefined) { let r = h2(f.i * 1.7 + 3.1, f.j * 2.3 - 1.7) * CW; c = 0; while (r > CROPS[c][4]) { r -= CROPS[c][4]; c++; } FT.set(key, c); } return c; };
+  const isWood = (x, z) => { const e = edge(x, z); return bump(x, z) > 2.5 || (e > 58 && fbm(x * 0.017 + 3.3, z * 0.017 - 8.1) > 0.61); };
+  const cT = new THREE.Color(), cU = new THREE.Color();
+  const groundCol = (x, z, c) => { const n = Math.sin(x * 0.11) * Math.cos(z * 0.13) + Math.sin(x * 0.037 + z * 0.05); return c.set(x < RIVER.x0 ? '#7FAE4C' : '#78AA49').offsetHSL(n * 0.012, 0, n * 0.022); };
+
+  /* ---------- le sol : un seul maillage ; chaque parcelle a sa couleur, et une texture de sillons qui suit son sens de labour ---------- */
+  const tex = (() => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 8; const g = cv.getContext('2d'), K = [0.93, 0.86, 0.78, 0.68];
+    K.forEach((k, r) => { for (let x = 0; x < 64; x++) { const u = x / 64, t = u < 0.5 ? ss(0.42, 0.5, u) : 1 - ss(0.92, 1, u), v = Math.round(255 * (1 - (1 - k) * t)); g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; g.fillRect(x, r * 2, 1, 2); } });
+    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t; })();
+  const S = HZ.step, P = [], C = [], N = [], UV = [], V0 = new THREE.Vector3();
+  const drawY = (x, z) => { const h = HY(x, z), d = rivD(x, z); if (d > 24) return h; const w = rivA(z) + rivB(z); return h - 0.45 * (1 - ss(w + 0.5, w + 3, d)); };
+  const NRM = (x, z) => { const d = 1.5, hx = H0(x + d, z) - H0(x - d, z), hz = H0(x, z + d) - H0(x, z - d); return V0.set(-hx, 2 * d, -hz).normalize(); };
+  const x0 = Math.floor((BX0 - HZ.R) / S) * S, x1 = BX1 + HZ.R, z0 = Math.floor((BZ0 - HZ.R) / S) * S, z1 = BZ1 + HZ.R; let nq = 0;
+  for (let x = x0; x < x1; x += S) for (let z = z0; z < z1; z += S) { const cx = x + S / 2, cz = z + S / 2, e = edge(cx, cz); if (e < HZ.e0 - 1) continue;
+    const q = [[x, z], [x, z + S], [x + S, z + S], [x + S, z]], f = fieldOf(cx, cz), ok = clear(cx, cz), wood = isWood(cx, cz), k = ok && !wood ? cropOf(f) : -1, cr = k >= 0 ? CROPS[k] : null;
+    let u = [0.25, 0.25, 0.25, 0.25], v = 0.125, flat = false;
+    if (cr) { flat = true; if (cr[1]) { cT.set(cr[1]).offsetHSL((h2(f.i, f.j * 3) - 0.5) * 0.02, 0, (h2(f.i * 5, f.j) - 0.5) * 0.05); const dir = h2(f.i * 7 + 1, f.j * 11) < 0.5; u = q.map((p) => (dir ? p[0] : p[1]) / cr[2]); v = (cr[3] + 0.5) / 4; }
+      else groundCol(f.x0 + 15, f.z0 + 10, cT).offsetHSL((h2(f.i, f.j * 3) - 0.5) * 0.025, 0.02, (h2(f.i * 5, f.j) - 0.5) * 0.07); }
+    [0, 1, 2, 0, 2, 3].forEach((i) => { const p = q[i]; P.push(p[0], drawY(p[0], p[1]), p[1]);
+      if (!flat) { groundCol(p[0], p[1], cT); const n = fbm(p[0] * 0.03, p[1] * 0.03) - 0.5; cT.offsetHSL(n * 0.015, 0, n * 0.05); if (isWood(p[0], p[1])) cT.lerp(cU.set('#5C8A3F'), 0.6); }
+      C.push(cT.r, cT.g, cT.b); const n = NRM(p[0], p[1]); N.push(n.x, n.y, n.z); UV.push(u[i], v); }); nq++; }
+  { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+    add(new THREE.Mesh(G, hazeMat(ambPatch(new THREE.MeshLambertMaterial({ vertexColors: true, map: tex }), 'tint')))); }
+  { // au-delà, tout est brume : quatre grands pans, pour que le ciel ne perce jamais aux coins de l'écran
+    const a = [x0 + 40, x1 - 40, z0 + 40, z1 - 40], F = 560, RG = [], q = (xa, za, xb, zb) => RG.push(xa, -2.6, za, xa, -2.6, zb, xb, -2.6, zb, xa, -2.6, za, xb, -2.6, zb, xb, -2.6, za); // glissés sous le bord du terrain : aucun jour entre les deux
+    q(a[0] - F, a[2] - F, a[1] + F, a[2]); q(a[0] - F, a[3], a[1] + F, a[3] + F); q(a[0] - F, a[2], a[0], a[3]); q(a[1], a[2], a[1] + F, a[3]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(RG, 3)); g.computeVertexNormals(); add(new THREE.Mesh(g, hazeMat(new THREE.MeshLambertMaterial({ color: '#8FB45A' })))); }
+
+  /* ---------- de quoi fondre des pièces fixes en un maillage par couleur ---------- */
+  const BK = new Map(), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), P4 = new THREE.Vector3(), S4 = new THREE.Vector3(), E4 = new THREE.Euler();
+  const bake = (col, geo, x, y, z, ry, sx, sy, sz) => { const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(M4.compose(P4.set(x, y, z), Q4.setFromEuler(E4.set(0, ry || 0, 0)), S4.set(sx || 1, sy || 1, sz || 1)));
+    let b = BK.get(col); if (!b) BK.set(col, b = { p: [], n: [] }); b.p.push(g.attributes.position.array); b.n.push(g.attributes.normal.array); };
+  const UB = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0); // boîte posée sur le sol
+  const boxAt = (col, w, h, d, x, y, z, ry) => bake(col, UB, x, y, z, ry, w, h, d);
+  // dans le repère d'un bâtiment (cx, cz, angle) : une boîte à (lx, ly, lz)
+  const loc = (cx, cz, a, lx, lz) => [cx + Math.cos(a) * lx + Math.sin(a) * lz, cz - Math.sin(a) * lx + Math.cos(a) * lz];
+
+  /* ---------- les routes : la grand-route qui file vers l'horizon, la rue de chaque hameau et son chemin ---------- */
+  const RP = [], RN = [];
+  const ribbon = (pts, w, dy) => { const L = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.6)); for (let k = 0; k < n; k++) L.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); } L.push(pts[pts.length - 1]);
+    const side = L.map((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, y = HY(p[0], p[1]) + dy; return [[p[0] - dz / l * w / 2, y, p[1] + dx / l * w / 2], [p[0] + dz / l * w / 2, y, p[1] - dx / l * w / 2]]; });
+    for (let i = 0; i < side.length - 1; i++) { const [a, b] = side[i], [c, d] = side[i + 1]; [a, c, d, a, d, b].forEach((p) => { RP.push(p[0], p[1], p[2]); RN.push(0, 1, 0); }); } };
+  const cap = (p, r, dy) => { const V = (a) => { const x = p[0] + Math.sin(a) * r, z = p[1] + Math.cos(a) * r; return [x, HY(x, z) + dy, z]; }, y = HY(p[0], p[1]) + dy; for (let k = 0; k < 14; k++) { RP.push(p[0], y, p[1], ...V(k / 14 * 6.2832), ...V((k + 1) / 14 * 6.2832)); RN.push(0, 1, 0, 0, 1, 0, 0, 1, 0); } }; // le bout rond d'une rue, posé sur le terrain
+  ribbon([[BX1 + 14.5, 0], [BX1 + HZ.R, 0]], 4.6, 0.1); ribbon([[BX0 - 14.5, 0], [BX0 - HZ.R, 0]], 4.6, 0.1);
+  HAM.forEach((h) => { const [hx, hz, n, a] = h, L = n > 3 ? n * 4.1 + 7 : 9, p0 = loc(hx, hz, a, -L, 0), p1 = loc(hx, hz, a, L, 0); ribbon([p0, p1], 3.4, 0.08); cap(p0, 1.7, 0.08); cap(p1, 1.7, 0.08);
+    // le chemin : vers la grand-route si elle est proche, sinon il s'en va dans la campagne
+    if (Math.abs(hz) < 70 && (hx > BX1 || hx < BX0)) ribbon([[hx, hz], [hx + (hz > 0 ? -6 : 6), hz * 0.5], [hx, hz > 0 ? 2.3 : -2.3]], 2.6, 0.06);
+    else { const far2 = edge(hx, hz), dx = hx > BX1 ? 1 : hx < BX0 ? -1 : 0, dz = hz > BZ1 ? 1 : hz < BZ0 ? -1 : 0, l = Math.hypot(dx, dz) || 1, pts = [[hx, hz]]; for (let d = 14; far2 + d < HZ.R; d += 14) pts.push([hx + dx / l * d + Math.sin(d * 0.05 + n) * 6, hz + dz / l * d + Math.cos(d * 0.045 + n) * 6]); if (pts.length > 1) ribbon(pts, 2.6, 0.06); } });
+  { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(RP, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(RN, 3));
+    const m = add(new THREE.Mesh(G, hazeMat(ambPatch(new THREE.MeshLambertMaterial({ color: '#E6DABF' }), 'tint')))); m.renderOrder = 1; }
+
+  /* ---------- les berges et l'eau de la rivière ---------- */
+  { const BP = [], BC = [], BI = [], WP = [], WI = [], sand = new THREE.Color('#CDBF96'), bed = new THREE.Color('#7FA08A'), damp = new THREE.Color('#5F9145'); let rows = 0, wrows = 0;
+    const K = [-9, -8, -1, -0.7, -0.42, -0.2, -0.05, 0, 0.05, 0.2, 0.42, 0.7, 1, 8, 9]; // en parts de berge ; ±8 et ±9 = le pré, 0 = le milieu de l'eau
+    [1, -1].forEach((sg) => { const start = rows, wstart = wrows; for (let s = -1; ; s += 3) { const z = sg > 0 ? QZ1 + s : QZ0 - s; if (edge(RMID, z) > HZ.R) break; const cx = rivX(z), a = rivA(z), b = rivB(z);
+        K.forEach((k) => { const ak = Math.abs(k), d = ak >= 8 ? a + b + (ak - 7) * 1.5 : ak <= 0.05 ? (k === 0 ? 0 : a * 0.6) : a + b * ak, x = cx + Math.sign(k) * d, t = ak >= 1 ? 1 : ak <= 0.05 ? 0 : ak;
+          const y = ak <= 0.05 ? BED : lerp(BED, H0(x, z), ss(0, 1, t)) + 0.06; BP.push(x, y, z);
+          if (t >= 1) groundCol(x, z, cT); else if (t > 0.42) groundCol(x, z, cT).lerp(damp, 1 - (t - 0.42) / 0.58); else if (t > 0.1) cT.copy(damp).lerp(sand, 1 - (t - 0.1) / 0.32); else cT.copy(bed); BC.push(cT.r, cT.g, cT.b); });
+        const ww = a + b * 0.55; WP.push(cx - ww, WY, z, cx + ww, WY, z); rows++; wrows++; }
+      for (let r = start; r < rows - 1; r++) for (let k = 0; k < K.length - 1; k++) { const i = r * K.length + k, j = i + K.length; if (sg > 0) BI.push(i, j, i + 1, i + 1, j, j + 1); else BI.push(i, i + 1, j, i + 1, j + 1, j); }
+      for (let r = wstart; r < wrows - 1; r++) { const i = r * 2, j = i + 2; if (sg > 0) WI.push(i, j, i + 1, i + 1, j, j + 1); else WI.push(i, i + 1, j, i + 1, j + 1, j); } });
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(BP, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(BC, 3)); G.setIndex(BI); G.computeVertexNormals();
+    add(new THREE.Mesh(G, hazeMat(ambPatch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'tint'))));
+    const W = new THREE.BufferGeometry(); W.setAttribute('position', new THREE.Float32BufferAttribute(WP, 3)); W.setIndex(WI); W.computeVertexNormals();
+    add(new THREE.Mesh(W, hazeMat(new THREE.MeshLambertMaterial({ color: '#6FB3C8', emissive: '#2E6E86', emissiveIntensity: 0.25 })))); }
+
+  /* ---------- les arbres : [x, z, taille, type, hasard, hasard] ; 0 feuillu, 1 sapin, 2 peuplier, 3 fruitier, 4 saule, 5 platane ---------- */
+  const T = [], tree = (x, z, s, t) => { const e = edge(x, z); if (e > 152 || e < 30.5) return; T.push([x, z, s, t, hr(), hr(), e]); };
+  // la lisière : la forêt s'éclaircit peu à peu
+  for (let k = 0; k < 9000; k++) { const x = BX0 - 52 + hr() * (BX1 - BX0 + 104), z = BZ0 - 52 + hr() * (BZ1 - BZ0 + 104), e = edge(x, z); if (e < 31 || e > 52) continue; const p = Math.pow(1 - (e - 31) / 21, 1.6) * 0.5;
+    if (hr() > p || rivD(x, z) < rivA(z) + rivB(z) + 2.5 || ((x < BX0 || x > BX1) && Math.abs(z) < 7) || nearRail(x, z, 10) || inGare(x, z)) continue; tree(x, z, 0.85 + hr() * 0.6, hr() < 0.22 ? 1 : 0); }
+  // les bois
+  for (let k = 0; k < 30000; k++) { const x = x0 + hr() * (x1 - x0), z = z0 + hr() * (z1 - z0); if (!isWood(x, z) || edge(x, z) < 50 || nearRail(x, z, 12) || hamD(x, z) < 0 || rivD(x, z) < 14 || ((x < BX0 || x > BX1) && Math.abs(z) < 8) || hr() > 0.3) continue; tree(x, z, 0.9 + hr() * 0.7, hr() < 0.25 ? 1 : 0); }
+  // l'allée de platanes de la grand-route
+  for (let d = 34; d < 150; d += 9.5) [BX1 + d, BX0 - d].forEach((x) => [-4.9, 4.9].forEach((z) => tree(x + (hr() - 0.5), z, 1.05 + hr() * 0.2, 5)));
+  // saules et peupliers le long de l'eau
+  [1, -1].forEach((sg) => { for (let s = 10, k = 0; s < 150; s += 9 + hr() * 9, k++) { const z = sg > 0 ? QZ1 + s : QZ0 - s, side = k % 2 ? 1 : -1, x = rivX(z) + side * (rivA(z) + rivB(z) + 1.2 + hr() * 2); if (nearRail(x, z, 12)) continue;
+      if (hr() < 0.4) for (let j = 0; j < 3; j++) tree(x + side * j * 0.6, z + j * 3.2, 0.9 + hr() * 0.25, 2); else tree(x, z, 0.95 + hr() * 0.35, 4); } });
+  /* ---------- les haies du bocage, les vergers, les bottes de foin et les vaches, parcelle par parcelle ---------- */
+  const HG = [], BALES = [], COWS = [];
+  for (let j = Math.floor(z0 / 20); j <= Math.floor(z1 / 20); j++) { const ox = ((j % 3) + 3) % 3 * 10;
+    for (let i = Math.floor((x0 + ox) / 30); i <= Math.floor((x1 + ox) / 30); i++) { const fx = i * 30 - ox, fz = j * 20, mx = fx + 15, mz = fz + 10, e = edge(mx, mz); if (e < 46 || e > 150) continue;
+      // deux bords par parcelle (sud et ouest) : une haie sur un peu moins d'un bord sur deux, parfois plantée d'arbres
+      [[fx, fz, 1, 0, 30], [fx, fz, 0, 1, 20]].forEach((sg, k) => { const r = h2(i * 3 + k, j * 7 - k); if (r > 0.46) return; const rowT = r < 0.13;
+        for (let d = 0; d < sg[4]; d += 5) { const x = sg[0] + sg[2] * (d + 2.5), z = sg[1] + sg[3] * (d + 2.5); if (!clear(x, z, 1) || isWood(x, z)) continue; HG.push([x, z, sg[2], 0.9 + h2(x, z) * 0.35]);
+          if (rowT && d % 10 === 5) tree(x + (hr() - 0.5), z + (hr() - 0.5), 0.8 + hr() * 0.35, 0); } });
+      if (!clear(mx, mz, 4) || isWood(mx, mz)) continue; const cr = CROPS[cropOf({ i, j })][0];
+      if (cr === 'verger') { for (let a = 0; a < 5; a++) for (let b = 0; b < 3; b++) { const x = fx + 4.5 + a * 5.25, z = fz + 4 + b * 6; if (clear(x, z)) tree(x, z, 0.5 + hr() * 0.12, 3); } }
+      else if (cr === 'chaume') { for (let b = 0; b < 6; b++) { const x = fx + 4 + hr() * 22, z = fz + 3 + hr() * 14; if (clear(x, z)) BALES.push([x, z, hr() * 3.14]); } }
+      else if (cr === 'pre') { const r = h2(i * 13 + 5, j * 17 + 3); if (r < 0.34 && e < 125) { const n = 4 + Math.floor(hr() * 4), bx = fx + 8 + hr() * 14, bz = fz + 6 + hr() * 8; for (let b = 0; b < n; b++) { const x = bx + (hr() - 0.5) * 13, z = bz + (hr() - 0.5) * 9; if (clear(x, z)) COWS.push([x, z, hr() * 6.28, hr()]); } }
+        else if (r > 0.72) tree(fx + 6 + hr() * 18, fz + 5 + hr() * 10, 1.25 + hr() * 0.35, 0); } } }
+
+  /* ---------- les maisons des hameaux : murs crème, toit de tuiles ou d'ardoise à deux pentes, cheminée, fenêtres à volets ---------- */
+  const WALLS = [], GABL = [], ROOFS = [], WINS = [], SHUT = [], SHAD = [], CHIM = [], ICO = new THREE.IcosahedronGeometry(1, 1);
+  const WALLC = ['#F6EEDC', '#F0E4CA', '#FAF5EA', '#EDDFC0'], TILE = ['#D2492F', '#DB5633', '#C4432E', '#D95F3C'], SLATE = ['#4C5C80', '#465675', '#56678A'], VOLET = ['#5B7FA6', '#6F9A56', '#A64B3C', '#4E6B8A', '#8A6BA6', '#C4873A', '#EDE6D6'];
+  const house = (cx, cz, a, w, d, h, slate, street) => { const y = HY(cx, cz) - 0.25, wc = WALLC[Math.floor(hr() * 4)], rc = (slate ? SLATE : TILE)[Math.floor(hr() * 3)], vc = VOLET[Math.floor(hr() * VOLET.length)], rh = d * (0.36 + hr() * 0.1);
+    WALLS.push([cx, y, cz, a, w, h + 0.25, d, wc]); SHUT.push([cx, y, cz, a, w + 0.14, 0.85, d + 0.14, '#D3C6A8']); GABL.push([cx, y + h + 0.25, cz, a, w, rh, d, wc]);
+    const ov = 0.45, k = (d + 2 * ov) / d; ROOFS.push([cx, y + h + 0.25 - rh * (k - 1) + 0.05, cz, a, w + 0.8, rh * k, d + 2 * ov, rc]);
+    { const [x, z] = loc(cx, cz, a, w * (hr() < 0.5 ? 0.28 : -0.28), d * 0.12); boxAt('#B65A43', 0.6, rh * 0.75 + 0.9, 0.6, x, y + h + 0.25 + rh * 0.3, z, a); if (w > 5.5 && hr() < 0.6) CHIM.push([x, y + h + 1.2 + rh * 1.05, z, hr()]); }
+    [-1, 1].forEach((s2) => { if (hr() < 0.7) { const [x, z] = loc(cx, cz, a, s2 * (w / 2 - 0.3 + hr() * 1.1), street * (d / 2 + 0.6)); bake(hr() < 0.3 ? ['#E58FB0', '#D86A8C', '#E9B24C'][Math.floor(hr() * 3)] : ['#4F8C3C', '#5C9A44'][Math.floor(hr() * 2)], ICO, x, HY(x, z) + 0.3, z, hr() * 3, 0.8, 0.66, 0.8); } });
+    const nW = Math.max(2, Math.round(w / 2.5)), door = Math.floor(hr() * nW), two = h > 4.6;
+    [1, -1].forEach((sd) => { for (let i = 0; i < nW; i++) { const lx = (i + 0.5) / nW * w - w / 2, lz = sd * (d / 2 + 0.03);
+        if (sd === street && i === door) { const [x, z] = loc(cx, cz, a, lx, lz); SHUT.push([x, y + 0.25, z, a, 0.95, 2.0, 0.1, '#6B4E35']); if (!two) continue; }
+        (two ? [1.35, 3.95] : [1.35]).forEach((wy, fl) => { if (sd === street && i === door && fl === 0) return; const [x, z] = loc(cx, cz, a, lx, lz); WINS.push([x, y + 0.25 + wy - 0.55, z, a, 0.8, 1.1, 0.1]);
+          [-0.6, 0.6].forEach((o) => { const [sx, sz] = loc(cx, cz, a, lx + o, lz); SHUT.push([sx, y + 0.25 + wy - 0.55, sz, a, 0.34, 1.1, 0.07, vc]); }); }); } });
+    if (w < 9 && hr() < 0.6) { // le potager derrière la maison : un carré de terre, trois rangs de légumes
+      const gz = -street * (d / 2 + 3.4), gx = (hr() - 0.5) * 2; { const [x, z] = loc(cx, cz, a, gx, gz); boxAt('#9A7B58', 4.6, 0.1, 3.6, x, HY(x, z) + 0.02, z, a); }
+      [-1.1, 0, 1.1].forEach((o, i) => { const [x, z] = loc(cx, cz, a, gx, gz + o); boxAt(['#5F9A3E', '#7DB24A', '#4E8A3A'][i], 4.0, 0.32, 0.5, x, HY(x, z) + 0.1, z, a); }); }
+    SHAD.push([cx - 0.8, y + 0.33, cz - 0.5, Math.max(w, d) * 0.78, a]); };
+  HAM.forEach((hm) => { const [hx, hz, n, a, slate, church] = hm;
+    if (n <= 3) { // une ferme : le logis, la grange en équerre, une remise
+      house(hx, hz, a, 9, 5.6, 3.4, slate, 1); { const [x, z] = loc(hx, hz, a, -8.5, 7); house(x, z, a + Math.PI / 2, 11, 6.5, 4.2, slate, 1); } { const [x, z] = loc(hx, hz, a, 7, 9); house(x, z, a, 5, 4, 2.6, slate, -1); }
+      for (let k = 0; k < 3; k++) { const [x, z] = loc(hx, hz, a, -14 + k * 13 + hr() * 3, -8 - hr() * 4); tree(x, z, 1 + hr() * 0.4, 0); } return; }
+    for (let k = 0; k < n; k++) { const sd = k % 2 ? 1 : -1, u = (k - (n - 1) / 2) * 8.2 + (hr() - 0.5) * 1.6, w = 6 + hr() * 2.6, d = 4.8 + hr() * 1.4, two = hr() < 0.3, [x, z] = loc(hx, hz, a, u, sd * (2.4 + d / 2 + hr() * 1.2));
+      house(x, z, a, w, d, two ? 5.4 + hr() * 0.4 : 3 + hr() * 0.7, slate, -sd); if (hr() < 0.7 && !(church && sd > 0 && Math.abs(u) < 17)) { const [tx, tz] = loc(hx, hz, a, u + (hr() - 0.5) * 4, sd * (10 + d + hr() * 4)); tree(tx, tz, 0.8 + hr() * 0.5, hr() < 0.3 ? 3 : 0); } }
+    if (church) { // l'église : la nef, son toit, le clocher et sa flèche, au bout de la rue
+      const [x, z] = loc(hx, hz, a, 0, 17 + n * 0.4), y = HY(x, z) - 0.25, st = '#EADFC8', ro = slate ? '#566684' : '#B9523B', R = (lx, lz) => loc(x, z, a, lx, lz);
+      boxAt(st, 13, 6.2, 6.4, x, y, z, a); GABL.push([x, y + 6.2, z, a, 13, 3.4, 6.4, st]); ROOFS.push([x, y + 6.2 - 3.4 * 0.14 + 0.05, z, a, 13.8, 3.4 * 1.14, 6.4 * 1.14, ro]);
+      { const [tx, tz] = R(-8.2, 0); boxAt(st, 4.4, 12.5, 4.4, tx, y, tz, a); boxAt('#DCCFB3', 4.8, 0.4, 4.8, tx, y + 12.5, tz, a); bake('#4F5E7B', new THREE.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).translate(0, 0.5, 0), tx, y + 12.9, tz, a, 4.6, 8.5, 4.6);
+        [[0, 2.24, 0], [0, -2.24, 0], [2.24, 0, Math.PI / 2], [-2.24, 0, Math.PI / 2]].forEach(([lx, lz, rr]) => { const [bx, bz] = loc(tx, tz, a, lx, lz); boxAt('#3B4A5C', 1.1, 2.2, 0.1, bx, y + 9.2, bz, a + rr); }); }
+      [-3.5, 0, 3.5].forEach((lx) => [3.23, -3.23].forEach((lz) => { const [bx, bz] = R(lx + 1, lz); boxAt('#3B4A5C', 0.9, 2.6, 0.1, bx, y + 2.2, bz, a); }));
+      { const [ax, az] = R(7.6, 0); bake(st, new THREE.CylinderGeometry(2.6, 2.6, 5, 8, 1, false, 0, Math.PI).translate(0, 2.5, 0), ax - 0, y, az, a - 0, 1, 1, 1); bake(ro, new THREE.ConeGeometry(2.8, 2.2, 8, 1, false, 0, Math.PI).translate(0, 1.1, 0), ax, y + 5, az, a, 1, 1, 1); }
+      { const [wx, wz] = loc(hx, hz, a, 6 + n * 2, 7.5), wy = HY(wx, wz); bake('#D8CDB6', new THREE.CylinderGeometry(0.9, 1, 0.9, 10).translate(0, 0.45, 0), wx, wy, wz, 0); [-0.75, 0.75].forEach((o) => boxAt('#6B4E35', 0.12, 1.9, 0.12, wx + o, wy + 0.6, wz, 0)); bake('#B9523B', new THREE.ConeGeometry(1.25, 0.7, 4).rotateY(Math.PI / 4).translate(0, 0.35, 0), wx, wy + 2.5, wz, 0); } // le puits
+      SHAD.push([x - 1, y + 0.33, z - 0.6, 9, a]); { const bk = R(0, 9), front = bk[0] + bk[1] > x + z; for (let k = 0; k < 4; k++) { const [tx, tz] = front ? R(k < 2 ? -14 - k * 4.5 : 13 + (k - 2) * 4.5, (hr() - 0.5) * 6) : R(-10 + k * 7, 8 + hr() * 3); tree(tx, tz, 0.9 + hr() * 0.4, k % 2 ? 0 : 3); } } } });
+
+  /* ---------- tout ce qui est « instancié » ---------- */
+  const inst = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.castShadow = false; m.receiveShadow = false; return add(m); };
+  const fin = (m) => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; };
+  const cmp = (x, y, z, rx, ry, sx, sy, sz) => M4.compose(P4.set(x, y, z), Q4.setFromEuler(E4.set(rx, ry, 0)), S4.set(sx, sy, sz));
   const GR = ['#3E6B33', '#4B7A38', '#557F3B', '#355F2E', '#5E8A40', '#2F5629'].map((s) => new THREE.Color(s));
-  { const geo = new THREE.IcosahedronGeometry(1, 1), n = T.length, la = new Float32Array(n), m = new THREE.InstancedMesh(geo, ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'leaf leafattr nosnow'), n);
-    T.forEach((t, k) => { const s = (1.5 + t[2] * 1.1) * t[4]; M.compose(V.set(t[0], HY(t[0], t[1]) + s * 0.8, t[1]), Q.setFromEuler(E.set(t[3] * 3, t[2] * 3, 0)), Sc.set(s, s * 0.95, s)); m.setMatrixAt(k, M);
-      m.setColorAt(k, c.copy(GR[Math.floor(t[3] * 6)])); la[k] = 0.05 + 0.95 * ((t[2] * 7.31) % 1); });
-    geo.setAttribute('aLeaf', new THREE.InstancedBufferAttribute(la, 1)); m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
-  { const geo = new THREE.IcosahedronGeometry(1, 0), n = HG.length, la = new Float32Array(n), m = new THREE.InstancedMesh(geo, ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'leaf leafattr nosnow'), n);
-    HG.forEach((t, k) => { const s = 0.85 + t[2] * 0.5; M.compose(V.set(t[0], HY(t[0], t[1]) + s * 0.55, t[1]), Q.setFromEuler(E.set(t[3] * 3, t[2] * 3, 0)), Sc.set(s * 1.1, s * 0.85, s * 1.1)); m.setMatrixAt(k, M);
-      m.setColorAt(k, c.copy(GR[Math.floor(t[3] * 3) + 1])); la[k] = 0.05 + 0.95 * ((t[3] * 5.17) % 1); });
-    geo.setAttribute('aLeaf', new THREE.InstancedBufferAttribute(la, 1)); m.castShadow = false; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
-  { const cones = T.filter((t) => t[3] < 0.18 && t[4] === 1), geo = new THREE.ConeGeometry(1, 1, 6).translate(0, 0.5, 0), m = new THREE.InstancedMesh(geo, ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'nosnow'), cones.length);
-    cones.forEach((t, k) => { const s = 1 + t[2] * 0.8; M.compose(V.set(t[0] + 1.2, HY(t[0] + 1.2, t[1]), t[1] - 0.8), Q.identity(), Sc.set(s * 1.4, s * 5.2, s * 1.4)); m.setMatrixAt(k, M); m.setColorAt(k, c.copy(GR[t[2] < 0.5 ? 5 : 3])); });
-    m.castShadow = false; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
-  // les hameaux : des maisons crème aux toits de tuiles ou d'ardoise, serrées autour de leur église
-  const HAM = [[-175, -150, 9], [-205, 40, 7], [150, -140, 8], [185, 165, 10], [-60, -205, 6], [60, 190, 8], [-150, 170, 7], [130, 20, 6]];
-  const walls = [], roofs = [], WALL = ['#EFE4CC', '#E8DABA', '#F3EBDA', '#E2D2B0'], ROOF = ['#B9634A', '#C8704F', '#A9583F', '#5B6B85', '#6A6F7A'];
-  HAM.forEach(([hx, hz, n], hk) => { for (let k = 0; k < n; k++) { const a = hr() * 6.28, r = 4 + hr() * 14, x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r;
-    if (hole(x, z) || nearRail(x, z) || edge(x, z) < HZ.e0 + 6) continue; const w = 4 + hr() * 3, d = 3.5 + hr() * 2, h = 3 + hr() * 1.6, ry = (hk * 0.7 + (hr() < 0.5 ? 0 : Math.PI / 2)) + (hr() - 0.5) * 0.3;
-    walls.push([x, z, w, h, d, ry, WALL[Math.floor(hr() * 4)]]); roofs.push([x, z, w + 0.4, 1.6 + hr() * 0.6, d + 0.5, ry, h, ROOF[hk % 2 ? 3 + Math.floor(hr() * 2) : Math.floor(hr() * 3)]]); } });
-  { const bg = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), m = new THREE.InstancedMesh(bg, ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'tint'), walls.length);
-    walls.forEach((w, k) => { M.compose(V.set(w[0], HY(w[0], w[1]) - 0.4, w[1]), Q.setFromEuler(E.set(0, w[5], 0)), Sc.set(w[2], w[3] + 0.4, w[4])); m.setMatrixAt(k, M); m.setColorAt(k, c.set(w[6])); });
-    m.castShadow = false; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
-  { const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, -0.5, -0.5, 0, 0.5, 0, 1, 0.5, -0.5, 0, -0.5, 0, 1, 0.5, 0, 1, -0.5, 0.5, 0, 0.5, 0.5, 0, -0.5, 0, 1, -0.5, 0.5, 0, 0.5, 0, 1, -0.5, 0, 1, 0.5, -0.5, 0, 0.5, 0.5, 0, 0.5, 0, 1, 0.5, 0.5, 0, -0.5, -0.5, 0, -0.5, 0, 1, -0.5], 3)); rg.computeVertexNormals();
-    const m = new THREE.InstancedMesh(rg, ambPatch(new THREE.MeshLambertMaterial({ flatShading: true, side: THREE.DoubleSide }), 'tint'), roofs.length);
-    roofs.forEach((r, k) => { M.compose(V.set(r[0], HY(r[0], r[1]) + r[6], r[1]), Q.setFromEuler(E.set(0, r[5], 0)), Sc.set(r[2], r[3], r[4])); m.setMatrixAt(k, M); m.setColorAt(k, c.set(r[7])); });
-    m.castShadow = false; m.frustumCulled = false; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
-  // l'église de chaque hameau : une nef, un clocher, une flèche d'ardoise
-  const mat = (col) => ambPatch(new THREE.MeshLambertMaterial({ color: col, flatShading: true }), 'tint');
-  const stone = mat('#E3D6BC'), slate = mat('#5B6B85');
-  HAM.forEach(([hx, hz], hk) => { if (hk % 3 === 2) return; const y = HY(hx, hz), g = new THREE.Group(); g.position.set(hx, y - 0.3, hz); g.rotation.y = hk * 0.9; g.userData.dyn = true; scene.add(g);
-    const nef = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 11).translate(0, 2.5, 0), stone); g.add(nef);
-    const toit = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.6, 4, 1).rotateY(Math.PI / 4).scale(0.85, 1, 1.9).translate(0, 6.2, 0), slate); g.add(toit);
-    const tour = new THREE.Mesh(new THREE.BoxGeometry(3.2, 10, 3.2).translate(0, 5, -6.2), stone); g.add(tour);
-    const fl = new THREE.Mesh(new THREE.ConeGeometry(2.4, 7, 8).translate(0, 13.5, -6.2), slate); g.add(fl);
-    g.traverse((o) => { o.castShadow = false; o.raycast = () => {}; }); });
-  window.__hz = { quads: P.length / 18, trees: T.length, hedges: HG.length, houses: walls.length };
-}
+  { // feuillages (une boule par touffe, comme dans la forêt), troncs, sapins, ombres au pied
+    const blobs = [], trunks = [], cones = [], shad = [];
+    T.forEach((t) => { const [x, z, s, ty, r1, r2, e] = t, y = HY(x, z), near = e < 100;
+      if (ty === 1) { const w0 = 1 + r1 * 0.5; trunks.push([x, y, z, 0.9 * s, s]); (near ? [0, 1, 2] : [0]).forEach((j) => { const w = [1.5, 1.15, 0.8][j] * s * w0; cones.push([x, y + 0.6 * s + j * 1.5 * s, z, near ? w : w * 1.1, near ? 2.4 * s : 5.2 * s, r1, j]); }); shad.push([x, y, z, 1.5 * s]); return; }
+      if (ty === 2) { trunks.push([x, y, z, 0.8 * s, 1.6 * s]); blobs.push([x, y + 5.2 * s, z, 1.0 * s, 4.2 * s, 1.0 * s, r1, 0, 4, 0]); shad.push([x, y, z, 1.2 * s]); return; }
+      if (ty === 3) { trunks.push([x, y, z, 0.7 * s, 1.1 * s]); blobs.push([x, y + 2.4 * s, z, 2.0 * s, 1.7 * s, 2.0 * s, r1, 0, 1 + Math.floor(r2 * 2), 0]); shad.push([x, y, z, 1.7 * s]); return; }
+      if (ty === 4) { trunks.push([x, y, z, 1.1 * s, 0.9 * s]); blobs.push([x, y + 2.3 * s, z, 2.3 * s, 1.5 * s, 2.3 * s, r1, 0, 4, 0.05]); blobs.push([x + 0.9 * s, y + 1.9 * s, z + 0.6 * s, 1.5 * s, 1.2 * s, 1.5 * s, r2, 0, 4, 0.03]); shad.push([x, y, z, 2.4 * s]); return; }
+      const th = ty === 5 ? 1.5 : 1; trunks.push([x, y, z, s * (ty === 5 ? 1.2 : 1), s * th]);
+      if (!near) { blobs.push([x, y + 2.9 * s * th, z, 1.9 * s, 1.7 * s, 1.9 * s, r1, r2, Math.floor(r2 * 6), 0]); shad.push([x, y, z, 1.9 * s]); return; }
+      [1.55, 1.05, 0.9].forEach((k, j) => { const a = r1 * 6.28 + j * 2.1, r = j ? 0.75 * s * k : 0; blobs.push([x + Math.cos(a) * r, y + ((j ? 2.2 : 2.7) + (th - 1) * 1.6) * s + (j === 2 ? 0.6 : 0), z + Math.sin(a) * r, s * k, s * k * 0.88, s * k, (r1 * 7.3 + j * 0.37) % 1, r2, Math.floor((r1 * 13 + j) % 6), (r2 - 0.5) * 0.05]); });
+      shad.push([x, y, z, 2.1 * s]); });
+    // près du village, des boules fines ; au loin, dans la brume, des boules à douze faces (deux fois moins de triangles)
+    [[blobs.filter((b) => edge(b[0], b[2]) < 100), new THREE.IcosahedronGeometry(1, 1)], [blobs.filter((b) => edge(b[0], b[2]) >= 100), new THREE.DodecahedronGeometry(1.04, 0)]].forEach(([L, geo]) => { if (!L.length) return;
+      const la = new Float32Array(L.length), m = inst(geo, hazeMat(ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'leaf leafattr nosnow')), L.length);
+      L.forEach((b, k) => { m.setMatrixAt(k, cmp(b[0], b[1], b[2], b[7] * 3, b[6] * 3, b[3], b[4], b[5])); m.setColorAt(k, cT.copy(GR[b[8]]).offsetHSL(0, 0, b[9])); la[k] = 0.05 + 0.95 * b[6]; });
+      geo.setAttribute('aLeaf', new THREE.InstancedBufferAttribute(la, 1)); fin(m); });
+    { const m = inst(new THREE.CylinderGeometry(0.16, 0.24, 1.6, 5, 1, true).translate(0, 0.8, 0), hazeMat(new THREE.MeshLambertMaterial({ color: '#5E4630' })), trunks.length); trunks.forEach((t, k) => m.setMatrixAt(k, cmp(t[0], t[1] - 0.1, t[2], 0, 0, t[3], t[4], t[3]))); fin(m); }
+    { const m = inst(new THREE.ConeGeometry(1, 1, 7).translate(0, 0.5, 0), hazeMat(ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'nosnow')), cones.length);
+      cones.forEach((c, k) => { m.setMatrixAt(k, cmp(c[0], c[1], c[2], 0, c[5] * 3, c[3], c[4], c[3])); m.setColorAt(k, cT.copy(GR[(c[6] + Math.floor(c[5] * 6)) % 2 ? 5 : 3])); }); fin(m); }
+    // les ombres au pied des arbres et des maisons : un disque sombre, très doux
+    { const all = shad.map((s) => [s[0] - s[3] * 0.25, s[1] + 0.09, s[2] - s[3] * 0.12, s[3], s[3] * 0.8, 0]).concat(SHAD.map((s) => [s[0], s[1], s[2], s[3], s[3] * 0.62, s[4]]));
+      const m = inst(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI / 2), hazeMat(new THREE.MeshBasicMaterial({ color: '#22301A', transparent: true, opacity: 0.17, depthWrite: false })), all.length); m.renderOrder = 2;
+      all.forEach((s, k) => m.setMatrixAt(k, cmp(s[0], s[1], s[2], 0, s[5], s[3], 1, s[4]))); fin(m); } }
+  { // les haies : des tronçons de 5 m, taillés à six pans, posés bout à bout
+    const geo = new THREE.CylinderGeometry(0.5, 0.5, 1, 6).rotateZ(Math.PI / 2).translate(0, 0.25, 0), m = inst(geo, hazeMat(ambPatch(new THREE.MeshLambertMaterial({ flatShading: true }), 'nosnow')), HG.length), HC = ['#4A7A38', '#42702F', '#538340'].map((s) => new THREE.Color(s));
+    HG.forEach((h, k) => { m.setMatrixAt(k, cmp(h[0], HY(h[0], h[1]) + 0.05, h[1], 0, h[2] ? 0 : Math.PI / 2, 5.15, 1.5 * h[3], 1.25)); m.setColorAt(k, HC[k % 3]); }); fin(m); }
+  { // maisons
+    const wm = hazeMat(ambPatch(new THREE.MeshLambertMaterial(), 'nosnow'));
+    const m1 = inst(UB, wm, WALLS.length); WALLS.forEach((w, k) => { m1.setMatrixAt(k, cmp(w[0], w[1], w[2], 0, w[3], w[4], w[5], w[6])); m1.setColorAt(k, cT.set(w[7])); }); fin(m1);
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 1, 0, 0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 1, 0], 3)); pg.computeVertexNormals();
+    const m2 = inst(pg, wm, GABL.length); GABL.forEach((w, k) => { m2.setMatrixAt(k, cmp(w[0], w[1], w[2], 0, w[3], w[4], w[5], w[6])); m2.setColorAt(k, cT.set(w[7])); }); fin(m2);
+    // le toit : deux pans épais, du faîtage aux égouts
+    const rp = [], ru = [], t = 0.09, slab = (sg) => { const A = [-0.5, 1, 0, 0, 0], B = [0.5, 1, 0, 3, 0], Cc = [0.5, 0, sg * 0.5, 3, 2], D = [-0.5, 0, sg * 0.5, 0, 2], dn = (p) => [p[0], p[1] - t, p[2], 0.06, 0.06];
+      const q = (a, b, c, d) => (sg > 0 ? [a, d, c, a, c, b] : [a, b, c, a, c, d]).forEach((p) => { rp.push(p[0], p[1], p[2]); ru.push(p[3], p[4]); });
+      q(A, B, Cc, D); q(dn(A), dn(D), dn(Cc), dn(B)); q(D, Cc, dn(Cc), dn(D)); q(A, D, dn(D), dn(A)); q(B, dn(B), dn(Cc), Cc); };
+    slab(1); slab(-1); const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(ru, 2)); rg.computeVertexNormals();
+    // les rangs de tuiles : une petite texture, quatre rangs décalés, chaque tuile un peu plus claire ou plus sombre
+    const rtex = (() => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; const g = cv.getContext('2d'); for (let r = 0; r < 4; r++) for (let c = -1; c < 8; c++) { const v = Math.round(255 * (0.86 + 0.14 * h2(r * 3 + 1, c + 7))); g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; g.fillRect(c * 8 + (r % 2) * 4, r * 16, 8, 16); g.fillStyle = 'rgba(60,30,20,0.28)'; g.fillRect(c * 8 + (r % 2) * 4, r * 16 + 13, 8, 3); g.fillRect(c * 8 + (r % 2) * 4, r * 16, 1, 16); }
+      const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4; return tx; })();
+    const m3 = inst(rg, hazeMat(ambPatch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: rtex }), '')), ROOFS.length); ROOFS.forEach((w, k) => { m3.setMatrixAt(k, cmp(w[0], w[1], w[2], 0, w[3], w[4], w[5], w[6])); m3.setColorAt(k, cT.set(w[7])); }); fin(m3);
+    const m4 = inst(UB, hazeMat(ambPatch(new THREE.MeshLambertMaterial({ color: '#3B4A5C' }), 'glowall nosnow')), WINS.length); WINS.forEach((w, k) => m4.setMatrixAt(k, cmp(w[0], w[1], w[2], 0, w[3], w[4], w[5], w[6]))); fin(m4);
+    const m5 = inst(UB, wm, SHUT.length); SHUT.forEach((w, k) => { m5.setMatrixAt(k, cmp(w[0], w[1], w[2], 0, w[3], w[4], w[5], w[6])); m5.setColorAt(k, cT.set(w[7])); }); fin(m5); }
+  { // les bottes de foin, rondes, couchées dans les chaumes
+    const m = inst(new THREE.CylinderGeometry(0.75, 0.75, 1.25, 12).rotateZ(Math.PI / 2).translate(0, 0.75, 0), hazeMat(ambPatch(new THREE.MeshLambertMaterial({ color: '#E3C56A' }), 'tint')), BALES.length);
+    BALES.forEach((b, k) => m.setMatrixAt(k, cmp(b[0], HY(b[0], b[1]), b[1], 0, b[2], 1, 1, 1))); fin(m); }
+  { // les vaches normandes : blanches, tachées de brun
+    const cg = [], bg = [], part = (L, w, h, d, x, y, z) => L.push(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z));
+    part(cg, 1.7, 0.8, 0.75, 0, 0.55, 0); part(cg, 0.5, 0.5, 0.5, 1.0, 0.95, 0); part(cg, 0.22, 0.6, 0.6, 0.6, 0, 0); part(cg, 0.22, 0.6, 0.6, -0.6, 0, 0);
+    part(bg, 0.7, 0.5, 0.79, -0.3, 0.9, 0); part(bg, 0.45, 0.45, 0.79, 0.45, 0.6, 0); part(bg, 0.2, 0.3, 0.54, 1.2, 0.95, 0);
+    const one = (L) => { const p = [], n = []; L.forEach((g) => { const q = g.toNonIndexed(); p.push(...q.attributes.position.array); n.push(...q.attributes.normal.array); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g; };
+    const a = inst(one(cg), hazeMat(new THREE.MeshLambertMaterial({ color: '#F6F1E6' })), COWS.length), b = inst(one(bg), hazeMat(new THREE.MeshLambertMaterial({ color: '#8A5A3C' })), COWS.length);
+    COWS.forEach((c, k) => { const s = 0.95 + c[3] * 0.25; cmp(c[0], HY(c[0], c[1]), c[1], 0, c[2], s, s, s); a.setMatrixAt(k, M4); b.setMatrixAt(k, M4); }); fin(a); fin(b); }
+  { // les fleurs des prés : des semis de pâquerettes, de boutons d'or et de coquelicots, par petites taches, près du village
+    const FL = [], FC = ['#FFFDF6', '#FFFDF6', '#F6D54A', '#F6D54A', '#E0483A', '#E890B4', '#8FA6E8'].map((c) => new THREE.Color(c));
+    for (let k = 0; k < 520; k++) { const x = BX0 - 100 + hr() * (BX1 - BX0 + 200), z = BZ0 - 100 + hr() * (BZ1 - BZ0 + 200), e = edge(x, z); if (e < 34 || e > 100) continue;
+      const f = fieldOf(x, z), fld = clear(x, z) && !isWood(x, z) ? CROPS[cropOf(f)][0] : 'pre0'; if ((fld !== 'pre' && fld !== 'pre0' && fld !== 'verger') || nearRail(x, z, 6) || rivD(x, z) < rivA(z) + rivB(z) * 0.5 || ((x < BX0 || x > BX1) && Math.abs(z) < 3) || inGare(x, z)) continue;
+      const col = Math.floor(hr() * FC.length), n = 5 + Math.floor(hr() * 9), R = 1.5 + hr() * 2.5; for (let j = 0; j < n; j++) { const a = hr() * 6.28, r = Math.sqrt(hr()) * R; FL.push([x + Math.cos(a) * r, z + Math.sin(a) * r, 0.11 + hr() * 0.09, hr() < 0.8 ? col : Math.floor(hr() * FC.length)]); } }
+    const m = inst(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2), hazeMat(ambPatch(new THREE.MeshLambertMaterial(), 'nosnow', { key: 'fl', frag: 'if (uSnow > 0.4) discard;\n' })), FL.length);
+    FL.forEach((f, k) => { m.setMatrixAt(k, cmp(f[0], HY(f[0], f[1]) + 0.11, f[1], 0, 0, f[2], 1, f[2])); m.setColorAt(k, FC[f[3]]); }); fin(m); window.__hzFl = FL.length; }
+  if (CHIM.length) { // la fumée des cheminées : trois bouffées par cheminée, qui montent, grossissent et s'effacent
+    const N = CHIM.length * 3, m = inst(new THREE.IcosahedronGeometry(1, 1), hazeMat(new THREE.MeshLambertMaterial({ color: '#FBF7EE', transparent: true, opacity: 0.42, depthWrite: false })), N); m.renderOrder = 3; m.frustumCulled = false;
+    const tok = HZ.smoke = {}, tick = () => { if (HZ.smoke !== tok) return; requestAnimationFrame(tick); const t = performance.now() / 1000;
+      for (let k = 0; k < N; k++) { const c = CHIM[(k / 3) | 0], p = (t * 0.085 + c[3] + (k % 3) / 3) % 1, s = (0.3 + p * 1.15) * Math.min(1, p * 7) * Math.pow(1 - p, 0.7);
+        m.setMatrixAt(k, cmp(c[0] + p * p * 2.6 + Math.sin(p * 5 + c[3] * 9) * 0.25, c[1] + p * 6, c[2] + p * p * 0.9, 0, 0, s, s * 0.9, s)); } m.instanceMatrix.needsUpdate = true; };
+    tick(); window.__hzCh = CHIM.length; }
+  // les pièces fondues (églises, cheminées)
+  BK.forEach((b, col) => { const n = b.p.reduce((a, p) => a + p.length, 0), Pp = new Float32Array(n), Nn = new Float32Array(n); let k = 0; b.p.forEach((p, i) => { Pp.set(p, k); Nn.set(b.n[i], k); k += p.length; });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Pp, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
+    const fleur = col === '#E58FB0' || col === '#D86A8C' || col === '#E9B24C'; // les arbustes en fleurs s'effacent sous la neige
+    add(new THREE.Mesh(g, hazeMat(ambPatch(new THREE.MeshLambertMaterial({ color: col }), col === '#3B4A5C' ? 'glowall nosnow' : 'nosnow', fleur ? { key: 'fl', frag: 'if (uSnow > 0.4) discard;\n' } : undefined)))); });
+  window.__hz = { quads: nq, trees: T.length, hedges: HG.length, houses: WALLS.length, cows: COWS.length, bales: BALES.length };
+} /*END buildHorizon*/
+buildHorizon();
 
 /* ================= LA VOIE FERRÉE ET LE TRAIN QUI PASSE (Romain, 04/12/2026) =================
    Une ligne de campagne au sud du village : ballast, traverses, deux rails, un viaduc de pierre sur la rivière, un tunnel à chaque bout.
    De temps en temps, jamais au même rythme, un petit train à vapeur sort d'un tunnel, siffle, traverse le paysage et rentre dans l'autre. */
 const TRAIN = { on: false, x: 0, dir: 1, wait: 30 + Math.random() * 40, speed: 12, cars: [], smoke: [], whistled: 0, group: null };
 { const RY = RAIL.y, RZ = RAIL.z, X0 = RAIL.x0 - 12, X1 = RAIL.x1 + 12, PW = RAIL.x0 - 5.2, PE = RAIL.x1 + 5.2, L = X1 - X0, XM = (X0 + X1) / 2;
+  const HM = {}, hm = (c) => HM[c] || (HM[c] = hazeMat(mat(c).clone())); // les mêmes couleurs, prises dans la brume du paysage
   const noPick = (o) => o.traverse((m) => { m.raycast = () => {}; });
   // la plateforme : ballast, traverses, rails
-  const ballast = box(L, 0.55, 3.4, '#A79D8B', XM, RY - 0.62, RZ); ballast.castShadow = false; noPick(ballast);
-  { const n = Math.floor(L / 0.75), geo = new THREE.BoxGeometry(0.26, 0.12, 2.5), m = new THREE.InstancedMesh(geo, mat('#6B4E35'), n), M = new THREE.Matrix4();
+  const ballast = box(L, 0.55, 3.4, hm('#A79D8B'), XM, RY - 0.62, RZ); ballast.castShadow = false; noPick(ballast);
+  { const n = Math.floor(L / 0.75), geo = new THREE.BoxGeometry(0.26, 0.12, 2.5), m = new THREE.InstancedMesh(geo, hm('#6B4E35'), n), M = new THREE.Matrix4();
     for (let k = 0; k < n; k++) { M.makeTranslation(X0 + 0.4 + k * 0.75, RY - 0.03, RZ); m.setMatrixAt(k, M); } m.receiveShadow = true; m.userData.dyn = true; m.raycast = () => {}; scene.add(m); }
-  [-0.72, 0.72].forEach((dz) => { const r = mesh(new THREE.BoxGeometry(L, 0.14, 0.1), '#8C8E94', XM, RY + 0.1, RZ + dz); r.castShadow = false; noPick(r); });
+  [-0.72, 0.72].forEach((dz) => { const r = mesh(new THREE.BoxGeometry(L, 0.14, 0.1), hm('#8C8E94'), XM, RY + 0.1, RZ + dz); r.castShadow = false; noPick(r); });
   // le viaduc : un mur de pierre percé d'arches, sur la vallée de la rivière
   { const W = 50, H0 = -3, H1 = RY - 0.35, n = 9, pitch = W / n, open = pitch - 1.9, sh = new THREE.Shape();
     // un seul contour (les arches sont des encoches du bas) : des « trous » qui touchent le bord cassent la triangulation
@@ -1536,15 +1714,15 @@ const TRAIN = { on: false, x: 0, dir: 1, wait: 30 + Math.random() * 40, speed: 1
       sh.lineTo(cx - r, H0); sh.lineTo(cx - r, top); sh.absarc(cx, top, r, Math.PI, 0, true); sh.lineTo(cx + r, H0); }
     sh.lineTo(W / 2, H0); sh.lineTo(W / 2, H1); sh.lineTo(-W / 2, H1); sh.lineTo(-W / 2, H0);
     const g = new THREE.ExtrudeGeometry(sh, { depth: 3.6, bevelEnabled: false }); g.translate(0, 0, -1.8);
-    const v = mesh(g, '#D8CBB0', RMID, 0, RZ); v.userData.dyn = true; noPick(v);
-    [-1.9, 1.9].forEach((dz) => { const p = box(W + 1, 0.55, 0.3, '#CFC3A8', RMID, H1 - 0.05, RZ + dz); p.userData.dyn = true; noPick(p); }); }
+    const v = mesh(g, hm('#D8CBB0'), RMID, 0, RZ); v.userData.dyn = true; noPick(v);
+    [-1.9, 1.9].forEach((dz) => { const p = box(W + 1, 0.55, 0.3, hm('#CFC3A8'), RMID, H1 - 0.05, RZ + dz); p.userData.dyn = true; noPick(p); }); }
   // les deux têtes de tunnel, en pierre, avec leur gueule sombre
   const portal = (x, face) => { const sh = new THREE.Shape(), w = 10, h = 9.5, r = 2.5, sp = RY + 3.2 - (RY - 0.9); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(w / 2, h); sh.lineTo(-w / 2, h); sh.lineTo(-w / 2, 0);
     const arch = () => { const p = new THREE.Shape(); p.moveTo(-r, 0.01); p.lineTo(r, 0.01); p.lineTo(r, sp); p.absarc(0, sp, r, 0, Math.PI, false); p.lineTo(-r, 0.01); return p; };
     sh.holes.push(arch());
     const g = new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false }); g.translate(0, 0, -1.2); g.rotateY(face > 0 ? Math.PI / 2 : -Math.PI / 2); // la face avant est à x, le corps derrière
-    const p = mesh(g, '#CBBE9F', x, RY - 0.9, RZ); p.userData.dyn = true; noPick(p);
-    const cap = box(1.6, 0.6, 10.8, '#B9AC8E', x - face * 0.6, RY - 0.9 + 9.5, RZ); cap.userData.dyn = true; noPick(cap);
+    const p = mesh(g, hm('#CBBE9F'), x, RY - 0.9, RZ); p.userData.dyn = true; noPick(p);
+    const cap = box(1.6, 0.6, 10.8, hm('#B9AC8E'), x - face * 0.6, RY - 0.9 + 9.5, RZ); cap.userData.dyn = true; noPick(cap);
     const dg = new THREE.ShapeGeometry(arch()); dg.rotateY(face > 0 ? Math.PI / 2 : -Math.PI / 2);
     const dark = mesh(dg, new THREE.MeshBasicMaterial({ color: '#15130f' }), x - face * 0.15, RY - 0.9, RZ); dark.castShadow = false; dark.receiveShadow = false; dark.userData.dyn = true; noPick(dark); };
   portal(PW, 1); portal(PE, -1);
