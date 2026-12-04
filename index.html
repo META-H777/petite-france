@@ -1426,7 +1426,7 @@ mergeStatic();
    la rivière qui redevient sauvage et serpente, des hameaux aux toits de tuiles autour de leur clocher, des vaches, des bottes de foin.
    Tout autour, une brume légère : le monde s'efface doucement à mesure qu'on s'éloigne du village.
    Tout est « instancié » ou fondu en quelques maillages : très peu d'appels de dessin pour le téléphone. */
-const HZ = { R: 178, step: 5, e0: 33 };
+const HZ = { R: 178, step: 5, e0: 33, pre: 72 }; // pre = largeur de la bande de pré nu qui entoure la forêt du village
 /* la voie ferrée : elle longe le village au sud, à 42 m de la lisière, sort d'un tunnel à l'ouest et rentre dans un autre à l'est,
    et passe la rivière sur un viaduc de pierre. y = hauteur des rails. */
 const RAIL = { z: BZ1 + 42, x0: -185, x1: 150, y: 6.2 };
@@ -1438,7 +1438,7 @@ function hazeMat(m) { const f = m.onBeforeCompile, k = m.customProgramCacheKey ?
   m.customProgramCacheKey = () => (k ? k() : '') + ':hz';
   m.onBeforeCompile = (sh, r) => { if (f) f(sh, r);
     sh.vertexShader = 'varying vec2 vHzW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 hzP = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n hzP = instanceMatrix * hzP;\n#endif\n vHzW = (modelMatrix * hzP).xz; }');
-    sh.fragmentShader = 'varying vec2 vHzW;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\n{ float hzE = max(max(' + BX0.toFixed(1) + ' - vHzW.x, vHzW.x - ' + BX1.toFixed(1) + '), max(' + BZ0.toFixed(1) + ' - vHzW.y, vHzW.y - ' + BZ1.toFixed(1) + ')); float hzK = smoothstep(46.0, 172.0, hzE); gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, hzK * (0.3 + 0.7 * hzK)); }\n#endif'); };
+    sh.fragmentShader = 'varying vec2 vHzW;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\n{ float hzE = max(max(' + BX0.toFixed(1) + ' - vHzW.x, vHzW.x - ' + BX1.toFixed(1) + '), max(' + BZ0.toFixed(1) + ' - vHzW.y, vHzW.y - ' + BZ1.toFixed(1) + ')); float hzK = smoothstep(34.0, 165.0, hzE); gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, hzK * (0.3 + 0.7 * hzK)); }\n#endif'); };
   m.needsUpdate = true; return m; }
 function buildHorizon() {
   if (HZG) { scene.remove(HZG); HZG.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
@@ -1477,26 +1477,29 @@ function buildHorizon() {
   const inGare = (x, z) => x > GARE.x - 30 && x < GARE.x + 30 && z > BZ1 + 20 && z < RAIL.z + 4;
 
   /* ---------- les hameaux et les fermes : [x, z, maisons, angle de la rue, ardoise ?, église ?] ---------- */
-  const HAM = [[134, -27, 8, 0, 0, 1], [98, 152, 7, 0.35, 0, 1], [-96, 150, 6, -0.3, 0, 0], [-172, 40, 7, 1.15, 1, 1], [16, -170, 7, 0.15, 1, 1], [128, -152, 5, -0.6, 0, 0], [-162, -150, 5, 0.8, 1, 0],
-    [150, 64, 3, 0.9, 0, 0], [-152, -58, 3, 0.2, 1, 0], [-2, 180, 3, 0.1, 0, 0], [84, -128, 3, 1.2, 0, 0]];
+  const HAM = [[178, -42, 7, 0, 0, 1], [-112, 192, 6, -0.3, 0, 1], [16, -206, 7, 0.15, 1, 1], [-214, -46, 6, 1.15, 1, 0]];
+  // les bosquets : [x, z, rayon]. Peu, bien ronds, loin de la forêt du village
+  const GROVES = [[160, -175, 16], [-185, -150, 15], [156, 200, 14], [-168, 204, 15], [88, -200, 12], [40, 204, 13]];
+  const grove = (x, z) => { let m = 9; for (const g of GROVES) { const d = Math.hypot(x - g[0], (z - g[1]) * 1.25) / g[2]; if (d < m) m = d; } return m; };
   const hamD = (x, z) => { let m = 1e9; for (const h of HAM) { const d = Math.hypot(x - h[0], z - h[1]) - (h[2] > 3 ? 24 + h[2] * 2 : 15); if (d < m) m = d; } return m; };
   // libre : ni rivière, ni grand-route, ni voie, ni colline de tunnel, ni hameau
-  const clear = (x, z, m) => { m = m || 0; const e = edge(x, z); if (e < 50 || e > HZ.R - 4) return false; if (rivD(x, z) < rivA(z) + rivB(z) + 7 + m) return false; if ((x < BX0 || x > BX1) && Math.abs(z) < 9 + m) return false;
+  const clear = (x, z, m) => { m = m || 0; const e = edge(x, z); if (e < HZ.pre || e > HZ.R - 4) return false; if (rivD(x, z) < rivA(z) + rivB(z) + 7 + m) return false; if ((x < BX0 || x > BX1) && Math.abs(z) < 9 + m) return false;
     if (nearRail(x, z, 21 + m) || bump(x, z) > 1.2 || hamD(x, z) < m) return false; return true; };
 
-  /* ---------- les parcelles : 30 × 20 m, alignées sur la trame du village, décalées d'un rang à l'autre ---------- */
-  const fieldOf = (x, z) => { const j = Math.floor(z / 20), ox = ((j % 3) + 3) % 3 * 10, i = Math.floor((x + ox) / 30); return { i, j, x0: i * 30 - ox, z0: j * 20 }; };
-  // [nom, couleur, écart des sillons (m), rang de contraste dans la texture, poids]
-  const CROPS = [['pre', null, 0, 0, 22], ['ble', '#E8C450', 1.15, 1, 14], ['chaume', '#E2CB7A', 1.3, 0, 7], ['jeune', '#9CCB52', 1.4, 1, 14], ['mais', '#62A03E', 1.7, 2, 9], ['labour', '#B9936A', 1.0, 1, 4],
-    ['lavande', '#A081D8', 2.2, 3, 5], ['colza', '#F0D94A', 1.2, 0, 4], ['vigne', '#7CA843', 2.6, 3, 7], ['verger', null, 0, 0, 9]];
+  /* ---------- les parcelles : de grands champs de 60 × 40 m, alignés sur la trame du village, décalés d'un rang à l'autre ---------- */
+  const FW = 60, FD = 40;
+  const fieldOf = (x, z) => { const j = Math.floor(z / FD), ox = ((j % 3) + 3) % 3 * 20, i = Math.floor((x + ox) / FW); return { i, j, x0: i * FW - ox, z0: j * FD }; };
+  // [nom, couleur, écart des sillons (m), rang de contraste dans la texture, poids] : peu de tons, tous doux
+  const CROPS = [['pre', null, 0, 0, 40], ['ble', '#E4D38B', 1.4, 0, 17], ['jeune', '#A9CC69', 1.6, 0, 16], ['vert', '#8DBA58', 1.9, 1, 12], ['terre', '#CFB98F', 1.3, 0, 6]];
   const CW = CROPS.reduce((a, c) => a + c[4], 0), FT = new Map();
   const cropOf = (f) => { const key = f.i + ':' + f.j; let c = FT.get(key); if (c === undefined) { let r = h2(f.i * 1.7 + 3.1, f.j * 2.3 - 1.7) * CW; c = 0; while (r > CROPS[c][4]) { r -= CROPS[c][4]; c++; } FT.set(key, c); } return c; };
-  const isWood = (x, z) => { const e = edge(x, z); return bump(x, z) > 2.5 || (e > 58 && fbm(x * 0.017 + 3.3, z * 0.017 - 8.1) > 0.61); };
+  const isWood = (x, z) => bump(x, z) > 6 || grove(x, z) < 1;
+  const FOK = new Map(), fieldOK = (f) => { const key = f.i + ':' + f.j; let o = FOK.get(key); if (o === undefined) { o = true; for (let a = 0; a <= 2 && o; a++) for (let b = 0; b <= 2 && o; b++) { const x = f.x0 + 2 + a * (FW - 4) / 2, z = f.z0 + 2 + b * (FD - 4) / 2; if (!clear(x, z, 2) || isWood(x, z)) o = false; } FOK.set(key, o); } return o; };
   const cT = new THREE.Color(), cU = new THREE.Color();
   const groundCol = (x, z, c) => { const n = Math.sin(x * 0.11) * Math.cos(z * 0.13) + Math.sin(x * 0.037 + z * 0.05); return c.set(x < RIVER.x0 ? '#7FAE4C' : '#78AA49').offsetHSL(n * 0.012, 0, n * 0.022); };
 
   /* ---------- le sol : un seul maillage ; chaque parcelle a sa couleur, et une texture de sillons qui suit son sens de labour ---------- */
-  const tex = (() => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 8; const g = cv.getContext('2d'), K = [0.93, 0.86, 0.78, 0.68];
+  const tex = (() => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 8; const g = cv.getContext('2d'), K = [0.95, 0.91, 0.87, 0.83];
     K.forEach((k, r) => { for (let x = 0; x < 64; x++) { const u = x / 64, t = u < 0.5 ? ss(0.42, 0.5, u) : 1 - ss(0.92, 1, u), v = Math.round(255 * (1 - (1 - k) * t)); g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; g.fillRect(x, r * 2, 1, 2); } });
     const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t; })();
   const S = HZ.step, P = [], C = [], N = [], UV = [], V0 = new THREE.Vector3();
@@ -1504,10 +1507,10 @@ function buildHorizon() {
   const NRM = (x, z) => { const d = 1.5, hx = H0(x + d, z) - H0(x - d, z), hz = H0(x, z + d) - H0(x, z - d); return V0.set(-hx, 2 * d, -hz).normalize(); };
   const x0 = Math.floor((BX0 - HZ.R) / S) * S, x1 = BX1 + HZ.R, z0 = Math.floor((BZ0 - HZ.R) / S) * S, z1 = BZ1 + HZ.R; let nq = 0;
   for (let x = x0; x < x1; x += S) for (let z = z0; z < z1; z += S) { const cx = x + S / 2, cz = z + S / 2, e = edge(cx, cz); if (e < HZ.e0 - 1) continue;
-    const q = [[x, z], [x, z + S], [x + S, z + S], [x + S, z]], f = fieldOf(cx, cz), ok = clear(cx, cz), wood = isWood(cx, cz), k = ok && !wood ? cropOf(f) : -1, cr = k >= 0 ? CROPS[k] : null;
+    const q = [[x, z], [x, z + S], [x + S, z + S], [x + S, z]], f = fieldOf(cx, cz), ok = fieldOK(f), k = ok ? cropOf(f) : -1, cr = k >= 0 ? CROPS[k] : null;
     let u = [0.25, 0.25, 0.25, 0.25], v = 0.125, flat = false;
-    if (cr) { flat = true; if (cr[1]) { cT.set(cr[1]).offsetHSL((h2(f.i, f.j * 3) - 0.5) * 0.02, 0, (h2(f.i * 5, f.j) - 0.5) * 0.05); const dir = h2(f.i * 7 + 1, f.j * 11) < 0.5; u = q.map((p) => (dir ? p[0] : p[1]) / cr[2]); v = (cr[3] + 0.5) / 4; }
-      else groundCol(f.x0 + 15, f.z0 + 10, cT).offsetHSL((h2(f.i, f.j * 3) - 0.5) * 0.025, 0.02, (h2(f.i * 5, f.j) - 0.5) * 0.07); }
+    if (cr) { flat = true; if (cr[1]) { cT.set(cr[1]).offsetHSL((h2(f.i, f.j * 3) - 0.5) * 0.012, 0, (h2(f.i * 5, f.j) - 0.5) * 0.03); const dir = h2(f.i * 7 + 1, f.j * 11) < 0.5; u = q.map((p) => (dir ? p[0] : p[1]) / cr[2]); v = (cr[3] + 0.5) / 4; }
+      else groundCol(f.x0 + FW / 2, f.z0 + FD / 2, cT).offsetHSL((h2(f.i, f.j * 3) - 0.5) * 0.012, 0.01, (h2(f.i * 5, f.j) - 0.5) * 0.03); }
     [0, 1, 2, 0, 2, 3].forEach((i) => { const p = q[i]; P.push(p[0], drawY(p[0], p[1]), p[1]);
       if (!flat) { groundCol(p[0], p[1], cT); const n = fbm(p[0] * 0.03, p[1] * 0.03) - 0.5; cT.offsetHSL(n * 0.015, 0, n * 0.05); if (isWood(p[0], p[1])) cT.lerp(cU.set('#5C8A3F'), 0.6); }
       C.push(cT.r, cT.g, cT.b); const n = NRM(p[0], p[1]); N.push(n.x, n.y, n.z); UV.push(u[i], v); }); nq++; }
@@ -1558,33 +1561,30 @@ function buildHorizon() {
 
   /* ---------- les arbres : [x, z, taille, type, hasard, hasard] ; 0 feuillu, 1 sapin, 2 peuplier, 3 fruitier, 4 saule, 5 platane ---------- */
   const T = [], tree = (x, z, s, t) => { const e = edge(x, z); if (e > 152 || e < 30.5) return; T.push([x, z, s, t, hr(), hr(), e]); };
-  // la lisière : la forêt s'éclaircit peu à peu
-  for (let k = 0; k < 9000; k++) { const x = BX0 - 52 + hr() * (BX1 - BX0 + 104), z = BZ0 - 52 + hr() * (BZ1 - BZ0 + 104), e = edge(x, z); if (e < 31 || e > 52) continue; const p = Math.pow(1 - (e - 31) / 21, 1.6) * 0.5;
-    if (hr() > p || rivD(x, z) < rivA(z) + rivB(z) + 2.5 || ((x < BX0 || x > BX1) && Math.abs(z) < 7) || nearRail(x, z, 10) || inGare(x, z)) continue; tree(x, z, 0.85 + hr() * 0.6, hr() < 0.22 ? 1 : 0); }
-  // les bois
-  for (let k = 0; k < 30000; k++) { const x = x0 + hr() * (x1 - x0), z = z0 + hr() * (z1 - z0); if (!isWood(x, z) || edge(x, z) < 50 || nearRail(x, z, 12) || hamD(x, z) < 0 || rivD(x, z) < 14 || ((x < BX0 || x > BX1) && Math.abs(z) < 8) || hr() > 0.3) continue; tree(x, z, 0.9 + hr() * 0.7, hr() < 0.25 ? 1 : 0); }
+  // la forêt du village garde son bord net : aucun arbre isolé dans la bande de pré qui l'entoure
+  // les bosquets, et le bois qui couvre chaque colline de tunnel
+  for (let x = Math.floor(x0 / 3.1) * 3.1; x < x1; x += 3.1) for (let z = Math.floor(z0 / 3.1) * 3.1; z < z1; z += 3.1) { const jx = x + (h2(x, z) - 0.5) * 2.2, jz = z + (h2(z + 7, x) - 0.5) * 2.2;
+    // au-dessus du tunnel le bois se referme ; devant chaque entrée, le passage reste libre (côté est, assez large pour que les arbres ne cachent pas l'entrée)
+    const onRail = (Math.abs(jz - RAIL.z) < 12 && jx > RAIL.x0 - 3 && jx < RAIL.x1 + 16) || [RAIL.x0, RAIL.x1].some((px) => { const d = Math.hypot(jx - px, jz - RAIL.z); return d < 9 || (d < 15 && (jx - px) + (jz - RAIL.z) > -3); });
+    if (!isWood(jx, jz) || edge(jx, jz) < HZ.pre || onRail || hamD(jx, jz) < 0 || rivD(jx, jz) < 14) continue; tree(jx, jz, 0.95 + hr() * 0.55, hr() < 0.28 ? 1 : 0); }
   // l'allée de platanes de la grand-route
-  for (let d = 34; d < 150; d += 9.5) [BX1 + d, BX0 - d].forEach((x) => [-4.9, 4.9].forEach((z) => tree(x + (hr() - 0.5), z, 1.05 + hr() * 0.2, 5)));
+  for (let d = HZ.pre - 8; d < 150; d += 9.5) [BX1 + d, BX0 - d].forEach((x) => [-4.9, 4.9].forEach((z) => tree(x + (hr() - 0.5), z, 1.05 + hr() * 0.2, 5)));
   // saules et peupliers le long de l'eau
-  [1, -1].forEach((sg) => { for (let s = 10, k = 0; s < 150; s += 9 + hr() * 9, k++) { const z = sg > 0 ? QZ1 + s : QZ0 - s, side = k % 2 ? 1 : -1, x = rivX(z) + side * (rivA(z) + rivB(z) + 1.2 + hr() * 2); if (nearRail(x, z, 12)) continue;
-      if (hr() < 0.4) for (let j = 0; j < 3; j++) tree(x + side * j * 0.6, z + j * 3.2, 0.9 + hr() * 0.25, 2); else tree(x, z, 0.95 + hr() * 0.35, 4); } });
+  [1, -1].forEach((sg) => { for (let s = HZ.pre - 30, k = 0; s < 150; s += 26 + hr() * 14, k++) { const z = sg > 0 ? QZ1 + s : QZ0 - s, side = k % 2 ? 1 : -1; if (nearRail(rivX(z), z, 26)) continue;
+      for (let j = 0; j < 3; j++) { const zz = z + j * 3.4; tree(rivX(zz) + side * (rivA(zz) + rivB(zz) + 2.2), zz, 0.95 + hr() * 0.2, 2); } } });
   /* ---------- les haies du bocage, les vergers, les bottes de foin et les vaches, parcelle par parcelle ---------- */
   const HG = [], BALES = [], COWS = [];
-  for (let j = Math.floor(z0 / 20); j <= Math.floor(z1 / 20); j++) { const ox = ((j % 3) + 3) % 3 * 10;
-    for (let i = Math.floor((x0 + ox) / 30); i <= Math.floor((x1 + ox) / 30); i++) { const fx = i * 30 - ox, fz = j * 20, mx = fx + 15, mz = fz + 10, e = edge(mx, mz); if (e < 46 || e > 150) continue;
-      // deux bords par parcelle (sud et ouest) : une haie sur un peu moins d'un bord sur deux, parfois plantée d'arbres
-      [[fx, fz, 1, 0, 30], [fx, fz, 0, 1, 20]].forEach((sg, k) => { const r = h2(i * 3 + k, j * 7 - k); if (r > 0.46) return; const rowT = r < 0.13;
-        for (let d = 0; d < sg[4]; d += 5) { const x = sg[0] + sg[2] * (d + 2.5), z = sg[1] + sg[3] * (d + 2.5); if (!clear(x, z, 1) || isWood(x, z)) continue; HG.push([x, z, sg[2], 0.9 + h2(x, z) * 0.35]);
-          if (rowT && d % 10 === 5) tree(x + (hr() - 0.5), z + (hr() - 0.5), 0.8 + hr() * 0.35, 0); } });
+  for (let j = Math.floor(z0 / FD); j <= Math.floor(z1 / FD); j++) { const ox = ((j % 3) + 3) % 3 * 20;
+    for (let i = Math.floor((x0 + ox) / FW); i <= Math.floor((x1 + ox) / FW); i++) { const fx = i * FW - ox, fz = j * FD, mx = fx + FW / 2, mz = fz + FD / 2, e = edge(mx, mz); if (e < HZ.pre - 20 || e > 150) continue;
+      // deux bords par parcelle (sud et ouest) : une haie sur un bord sur quatre, d'un seul trait
+      const fh = { i, j, x0: fx, z0: fz }, cul = fieldOK(fh) && CROPS[cropOf(fh)][0] !== 'pre';
+      if (cul) [[fx, fz, 1, 0, FW], [fx, fz, 0, 1, FD]].forEach((sg, k) => { if (h2(i * 3 + k, j * 7 - k) > 0.4) return; const seg = []; for (let d = 0; d < sg[4]; d += 5) { const x = sg[0] + sg[2] * (d + 2.5), z = sg[1] + sg[3] * (d + 2.5); if (!clear(x, z, 1) || isWood(x, z)) return; seg.push([x, z, sg[2], 1.05]); } HG.push(...seg); });
       if (!clear(mx, mz, 4) || isWood(mx, mz)) continue; const cr = CROPS[cropOf({ i, j })][0];
-      if (cr === 'verger') { for (let a = 0; a < 5; a++) for (let b = 0; b < 3; b++) { const x = fx + 4.5 + a * 5.25, z = fz + 4 + b * 6; if (clear(x, z)) tree(x, z, 0.5 + hr() * 0.12, 3); } }
-      else if (cr === 'chaume') { for (let b = 0; b < 6; b++) { const x = fx + 4 + hr() * 22, z = fz + 3 + hr() * 14; if (clear(x, z)) BALES.push([x, z, hr() * 3.14]); } }
-      else if (cr === 'pre') { const r = h2(i * 13 + 5, j * 17 + 3); if (r < 0.34 && e < 125) { const n = 4 + Math.floor(hr() * 4), bx = fx + 8 + hr() * 14, bz = fz + 6 + hr() * 8; for (let b = 0; b < n; b++) { const x = bx + (hr() - 0.5) * 13, z = bz + (hr() - 0.5) * 9; if (clear(x, z)) COWS.push([x, z, hr() * 6.28, hr()]); } }
-        else if (r > 0.72) tree(fx + 6 + hr() * 18, fz + 5 + hr() * 10, 1.25 + hr() * 0.35, 0); } } }
+      if (cr === 'pre' && h2(i * 13 + 5, j * 17 + 3) < 0.3 && e < 135) { const nb = 5 + Math.floor(hr() * 4), bx = fx + 16 + hr() * 28, bz = fz + 12 + hr() * 16; for (let b = 0; b < nb; b++) { const x = bx + (hr() - 0.5) * 14, z = bz + (hr() - 0.5) * 10; if (clear(x, z)) COWS.push([x, z, hr() * 6.28, hr()]); } } } }
 
   /* ---------- les maisons des hameaux : murs crème, toit de tuiles ou d'ardoise à deux pentes, cheminée, fenêtres à volets ---------- */
   const WALLS = [], GABL = [], ROOFS = [], WINS = [], SHUT = [], SHAD = [], CHIM = [], ICO = new THREE.IcosahedronGeometry(1, 1);
-  const WALLC = ['#F6EEDC', '#F0E4CA', '#FAF5EA', '#EDDFC0'], TILE = ['#D2492F', '#DB5633', '#C4432E', '#D95F3C'], SLATE = ['#4C5C80', '#465675', '#56678A'], VOLET = ['#5B7FA6', '#6F9A56', '#A64B3C', '#4E6B8A', '#8A6BA6', '#C4873A', '#EDE6D6'];
+  const WALLC = ['#F6EEDC', '#F0E4CA', '#FAF5EA', '#EDDFC0'], TILE = ['#C9694D', '#CF7355', '#C16149', '#D17B5B'], SLATE = ['#4C5C80', '#465675', '#56678A'], VOLET = ['#5B7FA6', '#6F9A56', '#A64B3C', '#4E6B8A', '#8A6BA6', '#C4873A', '#EDE6D6'];
   const house = (cx, cz, a, w, d, h, slate, street) => { const y = HY(cx, cz) - 0.25, wc = WALLC[Math.floor(hr() * 4)], rc = (slate ? SLATE : TILE)[Math.floor(hr() * 3)], vc = VOLET[Math.floor(hr() * VOLET.length)], rh = d * (0.36 + hr() * 0.1);
     WALLS.push([cx, y, cz, a, w, h + 0.25, d, wc]); SHUT.push([cx, y, cz, a, w + 0.14, 0.85, d + 0.14, '#D3C6A8']); GABL.push([cx, y + h + 0.25, cz, a, w, rh, d, wc]);
     const ov = 0.45, k = (d + 2 * ov) / d; ROOFS.push([cx, y + h + 0.25 - rh * (k - 1) + 0.05, cz, a, w + 0.8, rh * k, d + 2 * ov, rc]);
@@ -1604,9 +1604,9 @@ function buildHorizon() {
       house(hx, hz, a, 9, 5.6, 3.4, slate, 1); { const [x, z] = loc(hx, hz, a, -8.5, 7); house(x, z, a + Math.PI / 2, 11, 6.5, 4.2, slate, 1); } { const [x, z] = loc(hx, hz, a, 7, 9); house(x, z, a, 5, 4, 2.6, slate, -1); }
       for (let k = 0; k < 3; k++) { const [x, z] = loc(hx, hz, a, -14 + k * 13 + hr() * 3, -8 - hr() * 4); tree(x, z, 1 + hr() * 0.4, 0); } return; }
     for (let k = 0; k < n; k++) { const sd = k % 2 ? 1 : -1, u = (k - (n - 1) / 2) * 8.2 + (hr() - 0.5) * 1.6, w = 6 + hr() * 2.6, d = 4.8 + hr() * 1.4, two = hr() < 0.3, [x, z] = loc(hx, hz, a, u, sd * (2.4 + d / 2 + hr() * 1.2));
-      house(x, z, a, w, d, two ? 5.4 + hr() * 0.4 : 3 + hr() * 0.7, slate, -sd); if (hr() < 0.7 && !(church && sd > 0 && Math.abs(u) < 17)) { const [tx, tz] = loc(hx, hz, a, u + (hr() - 0.5) * 4, sd * (10 + d + hr() * 4)); tree(tx, tz, 0.8 + hr() * 0.5, hr() < 0.3 ? 3 : 0); } }
+      house(x, z, a, w, d, two ? 5.4 + hr() * 0.4 : 3 + hr() * 0.7, slate, -sd); if (hr() < 0.45 && !(church && sd > 0 && Math.abs(u) < 17)) { const [tx, tz] = loc(hx, hz, a, u + (hr() - 0.5) * 4, sd * (10 + d + hr() * 4)); tree(tx, tz, 0.8 + hr() * 0.5, hr() < 0.3 ? 3 : 0); } }
     if (church) { // l'église : la nef, son toit, le clocher et sa flèche, au bout de la rue
-      const [x, z] = loc(hx, hz, a, 0, 17 + n * 0.4), y = HY(x, z) - 0.25, st = '#EADFC8', ro = slate ? '#566684' : '#B9523B', R = (lx, lz) => loc(x, z, a, lx, lz);
+      const [x, z] = loc(hx, hz, a, 0, 17 + n * 0.4), y = HY(x, z) - 0.25, st = '#EADFC8', ro = slate ? '#566684' : '#BA6048', R = (lx, lz) => loc(x, z, a, lx, lz);
       boxAt(st, 13, 6.2, 6.4, x, y, z, a); GABL.push([x, y + 6.2, z, a, 13, 3.4, 6.4, st]); ROOFS.push([x, y + 6.2 - 3.4 * 0.14 + 0.05, z, a, 13.8, 3.4 * 1.14, 6.4 * 1.14, ro]);
       { const [tx, tz] = R(-8.2, 0); boxAt(st, 4.4, 12.5, 4.4, tx, y, tz, a); boxAt('#DCCFB3', 4.8, 0.4, 4.8, tx, y + 12.5, tz, a); bake('#4F5E7B', new THREE.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).translate(0, 0.5, 0), tx, y + 12.9, tz, a, 4.6, 8.5, 4.6);
         [[0, 2.24, 0], [0, -2.24, 0], [2.24, 0, Math.PI / 2], [-2.24, 0, Math.PI / 2]].forEach(([lx, lz, rr]) => { const [bx, bz] = loc(tx, tz, a, lx, lz); boxAt('#3B4A5C', 1.1, 2.2, 0.1, bx, y + 9.2, bz, a + rr); }); }
@@ -1662,7 +1662,7 @@ function buildHorizon() {
     const m3 = inst(rg, hazeMat(ambPatch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: rtex }), '')), ROOFS.length); ROOFS.forEach((w, k) => { m3.setMatrixAt(k, cmp(w[0], w[1], w[2], 0, w[3], w[4], w[5], w[6])); m3.setColorAt(k, cT.set(w[7])); }); fin(m3);
     const m4 = inst(UB, hazeMat(ambPatch(new THREE.MeshLambertMaterial({ color: '#3B4A5C' }), 'glowall nosnow')), WINS.length); WINS.forEach((w, k) => m4.setMatrixAt(k, cmp(w[0], w[1], w[2], 0, w[3], w[4], w[5], w[6]))); fin(m4);
     const m5 = inst(UB, wm, SHUT.length); SHUT.forEach((w, k) => { m5.setMatrixAt(k, cmp(w[0], w[1], w[2], 0, w[3], w[4], w[5], w[6])); m5.setColorAt(k, cT.set(w[7])); }); fin(m5); }
-  { // les bottes de foin, rondes, couchées dans les chaumes
+  if (BALES.length) { // les bottes de foin, rondes, couchées dans les chaumes
     const m = inst(new THREE.CylinderGeometry(0.75, 0.75, 1.25, 12).rotateZ(Math.PI / 2).translate(0, 0.75, 0), hazeMat(ambPatch(new THREE.MeshLambertMaterial({ color: '#E3C56A' }), 'tint')), BALES.length);
     BALES.forEach((b, k) => m.setMatrixAt(k, cmp(b[0], HY(b[0], b[1]), b[1], 0, b[2], 1, 1, 1))); fin(m); }
   { // les vaches normandes : blanches, tachées de brun
@@ -1674,7 +1674,7 @@ function buildHorizon() {
     COWS.forEach((c, k) => { const s = 0.95 + c[3] * 0.25; cmp(c[0], HY(c[0], c[1]), c[1], 0, c[2], s, s, s); a.setMatrixAt(k, M4); b.setMatrixAt(k, M4); }); fin(a); fin(b); }
   { // les fleurs des prés : des semis de pâquerettes, de boutons d'or et de coquelicots, par petites taches, près du village
     const FL = [], FC = ['#FFFDF6', '#FFFDF6', '#F6D54A', '#F6D54A', '#E0483A', '#E890B4', '#8FA6E8'].map((c) => new THREE.Color(c));
-    for (let k = 0; k < 520; k++) { const x = BX0 - 100 + hr() * (BX1 - BX0 + 200), z = BZ0 - 100 + hr() * (BZ1 - BZ0 + 200), e = edge(x, z); if (e < 34 || e > 100) continue;
+    for (let k = 0; k < 320; k++) { const x = BX0 - 100 + hr() * (BX1 - BX0 + 200), z = BZ0 - 100 + hr() * (BZ1 - BZ0 + 200), e = edge(x, z); if (e < 34 || e > 100) continue;
       const f = fieldOf(x, z), fld = clear(x, z) && !isWood(x, z) ? CROPS[cropOf(f)][0] : 'pre0'; if ((fld !== 'pre' && fld !== 'pre0' && fld !== 'verger') || nearRail(x, z, 6) || rivD(x, z) < rivA(z) + rivB(z) * 0.5 || ((x < BX0 || x > BX1) && Math.abs(z) < 3) || inGare(x, z)) continue;
       const col = Math.floor(hr() * FC.length), n = 5 + Math.floor(hr() * 9), R = 1.5 + hr() * 2.5; for (let j = 0; j < n; j++) { const a = hr() * 6.28, r = Math.sqrt(hr()) * R; FL.push([x + Math.cos(a) * r, z + Math.sin(a) * r, 0.11 + hr() * 0.09, hr() < 0.8 ? col : Math.floor(hr() * FC.length)]); } }
     const m = inst(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2), hazeMat(ambPatch(new THREE.MeshLambertMaterial(), 'nosnow', { key: 'fl', frag: 'if (uSnow > 0.4) discard;\n' })), FL.length);
