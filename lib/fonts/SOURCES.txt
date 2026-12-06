@@ -1,0 +1,11 @@
+Polices de Petite France, embarquées dans le jeu (plus aucun appel à Google Fonts) — 05/12/2026
+
+Fraunces (titres) et Nunito (texte), licence libre SIL Open Font License 1.1 (fichiers OFL-fraunces.txt et OFL-nunito.txt,
+copiés depuis le dépôt officiel https://github.com/google/fonts, dossiers ofl/fraunces et ofl/nunito).
+
+Fichiers WOFF2 téléchargés depuis Google Fonts (fonts.googleapis.com/css2, polices variables, sous-ensembles « latin » et « latin-ext ») :
+  fraunces-latin.woff2, fraunces-latin-ext.woff2   Fraunces, axes opsz 9..144 et graisse 600..700 (fonts.gstatic.com/s/fraunces/v38)
+  nunito-latin.woff2,   nunito-latin-ext.woff2     Nunito, graisse 700..900 (fonts.gstatic.com/s/nunito/v32)
+
+Chargées par les @font-face au début de beta14/src/1-page.html (chemins relatifs lib/fonts/…).
+La licence OFL autorise l'usage, la copie et la redistribution avec le jeu, à condition de garder ces fichiers de licence à côté.
