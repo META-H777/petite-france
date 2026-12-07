@@ -1,6 +1,6 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#F4DDB4"><style>body{margin:0}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#F4DDB4"><meta name="apple-mobile-web-app-title" content="Petite France"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icone-192.png"><link rel="manifest" href="manifest.webmanifest"><style>body{margin:0}</style></head><body>
 <meta charset="utf-8">
-<title>Petite France beta 14</title>
+<title>Petite France</title>
 <style>
   /* Polices embarquées dans le jeu (05/12/2026) : plus rien n'est demandé à Google Fonts (hors ligne, et pas d'adresse IP envoyée à Google).
      Fraunces et Nunito, licence libre OFL : fichiers et licences dans lib/fonts/ (voir lib/fonts/SOURCES.txt). */
@@ -146,6 +146,7 @@
   .start { background:linear-gradient(180deg, rgba(159,207,230,.55), rgba(246,223,180,.75)); backdrop-filter:blur(3px); }
   .card.home { text-align:center; width:min(480px,100%); }
   .home .lead { font-size:calc(15px * var(--ts, 1)); color:var(--ink); }
+  .home .mission { margin:10px 0 4px; padding:10px 12px; border-radius:12px; background:rgba(201,151,58,.13); font-size:calc(14px * var(--ts, 1)); font-weight:700; color:var(--ink); line-height:1.35; }
   .modes2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 10px; }
   .mode { display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center; background:var(--white); border:2.5px solid var(--ink); border-radius:18px; box-shadow:0 4px 0 var(--ink); padding:14px 10px 12px; font:inherit; color:var(--ink); cursor:pointer; }
   .mode:active { transform:translateY(2px); box-shadow:0 2px 0 var(--ink); }
@@ -154,6 +155,7 @@
   .hwarn { background:#F7DCD5; border:2px solid var(--red); border-radius:12px; padding:8px 10px; font-weight:800; color:var(--red) !important; }
   #home-cont .cap { margin:6px 0 10px; }
   @media (max-width: 400px) { .modes2 { grid-template-columns:1fr; } .start h1 { font-size:40px; } }
+  body.app .modes2 { grid-template-columns:1fr; } /* 06/12 : dans l’app, seul « Douceur de vivre » reste : la carte prend toute la largeur */
   .modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 12px; text-align:left; }
   .modes label { display:block; background:var(--white); border:2px solid var(--ink); border-radius:14px; padding:9px 10px; font-weight:800; font-size:calc(14px * var(--ts, 1)); color:var(--mute); cursor:pointer; }
   .modes label b { display:block; color:var(--ink); font-size:calc(14px * var(--ts, 1)); }
@@ -422,6 +424,23 @@
   #b-rot[hidden] { display:none !important; }
   body.building #b-rot { display:none !important; }
   /* === /PAYSAGE === */
+  /* === VISITE GUIDÉE (07/12/2026) : l'écran s'assombrit sauf le bouton présenté, une bulle explique ; puis des flèches montrent le premier pain === */
+  #vg { position:fixed; inset:0; z-index:31; padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); box-sizing:border-box; touch-action:none; }
+  #vg[hidden] { display:none; }
+  #vg-hole { position:fixed; left:50%; top:50%; width:0; height:0; border-radius:18px; box-shadow:0 0 0 4px var(--gold), 0 0 0 9999px rgba(43,37,53,.62); transition:left .3s ease, top .3s ease, width .3s ease, height .3s ease; animation:vgring 1.4s ease-in-out infinite; pointer-events:none; }
+  #vg-hole.none { box-shadow:0 0 0 9999px rgba(43,37,53,.62); animation:none; }
+  @keyframes vgring { 50% { box-shadow:0 0 0 8px rgba(227,167,60,.75), 0 0 0 9999px rgba(43,37,53,.62); } }
+  #vg-bub { position:fixed; left:0; top:0; width:min(340px, calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))); box-sizing:border-box; background:var(--cream); border:2.5px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 var(--ink); padding:14px 16px 14px; transition:transform .3s ease; }
+  #vg-bub h3 { font-family:Fraunces, Georgia, serif; font-size:calc(21px * var(--ts, 1)); line-height:1.1; margin:3px 0 6px; color:var(--blue); }
+  #vg-bub p { margin:0 0 12px; font-weight:700; font-size:calc(15px * var(--ts, 1)); line-height:1.4; color:var(--ink); }
+  #vg-bub ul { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; } #vg-bub li { display:flex; gap:9px; align-items:center; font-weight:700; font-size:calc(15px * var(--ts, 1)); line-height:1.3; } #vg-bub li i { font-style:normal; font-size:calc(22px * var(--ts, 1)); width:30px; text-align:center; flex:none; }
+  #vg-bub .vg-nav { display:flex; gap:8px; } #vg-bub .vg-nav .btn.gold { flex:1; } #vg-bub .btn { padding:10px 14px; }
+  #fl1 { position:fixed; left:0; top:0; width:46px; height:58px; margin:-58px 0 0 -23px; z-index:2; pointer-events:none; filter:drop-shadow(0 3px 0 rgba(43,37,53,.35)); }
+  #fl1[hidden] { display:none; } #fl1 .fl-in { width:100%; height:100%; animation:flb .9s ease-in-out infinite; } #fl1 svg { display:block; width:100%; height:100%; overflow:visible; }
+  @keyframes flb { 0%, 100% { transform:translateY(-14px); } 50% { transform:translateY(-2px); } }
+  @media (prefers-reduced-motion: reduce) { #fl1 .fl-in, #vg-hole { animation:none; } }
+  body.visiting #fl1, body.building #fl1 { display:none !important; }
+  #guide { pointer-events:auto; cursor:pointer; } /* la flèche dorée du bord se touche : la caméra va à l'objectif */
 </style>
 
 <canvas id="c" tabindex="0" style="outline:none"></canvas>
@@ -469,9 +488,10 @@
 
 <div class="modal start" id="start">
   <div class="card home">
-    <div class="kick">Beta 14 · titre provisoire</div>
+    <div class="kick">Bienvenue au village</div>
     <h1>Petite France</h1>
-    <p class="lead">Fais revivre un village d’Auvergne, maison après maison, de 10 à 3 000 habitants. Rouvre sa petite gare, et sauve-le de la rocade.</p>
+    <p class="lead">Crée ton village, maison après maison, de 10 à 3&nbsp;000 habitants. Rouvre sa petite gare, et sauve-le de la rocade.</p>
+    <p class="mission" id="home-cause">🇫🇷 Un jeu pour faire aimer nos villages et le patrimoine de France.</p>
     <div id="home-cont" hidden>
       <button class="btn gold wide" id="b-cont" type="button">Continuer ma partie</button>
       <p class="cap" id="home-info"></p>
@@ -491,6 +511,15 @@
     <label class="tog" id="fast-row"><input type="checkbox" id="fast"> Mode présentation (minuteurs 10 fois plus courts)</label>
   </div>
 </div>
+<script>/* 06/12/2026 : dans l'app, l'écran de démarrage (capacitor.config.json, launchAutoHide: false) reste affiché jusqu'à ce que le jeu soit prêt (fin de boot() dans 4-boucle.js), ou une erreur, ou 90 s au plus. */
+window.pfSplashHide = function () { if (window.__pfSplash) return; window.__pfSplash = 1; try { window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 400 }); } catch (e) {} };
+</script>
+<script>/* 06/12/2026 : l'accueil s'affiche bien avant la fin du chargement (une minute sur le simulateur iOS) : on cache tout de suite
+   ce qui sent l'ordinateur sur téléphone, et dans l'app le mode présentation et le Coup de feu (le reste suit dans appPage). */
+(function () { try { var b = document.body, app = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if ((window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window) b.classList.add('touch');
+  if (app) { b.classList.add('app'); setTimeout(window.pfSplashHide, 90000); var c = document.querySelector('#start .mode[data-mode="comp"]'); if (c) c.hidden = true; var f = document.getElementById('fast'); if (f) f.checked = false; } } catch (e) {} })();
+</script>
 
 <div class="modal" id="up" hidden>
   <div class="card">
@@ -590,7 +619,7 @@ function rich(el, txt) { if (txt.indexOf(C) < 0) { el.textContent = txt; return;
 
 /* ---------------- state ---------------- */
 const PLOTS = 24;
-const LEVELS = [0,25,55,91,134,186,248,323,413,520,649,804,990,1213,1480,1801,2186,2648,3203,3869,4668,5626,6776,8156,9812,11799,14184,17046,20480,24601,29546,35480,42601,51147,61402,73708,88475,106195,127459,152976,181045,211920,245883,283243,324338,369543,419269,473967,534134,600319]; // 50 niveaux : jusqu'au 40e, chacun 20 % plus long que le précédent ; du 41e au 50e (25/11/2026), 10 % de plus à chaque fois
+const LEVELS = [0,25,55,91,134,186,248,323,413,520,649,804,990,1213,1480,1801,2186,2648,3203,3869,4668,5626,6776,8156,9812,11799,14184,17046,20480,24601,29546,35480,42601,51147,61402,73708,86629,100196,114442,129400,145106,161597,178913,197095,216186,236231,257278,279378,302583,326948]; // 50 niveaux : jusqu'au 36e, chacun 20 % plus long que le précédent ; du 37e au 50e (06/12/2026), 5 % de plus à chaque fois (avant : 20 % jusqu'au 40e puis 10 %, niveau 50 à 600 319 XP, jamais atteint en une saison). Le rythme des niveaux suit le calendrier : xpSaison (3k-eco3.js)
 /* économie V3 (04/12/2026, ECONOMIE-V3.md) : V1 gratuite (boutique, pubs, « Finir maintenant » masqués) ; le Pass n'accélère plus le jeu */
 const V1 = true, ECO3 = { on: true, passFast: false, pouceJour: 3, arr: true }; /* arr : les familles arrivent au rythme du calendrier (3d-construire.js, 05/12/2026) */
 const XPK = 0.35; // l'expérience vient moins vite : un niveau doit rester un événement
@@ -607,7 +636,7 @@ function fresh() {
     hired: { leo: false, jules: false, ines: false, margot: false, paul: false, lucie: false, camille: false }, tasks: {},
     q: 0, qv: 13, rid: RID, boostUntil: 0, pass: false, trialUntil: 0, trialUsed: false, starter: false, caisseUntil: 0, flyersUntil: 0, donors: 0, lastSeen: 0, croissants: 0,
     mode: 'chill', day: { id: '', basket: false, done: [], letter: 0 }, travels: 0, px: 0, pz: 0,
-    nuit: null, nuitTot: 0, pouce: { n: 3, day: '' }, joues: { n: 0, last: '' }, notif: { ok: false, asked: 0, off: {} }, missG: {}, evt: {}, album: {}, timbres: 0 }; /* économie V3 : valeurs par défaut = migration des anciennes parties */
+    nuit: null, nuitTot: 0, pouce: { n: 3, day: '' }, joues: { n: 0, last: '' }, notif: { ok: false, asked: 0, off: {} }, missG: {}, evt: {}, album: {}, timbres: 0, tour: 0 }; /* tour : visite guidée des boutons (07/12/2026, 3dcg-guide.js) */ /* économie V3 : valeurs par défaut = migration des anciennes parties */
 }
 let S = fresh();
 let fast = false, dirty = false, db = null, ref = null, uid = '';
@@ -616,7 +645,7 @@ const boosted = () => (S.pass && ECO3.passFast) || now() < S.boostUntil || now()
 const dur = (ms) => Math.round(ms * (boosted() ? 0.5 : 1) * (fast ? 0.1 : 1));
 function gain(xp, coins) {
   const before = level();
-  S.xp += xp * XPK * (fast ? 3 : 1) * MK('xp'); if (coins) { led('🎁 Récompenses', coins); S.coins += coins; } dirty = true;
+  { const x = xp * XPK * (fast ? 3 : 1) * MK('xp'); S.xp += typeof xpSaison === 'function' ? xpSaison(x) : x; } /* 06/12/2026 : l'expérience suit la saison (3k-eco3.js) */ if (coins) { led('🎁 Récompenses', coins); S.coins += coins; } dirty = true;
   const after = level();
   if (after > before) { SFX.level(); burst(player.position.x, player.position.y + 1.6, player.position.z, ['#E3A73C', '#2F4B7C', '#C9573F', '#FFFDF8'], 26, 6); buzz(40);
     toast('Niveau ' + after + ' !', after === 2 ? 'Regarde « Améliorer » : il y a du nouveau.' : after === 3 ? 'Le chemin du château s\'ouvre, sur la colline.' : after === 4 ? 'Les clients viennent plus nombreux.' : (lvNews(after) || 'Continue comme ça.')); }
@@ -824,7 +853,7 @@ function houseFb(p, w, d, wall, roofC, sc, fc) {
 const HOUSES = [];
 function house(x, z, ry, kind, wall, roofC, sc, fc) {
   const g = group(x, z, ry); const w = kind === 'b' ? 5.6 : 4.5, d = kind === 'b' ? 5.2 : 4.6; g.userData.w = w; g.userData.d = d;
-  houseFb(slot(kind === 'b' ? 'maison_b' : 'maison_a', g, 3), w, d, wall, roofC, sc, fc);
+  houseFb(slot(kind === 'b' ? 'maison_b' : (Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 < 0.5 ? 'toit_maison_a' : 'maison_a'), g, 3), w, d, wall, roofC, sc, fc); // 06/12 : tuiles rousses une fois sur deux
   const r = Math.abs(Math.sin(ry || 0)) > 0.7; solidRect(x, z, (r ? d : w) - 0.2, (r ? w : d) - 0.2); HOUSES.push(g); return g;
 }
 function tree(x, z, s, kind) {
@@ -1965,11 +1994,11 @@ let gareSheet = () => {}, gareStart = () => {};
     catch (e) { MDL.fail = true; } };
   /* la vieille gare fermée en 1973 (modèle « gare_abandon », mêmes cotes et même origine que « gare_brique ») : visible dès le début, au bout d'une clairière,
      jusqu'à la fin de l'étape 2, quand la gare restaurée prend sa place. Aucun champ de sauvegarde en plus. */
-  const RUIN = { m: null, asked: false };
+  const RUIN = { m: null, asked: false, fail: false };
   const ruinModel = () => { if (RUIN.asked) return; RUIN.asked = true;
-    try { getModel('gare_abandon').then((scn) => { if (!scn) return; const m = scn.clone(true); m.position.set(XS, F, BZF);
-        m.traverse((o) => { o.userData.dyn = true; o.raycast = () => {}; }); m.visible = false; scene.add(m); RUIN.m = m; sync(); }).catch(() => {}); }
-    catch (e) {} };
+    try { getModel('gare_abandon').then((scn) => { if (!scn) { RUIN.fail = true; sync(); return; } const m = scn.clone(true); m.position.set(XS, F, BZF);
+        m.traverse((o) => { o.userData.dyn = true; o.raycast = () => {}; }); m.visible = false; scene.add(m); RUIN.m = m; sync(); }).catch(() => { RUIN.fail = true; }); }
+    catch (e) { RUIN.fail = true; } };
   const clockTick = () => { if (!MDL.hands) return; const d = new Date(), mn = d.getMinutes() + d.getSeconds() / 60; MDL.hands[0].rotation.z = -Math.PI * 2 * ((d.getHours() % 12) + mn / 60) / 12; MDL.hands[1].rotation.z = -Math.PI * 2 * mn / 60; };
   // l'étiquette au-dessus de la gare : on la touche pour ouvrir le chantier
   const anchor = new THREE.Object3D(); anchor.position.set(XS, F, BZ); scene.add(anchor); let lab = null;
@@ -1990,13 +2019,17 @@ let gareSheet = () => {}, gareStart = () => {};
     openSheet('La gare · étape ' + (k + 1) + ' sur 3', 'Le dernier grand chantier : rouvrir la gare fermée en 1973. Ensuite, le petit train s’arrêtera chez nous.', [
       { t: GARE_STAGE[k], s: fmt(GARE_COST[k]) + ' écus d’or · ' + longT(dur(GARE_TIME[k])) + ' de chantier', btn: 'Lancer', ok: S.coins >= GARE_COST[k], run: () => { led('🚉 Gare', -GARE_COST[k]); S.coins -= GARE_COST[k]; gareStart(); closeSheet(); } }]); };
   const sync = () => { if (typeof S === 'undefined' || !S) return; const k = Math.max(0, Math.min(3, S.gst || 0));
-    if (k >= 1 && !G.a) G.a = avenue(); if (k >= 2) gareModel(); else ruinModel(); // le modèle Blender ; les dessins en code seulement s'il manque
-    if (RUIN.m) RUIN.m.visible = k < 2;
+    /* 07/12/2026 (capture de Romain : « un trou dans le sol » à la place de la gare) : il y a toujours un bâtiment. La vieille gare reste là tant que la gare
+       restaurée n'est pas prête, et si son modèle manque, le dessin en code la remplace. */
+    const ruinNeed = k < 2 || (!MDL.m && !G.s);
+    if (k >= 1 && !G.a) G.a = avenue(); if (k >= 2) gareModel(); if (ruinNeed) ruinModel(); // le modèle Blender ; les dessins en code seulement s'il manque
+    if (RUIN.m) RUIN.m.visible = ruinNeed;
+    if (ruinNeed && RUIN.fail && !RUIN.m && !G.s) G.s = station();
     if (k >= 2 && !G.s && MDL.fail) G.s = station(); if (k >= 3 && !G.m && MDL.fail) G.m = marquise();
     if (MDL.m) { MDL.m.visible = k >= 2; MDL.marq.forEach((o) => { o.visible = k >= 3; }); if (k >= 2) clockTick(); }
     if (G.a) G.a.visible = k >= 1; const cutNeed = k >= 1 || S.gbuild ? 2 : 1; // la clairière de la vieille gare dès le début ; les bûcherons ouvrent l'avenue dès le premier chantier
     if (cutNeed !== cutOn) { if (cutOn) forestBack(); forestCut(cutNeed === 2 ? RECTS : [RECTS[1]]); cutOn = cutNeed; }
-    if (G.s) G.s.visible = k >= 2; if (G.m) G.m.visible = k >= 3; if (k >= 2) drawSign();
+    if (G.s) G.s.visible = k >= 2 || (ruinNeed && RUIN.fail && !RUIN.m); if (G.m) G.m.visible = k >= 3; if (k >= 2) drawSign();
     GARE.on = k >= 3;
     if (S.started && S.gbuild && now() >= S.gbuild) return finish();
     chantier.visible = !!S.gbuild; if (k === 0) chantier.position.set(XS, outY(XS, BZ1 + 16), BZ1 + 16); else chantier.position.set(XS, F, BZ);
@@ -2363,7 +2396,7 @@ function ensureDay() { if (!S.day || S.day.id !== today()) { S.day = { id: today
 const LETTERS = [
   ['Le maire', 'Bienvenue au village ! Notre boulangerie était fermée depuis deux ans. Tout le village compte sur toi pour rallumer le four.'],
   ['Mme Chassaing', 'Depuis que l\'odeur du pain chaud revient sur la place, mon mari sort de nouveau faire sa promenade. Merci du fond du cœur.'],
-  ['Jules, le meunier', 'Le prix du blé a encore bougé au marché de Clermont. Ici, on a notre champ : c\'est notre chance.'],
+  ['Jules, le meunier', 'Le prix du blé a encore bougé au marché de Clermont-Ferrand. Ici, on a notre champ : c\'est notre chance.'],
   ['Le maire', 'La facture d\'électricité de la mairie a doublé. Je pense à toi et à ton four. Tiens bon.'],
   ['L\'école', 'Les enfants voudraient visiter le fournil. Ils ont dessiné des baguettes pour ta vitrine.'],
   ['Le maire', 'Des randonneurs du puy de Dôme demandent le château. Si on le relève, ils viendront de loin, et ils auront faim.'],
@@ -2433,11 +2466,11 @@ $('c-mairie').addEventListener('click', () => { if (S.started) stationGo('mairie
 /* ---------------- labels ---------------- */
 const labelsEl = $('labels');
 const labels = [];
-function label(obj, dy, cls) { const el = document.createElement('div'); el.className = 'lb ' + (cls || ''); labelsEl.appendChild(el); const l = { obj, dy, el, txt: '', cls: cls || '', act: null }; el.addEventListener('click', () => { const f = l.gAct || l.act; if (f && S.started) { try { window.focus(); } catch (e) {} f(); } }); labels.push(l); return l; }
+function label(obj, dy, cls) { const el = document.createElement('div'); el.className = 'lb ' + (cls || ''); el.style.display = 'none'; /* 07/12/2026 : caché tant qu'il n'a pas de texte (une bulle blanche vide traînait à côté de Firmin) ; setLabel l'affiche */ labelsEl.appendChild(el); const l = { obj, dy, el, txt: '', cls: cls || '', act: null }; el.addEventListener('click', () => { const f = l.gAct || l.act; if (f && S.started) { try { window.focus(); } catch (e) {} f(); } }); labels.push(l); return l; }
 /* sur les ateliers, l'étiquette se réduit à l'icône et au chiffre : l'écran reste dégagé (Romain, 18/11/2026) */
 const PICT = /\p{Extended_Pictographic}|[0-9+×✓]/u;
 function compactTxt(t, ic) { if (!t) return t; const tk = (x) => x.split(/\s+/).filter((w) => PICT.test(w)).join(' ').trim(); let r = tk(t.split(' · ')[0]); if (!/[0-9✓]/.test(r) && t.indexOf(' · ') > 0) r = tk(t); if (!/\p{Extended_Pictographic}/u.test(r) && ic) r = ic + ' ' + r; return r.trim(); }
-function setLabel(l, txt, cls) { if (!l) return; if (l.st && GOD) txt = compactTxt(txt, l.ic); if (l.txt !== txt) { rich(l.el, txt); l.txt = txt; l.far = false; l.disp = null; } const c = 'lb ' + (cls || ''); if (l.el.className !== c) l.el.className = c; const d = txt ? '' : 'none'; if (l.el.style.display !== d) l.el.style.display = d; }
+function setLabel(l, txt, cls) { if (!l) return; if (l.st && GOD && !/\b(timer|ready)\b/.test(cls || '')) txt = compactTxt(txt, l.ic); /* 07/12/2026 (Romain) : les minuteurs et les « prêt ✓ » restent écrits en entier au-dessus des bâtiments */ if (l.txt !== txt) { rich(l.el, txt); l.txt = txt; l.far = false; l.disp = null; } const c = 'lb ' + (cls || ''); if (l.el.className !== c) l.el.className = c; const d = txt ? '' : 'none'; if (l.el.style.display !== d) l.el.style.display = d; }
 const fieldAnchor = new THREE.Object3D(); fieldAnchor.position.set(-72, 0, 4.2); scene.add(fieldAnchor);
 const L = {
   plots: plotMeshes.map((p) => { const l = label(p, 0.9); l.plot = true; return l; }), field: label(fieldAnchor, 1.6), mill: label(mill, 8.4), oven: label(oven, 3.9), shop: label(shop, 7.2),
@@ -2780,7 +2813,7 @@ const Q = [
   { who: 'M. Bonnefoy, le maire', av: 'B', c: '#4E5D78', t: 'Construis la grande fontaine de la place (Construire › Bâtiments).', say: 'Une fontaine sur la place ! Les enfants y jetteront des écus. Que je récupérerai pour le budget.', build: 1, goal: () => !!MOV.fontaine.placed, xp: 30, coins: 80 },
   { who: 'La comtesse de Rocheval', av: 'H', c: '#7B5EA7', t: 'Lance la deuxième étape du château.', say: 'Les tours tiennent debout. La plupart. Il est temps de s\'occuper des remparts.', goal: () => (S.cst >= 2 || (S.cst === 1 && S.cbuild > 0)), xp: 30, coins: 0 },
   { who: 'Sœur Agathe', av: 'A', c: '#6A6A72', t: 'Atteins 300 habitants.', say: 'Trois cents âmes ! J\'en connais déjà la moitié par leur prénom, et l\'autre moitié par leurs bobos.', build: 1, goal: () => (S.pop || 0) >= 300, xp: 30, coins: 100 },
-  { who: 'Huguette, l’épicière', av: 'É', c: '#3E6B45', t: 'Nomme Huguette, l’épicière, au conseil municipal (touche la mairie).', conseil: 1, skip: 1800, say: 'Huguette ! Trente ans derrière le comptoir de mon épicerie, à Clermont. Ici je vendrai ton pain, les œufs, le lait et les carottes de Léo. Et je saurai tout sur tout le monde.', goal: () => metOk('epiciere') || !!MOV.superette.placed, xp: 30, coins: 100 },
+  { who: 'Huguette, l’épicière', av: 'É', c: '#3E6B45', t: 'Nomme Huguette, l’épicière, au conseil municipal (touche la mairie).', conseil: 1, skip: 1800, say: 'Huguette ! Trente ans derrière le comptoir de mon épicerie, à Clermont-Ferrand. Ici je vendrai ton pain, les œufs, le lait et les carottes de Léo. Et je saurai tout sur tout le monde.', goal: () => metOk('epiciere') || !!MOV.superette.placed, xp: 30, coins: 100 },
   { who: 'Huguette, l’épicière', av: 'É', c: '#3E6B45', t: 'Construis la supérette : Huguette ouvre aussitôt (Construire › Bâtiments).', skip: 1800, say: 'Me voilà au conseil ! Il ne me manque plus qu’un comptoir : des cagettes, un store vert, et je te garde les potins du village en prime.', build: 1, goal: () => !!MOV.superette.placed && superOpen(), xp: 30, coins: 100 },
   { who: 'Sœur Agathe', av: 'A', c: '#6A6A72', t: 'Construis l\'église.', say: 'Une église, s\'il vous plaît ! Le curé a onze clochers et passe un dimanche sur quatre. Donnons-lui envie de revenir.', build: 1, goal: () => !!MOV.church.placed, xp: 40, coins: 120 },
   { who: 'Mamie Odette', av: 'O', c: '#B5546B', t: 'Pose un monument dans un deuxième quartier.', say: 'Chaque quartier mérite sa fierté. Dans mon temps, c\'était le lavoir. On y apprenait tout.', build: 1, goal: () => S.city.items.filter((it) => it.mon).length >= 2, xp: 30, coins: 100 },
@@ -2833,7 +2866,7 @@ function questTick() {
   if (q.steps && S.qst < q.steps.length && q.steps[S.qst].goal()) { const st = q.steps[S.qst]; S.qst++; gain(st.xp, st.coins); SFX.done(); toast('Étape réussie', st.coins ? '+' + st.coins + ' écus d’or' : 'Encore un effort !'); dirty = true; return questTick(); }
   const qt = q.steps ? (S.qst < q.steps.length ? (q.short || q.t.replace(/\.$/, '')) + ' · étape ' + (S.qst + 1) + '/' + (q.steps.length + 1) + ' : ' + q.steps[S.qst].t + '.' : q.t + ' (étape ' + (q.steps.length + 1) + '/' + (q.steps.length + 1) + ')') : q.t;
   $('q-who').textContent = q.who; $('q-av').textContent = q.av; $('q-av').style.background = q.c;
-  if (q.say && S.said !== S.q && S.started && !(() => { try { return !gdEl.hidden; } catch (e) { return false; } })()) { S.said = S.q; dirty = true; talk(q); } /* pas de bulle sous le guide : elle vient quand on le ferme */
+  if (q.say && S.said !== S.q && S.started && !(() => { try { return !gdEl.hidden || vgBusy(); } catch (e) { return false; } })()) { S.said = S.q; dirty = true; talk(q); } /* pas de bulle sous le guide ni pendant la visite guidée (07/12/2026) : elle vient quand on les ferme */
   if ($('q-text').textContent !== qt) $('q-text').textContent = qt;
   const b = $('q-btn');
   if (q.up) { b.hidden = false; b.textContent = '🔨 Améliorer'; b.onclick = openUp; }
@@ -3145,7 +3178,7 @@ function loadNear() {
                    Éteint : la galette et l'album gardent leurs décors de remplacement (giftId dans 3l-evenements.js), comme avant.
    Un objet payant n'est JAMAIS donné gratuitement : giveGift / giveDeco refusent tout objet payant qui n'a pas été acheté (S.achats, futur).
    Les modèles sont dans glb/ (s1_*.json, skin_*.json) ; ils ne se téléchargent que si un objet est posé. */
-const RECOMP = { on: false, libres: false };
+const RECOMP = { on: false, libres: true }; /* 06/12/2026, Romain : « implémente tout » → les récompenses gratuites sont allumées ; le payant reste éteint */
 const RECOMP_PAY = new Set(); /* ids des objets payants, remplie par RECOMPENSES() même drapeau éteint */
 function recompPay(id) { return RECOMP_PAY.has(id); }
 function recompAchete(id) { return !!(S.achats && S.achats[id]); } /* S.achats { id: date } : à créer par la future boutique, avec sa migration (défaut {}) */
@@ -5122,6 +5155,7 @@ function tickGarde(dt, t) { const on = !!S.garde && reserveOn(); if (!gardeG) { 
   { const q = rotP(x, z, M.r || 0); x = q[0]; z = q[1]; } stepToward(gardeG, wV.set(M.x + x, 0, M.z + z), 3, dt); gardeG.userData.body.position.y = Math.abs(Math.sin(t * 7)) * 0.06; }
 
 function tickFaune(dt, t, n) {
+  vivTick(dt, t); /* les bêtes et les habitants modelés dans Blender (06/12/2026), voir plus bas */
   if (!WILD.length) return; const res = reserveOn();
   for (const a of WILD) { if (a.sp === 'aigle') tickWildEagle(a, dt, t, n); else tickWildGround(a, dt, t, n); }
   tickWildRaids(n, res); tickGarde(dt, t);
@@ -5163,6 +5197,119 @@ function tickDucks(dt, t) { if (!DUCKS.length) return;
     g.position.x += dx * k; g.position.z += dz * k; g.position.y = WY + 0.02 + Math.sin(t * 2.2 + u.ph) * 0.015;
     if (d > 0.02) { const a = Math.atan2(dx, dz), cur = g.rotation.y, da = Math.atan2(Math.sin(a - cur), Math.cos(a - cur)); g.rotation.y = cur + da * Math.min(1, dt * 3); }
     g.visible = Math.abs(g.position.z - player.position.z) < 70; }); }
+
+/* ================= le lot « vivant » branché (06/12/2026) : les bêtes et les habitants modelés dans Blender =================
+   Les modèles sont dans glb/vivant_<nom>.json (voir Assets3D/vivant/BRANCHEMENT-VIVANT.md) : la bête regarde +Z, chaque pièce tourne sur son pivot.
+   Médor et le chat, les poules et le coq de la cour et du poulailler, les brebis Rava de la bergerie (et une chèvre), l'âne et le cheval comtois
+   devant la ferme, le père Anselme devant l'église, Firmin le facteur devant la Poste, et des anciens et des enfants parmi les passants (10 au plus).
+   Tant qu'un modèle n'est pas chargé, ou s'il manque, l'ancienne silhouette reste : rien ne casse. Un clone par bête, la géométrie est partagée.
+   Rien n'entre dans la sauvegarde. */
+const VIV = { scn: {}, pool: {}, rigs: [], dressed: [], pnj: {}, farm: [], t0: 0, scan: 0, err: 0 };
+const VIV_HIDE = new THREE.MeshBasicMaterial({ visible: false }); // le corps de l'ancienne silhouette ne se dessine plus, le modèle (son enfant) oui
+const VIV_OLD = ['grand_pere', 'grand_mere'], VIV_KID = ['ecolier', 'fillette'], VIV_MAX = 10, vivV = new THREE.Vector3();
+function vivLoad(nom) { const k = 'vivant_' + nom, F = VIV.fail || (VIV.fail = {});
+  if (VIV.scn[nom] === false && (F[nom] || 0) < 3 && VIV.t0 > (F[nom + '@'] || 0)) { delete models[k]; glbFail.delete(k); VIV.scn[nom] = undefined; } // un téléchargement raté (réseau) : on réessaie deux fois, 10 s plus tard
+  if (VIV.scn[nom] === undefined) { VIV.scn[nom] = null; const ko = () => { VIV.scn[nom] = false; F[nom] = (F[nom] || 0) + 1; F[nom + '@'] = VIV.t0 + 10; };
+    try { getModel(k).then((s) => { if (s) VIV.scn[nom] = s; else ko(); }, ko); } catch (e) { ko(); } }
+  return VIV.scn[nom] || null; }
+function vivClone(nom) { const p = VIV.pool[nom]; if (p && p.length) return p.pop(); const s = vivLoad(nom); if (!s) return null;
+  const m = s.clone(true); m.userData.viv = nom; m.traverse((o) => { if (o.isMesh) o.raycast = noRay; }); return m; }
+function vivFree(m) { if (!m) return; if (m.parent) m.parent.remove(m); m.scale.setScalar(1); (VIV.pool[m.userData.viv] = VIV.pool[m.userData.viv] || []).push(m); }
+// les pièces : 'quad' (tete, 4 pattes, queue), 'bird' (tete, 2 jambes), 'hum' (tete, 2 bras, 2 jambes ; la racine sert de corps)
+function vivRig(g, m, kind, o) { const P = (n) => m.getObjectByName(n) || null;
+  const r = Object.assign({ g, m, kind, head: P('tete'), tail: P('queue'), legs: kind === 'quad' ? ['patte_ag', 'patte_ad', 'patte_pg', 'patte_pd'].map(P).filter(Boolean) : [P('jambe_g'), P('jambe_d')],
+    arms: kind === 'hum' ? [P('bras_g'), P('bras_d')] : [], ph: Math.random() * 6, amp: 0, v: 0, lx: g.position.x, lz: g.position.z }, o || {});
+  VIV.rigs.push(r); return r; }
+function vivUnrig(r) { const i = VIV.rigs.indexOf(r); if (i >= 0) VIV.rigs.splice(i, 1); }
+// une bête déjà en place (Médor, le chat, une poule…) : on cache l'ancienne silhouette et on pose le modèle à sa place
+function vivSwap(host, nom, kind, hide, o) { const m = vivClone(nom); if (!m) return null; hide.forEach((h) => { if (h) h.visible = false; }); host.add(m); return vivRig(host, m, kind, o); }
+// un habitant fait avec person() : le modèle devient l'enfant du corps, il garde donc le petit sautillement (body.position.y) et la penche (body.rotation.x)
+function vivDress(g, nom, o) { const u = g.userData; if (u.viv) return u.viv; if (!u.body) return null; const m = vivClone(nom); if (!m) return null;
+  m.scale.setScalar((o && o.sc) || 1); u.body.add(m); u.vivMat = u.body.material; u.body.material = VIV_HIDE; u.viv = vivRig(g, m, 'hum', o); u.viv.nom = nom; return u.viv; }
+function vivUndress(g) { const u = g.userData, r = u.viv; if (!r) return; if (u.vivMat) u.body.material = u.vivMat;
+  r.legs.concat(r.arms, [r.head]).forEach((p) => { if (p) p.rotation.set(0, 0, 0); }); vivFree(r.m); vivUnrig(r); u.viv = null; } // les pièces reviennent au repos avant de servir à un autre
+// marcher : les pattes se balancent (diagonales ensemble), les jambes et les bras en opposition ; l'allure vient du chemin parcouru
+function vivAnim(r, dt) { const g = r.g, d = Math.hypot(g.position.x - r.lx, g.position.z - r.lz); r.lx = g.position.x; r.lz = g.position.z;
+  const sp = d > 3 ? 0 : d / Math.max(dt, 1e-3); r.v += (Math.min(sp, 12) - r.v) * Math.min(1, dt * 8); const mv = r.v > 0.12;
+  if (r.kind === 'hum') r.ph += mv ? dt * 11 : 0; else if (d <= 3) r.ph += Math.min(d * (r.kind === 'bird' ? 26 : r.stride || 7), dt * 22);
+  const tg = !mv ? 0 : r.kind === 'hum' ? r.ampH || 0.5 : r.kind === 'bird' ? 0.55 : Math.min(0.7, 0.22 + r.v * 0.12);
+  r.amp += (tg - r.amp) * Math.min(1, dt * 10); const a = r.amp, s = Math.sin(r.ph), L = r.legs;
+  if (r.kind === 'quad') { for (let i = 0; i < L.length; i++) L[i].rotation.x = i === 0 || i === 3 ? a * s : -a * s; return; }
+  if (L[0]) L[0].rotation.x = a * s; if (L[1]) L[1].rotation.x = -a * s;
+  const k = 0.8 * (r.armK || 1); if (r.arms[0]) r.arms[0].rotation.x = -a * k * s; if (r.arms[1]) r.arms[1].rotation.x = a * k * s; }
+
+/* ---- les passants : quelques anciens et enfants parmi eux (10 au plus à la fois, pour les petits téléphones) ---- */
+function vivPassants() { const L = [];
+  for (const v of villagers) L.push([v, v.userData.v, 0]);
+  for (const o of tourists) L.push([o.g, o, 0]);
+  try { for (const g of RES) L.push([g, g.userData.r, 0]); } catch (e) {}
+  try { for (const [, A] of LIFE.sites) for (const c of A.cl) { const P = A.s && A.s.L.c[c.i], f = (P && P[3]) || ''; if (f.indexOf('s') < 0) L.push([c.g, c, f.indexOf('k') >= 0 ? 1 : 0]); } } catch (e) {} // pas ceux qui s'attablent : le modèle ne s'assoit pas
+  return L; }
+function vivTickPassants() { VIV_OLD.concat(VIV_KID).forEach(vivLoad); // les quatre modèles se chargent ensemble : le mélange reste varié
+  for (let i = VIV.dressed.length - 1; i >= 0; i--) { const g = VIV.dressed[i]; if (!g.visible) { vivUndress(g); VIV.dressed.splice(i, 1); } } // reparti : il rend son modèle
+  for (const [g, tok, kid] of vivPassants()) { const u = g.userData; if (!g.visible || !tok) continue;
+    if (u.vivTok !== tok) { if (u.viv) { vivUndress(g); const i = VIV.dressed.indexOf(g); if (i >= 0) VIV.dressed.splice(i, 1); } // le même personnage revient pour quelqu'un d'autre : on retire au sort
+      u.vivTok = tok; u.vivWant = ''; if (Math.random() < (kid ? 0.85 : 0.3)) u.vivWant = kid ? VIV_KID[Math.floor(Math.random() * 2)] : (Math.random() < 0.6 ? VIV_OLD : VIV_KID)[Math.floor(Math.random() * 2)]; }
+    if (!u.vivWant || u.viv || VIV.dressed.length >= VIV_MAX) continue;
+    const old = VIV_OLD.indexOf(u.vivWant) >= 0;
+    if (vivDress(g, u.vivWant, { sc: kid ? 1 / Math.max(0.5, g.scale.x) : 1, armK: old ? 0.35 : 1, ampH: old ? 0.36 : 0.5 })) VIV.dressed.push(g); } }
+
+/* ---- deux figures du village : le père Anselme devant l'église, Firmin le facteur devant la Poste ; elles vont et viennent devant la porte ---- */
+function vivFront(key, a, b) { const M = MOV[key], st = STN[key]; let fx = st[0] - M.x, fz = st[1] - M.z; const d = Math.hypot(fx, fz) || 1; fx /= d; fz /= d;
+  let x = st[0] + fx * a + fz * b, z = st[1] + fz * a - fx * b; if (blocked(x, z, 0.3)) { x = st[0] + fx * 1.2; z = st[1] + fz * 1.2; } return [x, z, Math.atan2(fx, fz)]; }
+function vivPnj(key, on, look, nom, bld, spots, dt, t) { let P = VIV.pnj[key];
+  if (!on) { if (P) P.g.visible = false; return; }
+  if (!P) { const g = person(look[0], look[1], look[2], look[3]); g.userData.dyn = true; g.traverse((o) => { if (o.isMesh) o.raycast = noRay; });
+    const s = vivFront(bld, spots[0][0], spots[0][1]); g.position.set(s[0], groundY(s[0], s[1]), s[1]); g.rotation.y = s[2]; P = VIV.pnj[key] = { g, st: 'idle', t: 2 + Math.random() * 3, i: 0 }; }
+  const g = P.g, u = g.userData; g.visible = true; if (!u.viv) vivDress(g, nom, { armK: 0.6, ampH: 0.42 });
+  P.t -= dt; const s = vivFront(bld, spots[P.i][0], spots[P.i][1]);
+  if (P.st === 'walk') { if (stepToward(g, vivV.set(s[0], 0, s[1]), 1.0, dt)) { P.st = 'idle'; P.t = 4 + Math.random() * 7; } u.body.position.y = Math.abs(Math.sin(t * 9)) * 0.04; }
+  else { u.body.position.y = 0; const da = Math.atan2(Math.sin(s[2] - g.rotation.y), Math.cos(s[2] - g.rotation.y)); g.rotation.y += da * Math.min(1, dt * 2); // il se tourne vers la rue
+    if (Math.hypot(s[0] - g.position.x, s[1] - g.position.z) > 2) P.st = 'walk'; // le bâtiment a été déplacé
+    if (P.t <= 0) { P.i = (P.i + 1 + Math.floor(Math.random() * (spots.length - 1))) % spots.length; P.st = 'walk'; } }
+  if (u.viv && u.viv.head) u.viv.head.rotation.y = P.st === 'idle' ? Math.sin(t * 0.45 + key.length) * 0.45 : u.viv.head.rotation.y * 0.9; }
+
+/* ---- l'âne et le cheval devant la ferme, la chèvre avec les brebis : ils broutent (tête baissée de 0,9 rad), regardent, font quelques pas ---- */
+function vivGrazer(parent, nom, home, rad, sp, k, show) { const g = new THREE.Group(); g.position.set(home[0], 0, home[1]); g.rotation.y = Math.random() * 6.28; g.userData.dyn = true; parent.add(g);
+  const a = { g, nom, home, rad, sp, k, show, r: null, st: 'eat', t: Math.random() * 5, tx: home[0], tz: home[1] }; VIV.farm.push(a); return a; }
+function vivGraze(a, dt, t) { const g = a.g; g.visible = a.show(); if (!g.visible) return;
+  if (!a.r) { a.r = vivSwap(g, a.nom, 'quad', [], { stride: a.nom === 'cheval' ? 4 : 6 }); if (!a.r) return; }
+  a.t -= dt;
+  if (a.st === 'walk') { const dx = a.tx - g.position.x, dz = a.tz - g.position.z, d = Math.hypot(dx, dz);
+    if (d < 0.05) { a.st = Math.random() < 0.7 ? 'eat' : 'look'; a.t = 4 + Math.random() * 9; }
+    else { const s = Math.min(d, a.sp * dt), ry = Math.atan2(dx, dz), da = Math.atan2(Math.sin(ry - g.rotation.y), Math.cos(ry - g.rotation.y)); g.rotation.y += da * Math.min(1, dt * 3); if (Math.abs(da) < 1) { g.position.x += dx / d * s; g.position.z += dz / d * s; } } }
+  else if (a.t <= 0) { const an = Math.random() * 6.28, rr = Math.random() * a.rad; a.tx = a.home[0] + Math.cos(an) * rr; a.tz = a.home[1] + Math.sin(an) * rr; a.st = 'walk'; }
+  const r = a.r, hx = a.st === 'eat' ? 0.9 + Math.sin(t * 5 + a.k) * 0.05 : a.st === 'walk' ? 0.12 : -0.1;
+  if (r.head) { r.head.rotation.x += (hx - r.head.rotation.x) * Math.min(1, dt * 3); r.head.rotation.y = a.st === 'look' ? Math.sin(t * 0.5 + a.k * 2) * 0.5 : r.head.rotation.y * 0.95; }
+  if (r.tail) r.tail.rotation.z = 0.35 * Math.sin(t * (a.st === 'eat' ? 3 : 1.6) + a.k); }
+
+/* ---- chaque image : les modèles se posent dès qu'ils arrivent, puis tout ce petit monde s'anime ---- */
+function vivTick(dt, t) { if (!S.started || VIV.err > 2 || !(dt > 0)) return;
+  try { VIV.t0 += dt; if (VIV.t0 < 1.5) return; // on laisse d'abord le village se charger
+    if (window.__pf && !window.__pf.viv) window.__pf.viv = VIV;
+    // Médor et le chat : la queue du modèle reprend le rôle de l'ancienne (dog.userData.tail, cat.userData.tail)
+    if (!VIV.dog) { VIV.dog = vivSwap(dog, 'chien', 'quad', [dog.children[0], dog.userData.tail], { stride: 6 }); if (VIV.dog) dog.userData.tail = VIV.dog.tail || new THREE.Group(); }
+    if (!VIV.cat) { VIV.cat = vivSwap(cat, 'chat', 'quad', [cat.children[0], cat.userData.tail], {}); if (VIV.cat) cat.userData.tail = VIV.cat.tail || new THREE.Group(); }
+    // les poules de la cour (la rousse devient le coq) : la tête du modèle picore à la place de l'ancienne (hens[i].userData.h.head)
+    if (!VIV.hens) VIV.hens = []; hens.forEach((g, i) => { if (VIV.hens[i]) return; const h = g.userData.h; const r = vivSwap(g, i === 3 ? 'coq' : 'poule', 'bird', [g.children[0], h.head], {}); if (r) { VIV.hens[i] = r; h.head = r.head || new THREE.Group(); } });
+    // les bêtes des enclos : poules et coq du poulailler, brebis de la bergerie (pas de vache dans le lot : l'étable garde les siennes)
+    if (!VIV.pen) VIV.pen = {}; ['hen', 'sheep'].forEach((k) => { const P = PEN[k]; if (!P || !P.animals || S.lv[k] < 1) return; P.animals.forEach((a, i) => { const id = k + i; if (VIV.pen[id]) return;
+      const r = vivSwap(a, k === 'hen' ? (i === 2 ? 'coq' : 'poule') : 'mouton', k === 'hen' ? 'bird' : 'quad', a.children.slice(), { pen: k, k: i, stride: 9 }); if (r) VIV.pen[id] = r; }); });
+    if (!VIV.farm.length) { try { if (typeof FERME_G !== 'undefined' && FERME_G) { vivGrazer(FERME_G, 'ane', [-5.2, 5.4], 0.6, 0.5, 1, () => true); vivGrazer(FERME_G, 'cheval', [-1.8, 5.8], 0.5, 0.6, 2, () => true); }
+      if (PEN.sheep && PEN.sheep.g) vivGrazer(PEN.sheep.g, 'chevre', [1.6, -1.0], 0.35, 0.45, 3, () => S.lv.sheep >= 1); } catch (e) {} }
+    for (const a of VIV.farm) vivGraze(a, dt, t);
+    // le père Anselme et Firmin, le jour seulement
+    const day = !(typeof lifeNight === 'function' && lifeNight());
+    vivPnj('cure', day && MOV.church && MOV.church.placed, ['#2B2535', null, null, '#D9CDB4'], 'cure', 'church', [[1.4, -1.6], [2.4, 1.3], [1.2, 2.6]], dt, t);
+    // Firmin existe déjà comme habitant des missions (3db-missions.js, NPCG.bourg) : on l'habille du modèle au lieu d'en faire un second (06/12/2026)
+    try { const F = typeof NPCG !== 'undefined' && NPCG.bourg; if (F && F.userData.body && !F.userData.viv) vivDress(F, 'facteur'); } catch (e) {}
+    if ((VIV.scan -= dt) <= 0) { VIV.scan = 0.4; vivTickPassants(); }
+    // l'animation : marche, picorer, brouter, la queue
+    for (const r of VIV.rigs) { if (!r.g.visible) continue; vivAnim(r, dt);
+      if (r.pen === 'hen' && r.head) r.head.rotation.x = Math.sin(t * 0.6 + r.k * 1.7) > 0.2 ? Math.max(0, Math.sin(t * 7 + r.k)) * 0.9 : 0;
+      else if (r.pen === 'sheep' && r.head) r.head.rotation.x += ((Math.sin(t * 0.25 + r.k * 2) > -0.2 ? 0.9 : 0.05) - r.head.rotation.x) * Math.min(1, dt * 2.5); }
+    if (VIV.cat && VIV.cat.head) VIV.cat.head.rotation.y = Math.sin(t * 0.3) * 0.6;
+  } catch (e) { VIV.err++; console.warn('vivant', e); } }
 
 /* ================= CONSTRUIRE : le village s'organise librement, de 10 à 3 000 habitants =================
    - chaque bâtiment de production est « déplaçable » : son groupe 3D, ses points de travail (portes, files, postes des employés)
@@ -5339,6 +5486,13 @@ function decoPrice(k) { return Math.round(DECOS[k].c * villageMul()); } // même
 const HLV = ['', 'Habitée', 'Fleurie', 'Maison de maître'];
 const MASONCOST = [0, 500, 2500, 12000, 50000];
 let GLB_OK = {};
+/* 06/12/2026 : toits de tuiles rousses de Limagne (Assets3D/toits/BRANCHEMENT-TOITS.md). Une maison sur deux environ, choisie par sa place
+   (rien à sauvegarder), et seulement dans les quartiers au style d'origine (les autres styles repeignent murs et toits). */
+const TOIT_OK = {};
+['maisonnette', 'maison_a', 'maison_lucarne', 'maisons_jumelles', 'maison_auvent', 'maison_tourelle', 'maison_perron', 'maison_ville', 'longere', 'presbytere', 'maisons_rangee', 'hotel_particulier', 'corps_ferme']
+  .forEach((k) => { TOIT_OK[k] = true; }); // livrés dans beta14/glb (pas de HEAD : une maison bâtie avant la réponse changerait de toit au rechargement)
+function houseModelName(it) { try { if (!TOIT_OK[it.m] || styleAt(it.x, it.z).f) return it.m; } catch (e) { return it.m; }
+  const h = Math.abs(Math.sin(it.x * 12.9898 + it.z * 78.233) * 43758.5453) % 1; return h < 0.5 ? 'toit_' + it.m : it.m; }
 const HLABELS = [];
 Object.keys(HOUSE_T).forEach((k) => { if (HOUSE_T[k].glb) fetch('./glb/' + k + '.json?v=' + GLBV, { method: 'HEAD' }).then((r) => { if (r.ok) GLB_OK[k] = true; }).catch(() => {}); });
 function dropGhost(g) { if (!g) return; scene.remove(g); for (let k = GLB.length - 1; k >= 0; k--) if (GLB[k].g === g) GLB.splice(k, 1); } // which optional house models were shipped with this build (filled by the page from glb/ listing)
@@ -5421,7 +5575,7 @@ function cityHouses() { return ((S.city && S.city.items) || []).filter((it) => i
 function houseGroup(it, idx) {
   const T = HOUSE_T[it.m], g = new THREE.Group(); g.position.set(it.x, padY(it.x, it.z, T.fp[0], T.fp[1]), it.z); g.rotation.y = it.r || 0; scene.add(g);
   { const dr = padDrop(it.x, it.z, T.fp[0], T.fp[1]); if (dr > 0.12) { const bh = Math.max(2.4, dr + 0.6), pl = box(T.fp[0] - 0.5, bh, T.fp[1] - 0.5, '#CDBFA3', 0, -bh, 0, g); pl.castShadow = false; } } // on a slope, a stone base carries the house
-  const fb = slot(it.m, g, 3, (m) => { ambHouse(g, it.m, m); styleHouse(g, m); }); if (T.fb[0] === 'a') houseFb(fb, 4.5, 4.6, '#F1E3C8', '#B9634A', '#6F9FC0', '#D9483B'); else if (T.fb[0] === 'b') houseFb(fb, 5.6, 5.2, '#EADBC0', '#5B6B85', '#7FA98A', '#F0A6B8'); else houseFb(fb, T.fb[1], T.fb[2], '#F4E9D3', '#4E5D78', '#2F4B7C', '#D9483B');
+  const fb = slot(houseModelName(it), g, 3, (m) => { ambHouse(g, it.m, m); styleHouse(g, m); }); if (T.fb[0] === 'a') houseFb(fb, 4.5, 4.6, '#F1E3C8', '#B9634A', '#6F9FC0', '#D9483B'); else if (T.fb[0] === 'b') houseFb(fb, 5.6, 5.2, '#EADBC0', '#5B6B85', '#7FA98A', '#F0A6B8'); else houseFb(fb, T.fb[1], T.fb[2], '#F4E9D3', '#4E5D78', '#2F4B7C', '#D9483B');
   const w = T.fp[0] - 1, d = T.fp[1] - 1, fz = d / 2 + 0.1;
   const sc = new THREE.Group(); sc.visible = false; g.add(sc);
   [[-w / 2 - 0.3, fz + 0.5], [w / 2 + 0.3, fz + 0.5], [-w / 2 - 0.3, fz - 0.2], [w / 2 + 0.3, fz - 0.2]].forEach((p) => cyl(0.06, 0.06, 5, '#B9804A', p[0], 0, p[1], sc, 5));
@@ -5975,7 +6129,7 @@ const buildUnlocked = () => S.q >= 6 || (S.city && S.city.items.length > 2) || l
 
 /* ================= a 30-second guide before the first game ================= */
 const INTRO = () => [
-  ['🏡', 'Bienvenue à Petite France', 'Un village d’Auvergne à faire revivre, entre les volcans et l’Allier. Ton but : passer de <b>10 à 3 000 habitants</b> et faire de ton village le plus beau du pays.'],
+  ['🏡', 'Bienvenue à Petite France', 'Un village à faire revivre, maison après maison. Ton but : passer de <b>10 à 3 000 habitants</b> et faire de ton village le plus beau du pays.'],
   ['🥖', 'Le pain fait vivre le village', 'Récolte le <b>blé</b>, porte-le au <b>moulin</b>, cuis la farine au <b>four</b>, pose les baguettes en <b>vitrine</b>. Tes ventes s\'empilent en <b>écus d’or</b> au-dessus de la boutique : passe les ramasser !'],
   ['🏗️', 'Construis ton village', 'Avec <b>🏗️ Construire</b> : des maisons, des rues pour les desservir, puis de la décoration. Plus le village est beau, plus il attire du monde. Tout se débloque petit à petit.'],
   ['🧭', 'Tout au doigt', '<b>Glisse</b> pour te promener dans le village, <b>pince</b> pour zoomer, <b>touche</b> un bâtiment pour agir. Glisse le doigt sur le champ pour récolter. 🔭 montre tout le village, 🎯 ramène à la boulangerie.'],
@@ -6715,7 +6869,7 @@ const NPC = { /* saison 1 Auvergne : un habitant par quartier, et la plupart tie
   bief: { who: 'Pierrot, le pêcheur', av: 'P', c: '#4E8C93', look: ['#4E8C93', '#5E4630', 'cap', '#6B4A2E'], obj: ['🎣', 'sa canne à pêche'], hi: 'Pierrot. J’ai pêché un brochet d’un mètre. Il mesure plus à chaque fois que je le raconte.', more: [['🪱', 'sa boîte d’asticots'], ['🦆', 'un caneton'], ['🥾', 'une botte']] },
   rives: { who: 'Madeleine, l’institutrice', av: 'M', c: '#B5546B', look: ['#E6DCC6', '#B5546B', null, '#B9804A'], obj: ['👕', 'une chemise envolée'], hi: 'Madeleine. J’ai fait la classe à tout le village pendant trente-cinq ans. Maintenant, je fais la lessive au lavoir : on y apprend encore plus de choses.', more: [['🧼', 'un savon'], ['🧺', 'son panier à linge'], ['📕', 'un vieux cahier d’écolier']] },
   hauts: { who: 'Tonin, le tailleur de pierre', av: 'T', c: '#5D7BAE', look: ['#5D7BAE', '#E6DCC6', 'beret', '#2B2535'], obj: ['🔨', 'son maillet'], hi: 'Tonin, tailleur de pierre. Je taille la lave de Volvic depuis mes quinze ans. Le dimanche, je la peins.', more: [['🎨', 'sa palette'], ['🪨', 'un bloc de lave'], ['🧢', 'son béret de rechange']] },
-  vignes: { who: 'Huguette, l’épicière', av: 'É', c: '#3E6B45', look: ['#3E6B45', '#FFFDF8', null, '#2B2535'], obj: ['🍾', 'son tire-bouchon'], hi: 'Huguette ! Trente ans derrière un comptoir, à Clermont. Ici, j’ai l’épicerie et un bout de vigne. Je sais tout sur tout le monde.', more: [['🥂', 'un verre en cristal'], ['🍇', 'une grappe rare'], ['📒', 'son carnet de crédit']] }
+  vignes: { who: 'Huguette, l’épicière', av: 'É', c: '#3E6B45', look: ['#3E6B45', '#FFFDF8', null, '#2B2535'], obj: ['🍾', 'son tire-bouchon'], hi: 'Huguette ! Trente ans derrière un comptoir, à Clermont-Ferrand. Ici, j’ai l’épicerie et un bout de vigne. Je sais tout sur tout le monde.', more: [['🥂', 'un verre en cristal'], ['🍇', 'une grappe rare'], ['📒', 'son carnet de crédit']] }
 };
 const MISSION_EVERY = 900000; // une trouvaille toutes les 15 minutes par personnage, une fois ses trois missions faites
 const misS = () => S.mis || (S.mis = {});
@@ -7187,8 +7341,9 @@ if (location.hash === '#debug') window.__mg = { get R() { return MGR; }, FPV, mg
    Huit pages courtes, illustrées par de vraies images du jeu (guide/g1.webp … g8.webp, prises dans un village de 900 habitants).
    Menu → 📘 Guide du village. Il s'ouvre une fois tout seul (S.guideSeen), et les fenêtres Construire et Gérer ont un « ❓ » vers la bonne page. */
 const GUIDE = [ // 23/11/2026 : des dioramas du jeu (banc/diorama.js) au lieu des captures, une phrase d'accroche et des points courts
-  { ic: '🥖', t: 'Bienvenue à Petite France', img: 'd1', lead: 'Tu reprends <b>le fournil du village</b>, en Auvergne.',
-    pts: [['🏡', 'Au début : une boulangerie, un champ, une gare fermée et une dizaine d’habitants.'], ['🎯', 'Ton but : en faire un vrai village français, <b>jusqu’à 3 000 habitants</b>.']] },
+  { ic: '🥖', t: 'Bienvenue à Petite France', img: 'd1', lead: 'Tu reprends <b>le fournil d’un petit village d’Auvergne</b>, au pays des volcans : c’est ta première région.', /* 07/12/2026, Romain : la région, le but et la cause dès le début de la partie (l'accueil, lui, reste sans région) */
+    pts: [['🏡', 'Au début : une boulangerie, un champ, une gare fermée et une dizaine d’habitants.'], ['🎯', 'Ton but : <b>3 000 habitants</b>. Ton village est alors sauvé, et une nouvelle région de France s’ouvre à toi.'],
+      ['❤️', 'Petite France aide pour de vrai : une part de ce que rapporte le jeu ira à un artisan ou à une association de la région. Les détails arrivent bientôt.']] },
   { ic: '🎯', t: 'Faire grandir le village', img: 'd2', lead: 'Les habitants viennent quand il y a <b>des maisons</b> et un village <b>agréable</b>.',
     pts: [['🏠', 'Construis des maisons : chaque style a son charme et sa place.'], ['🪜', 'À chaque palier (150, 250, 400… habitants), de nouveaux quartiers s’ouvrent.'], ['📈', 'Les prix montent un peu à chaque palier, toujours annoncé à l’avance.']] },
   { ic: '🌾', t: 'Le pain, le cœur du village', img: 'd3', lead: '<b>Blé</b> → <b>moulin</b> → <b>four</b> → <b>vitrine</b>.',
@@ -7234,6 +7389,73 @@ gdEl.addEventListener('click', (e) => { if (e.target === gdEl) guideClose(); });
 function guideHelp(page, label) { const b = document.createElement('button'); b.type = 'button'; b.className = 'gd-help'; b.textContent = '❓ ' + (label || 'Comment ça marche ?'); b.addEventListener('click', () => guideOpen(page)); return b; }
 // la première fois (nouvelle partie comme partie en cours), le guide s'ouvre tout seul, une fois
 function guideFirst() { if (S && S.started && !S.guideSeen && gdEl.hidden && (!$('intro') || $('intro').hidden)) guideOpen(0); }
+
+/* ================= la visite guidée des boutons (Romain, 07/12/2026 : « au début, une petite visite des boutons comme dans beaucoup de jeux ; une fois suivie, il est autonome ») =================
+   Juste après la carte de bienvenue d'une nouvelle partie : l'écran s'assombrit sauf ce qu'on présente, une bulle explique, « Suivant » ou « Passer ».
+   Construire est encore caché au début : il est présenté tout seul le jour où il apparaît (après les premiers écus).
+   S.tour : 0 = visite à faire, 1 = visite faite mais Construire pas encore montré, 2 = tout vu. Les anciennes parties passent à 2 au chargement (4-boucle.js). */
+const VG = [
+  { el: ['lvl-pill', 'coins-pill', 'b-pop', 'mo-pill'], t: '📊 Tes compteurs', p: 'Ton <b>niveau</b>, tes <b>écus d’or</b> 🪙 et tes <b>habitants</b> 🏠. Ton but : <b>3 000 habitants</b>.' },
+  { el: ['quest'], t: '🎯 Ton objectif', p: () => 'Ton prochain objectif est toujours ici. Touche-le : la caméra t’emmène au bon endroit' + (S.mode === 'comp' ? '.' : ', et le cercle doré te montre où aller.') },
+  { el: ['b-village', 'b-quests'], t: '🏘️ Village et 📜 Quêtes', p: '<b>Village</b> : le tableau de bord, l’histoire, les jeux. <b>Quêtes</b> : les missions et les commandes des habitants.' },
+  { el: ['b-build'], build: 1, t: '🏗️ Construire', p: 'Maisons, rues, bâtiments et décors : c’est ici que ton village grandit.' },
+  { el: ['b-up'], t: '🔨 Améliorer', p: 'Un moulin plus rapide, un four plus grand, et des employés qui travaillent pour toi.' },
+  { el: ['b-menu'], t: '☰ Plus', p: 'Le <b>Guide du village</b>, le son, la taille du texte et ta sauvegarde.' },
+  { el: ['b-view'], t: '👆 Tout au doigt', p: '<ul><li><i>👆</i><span><b>Touche</b> le blé ou un bâtiment pour agir</span></li><li><i>↔️</i><span><b>Glisse</b> pour te promener</span></li><li><i>🤏</i><span><b>Pince</b> pour zoomer</span></li><li><i>🔭</i><span>Tout le village d’un coup d’œil, puis 🎯 pour revenir</span></li></ul>' } ];
+const vgEl = document.createElement('div'); vgEl.id = 'vg'; vgEl.hidden = true;
+vgEl.innerHTML = '<div id="vg-hole"></div><div id="vg-bub" role="dialog" aria-live="polite"><div class="kick" id="vg-k"></div><h3 id="vg-t"></h3><div id="vg-p"></div><div class="vg-nav"><button type="button" class="btn ghost" id="vg-skip">Passer</button><button type="button" class="btn gold" id="vg-next">Suivant ›</button></div></div>';
+document.body.appendChild(vgEl);
+let vgList = [], vgI = 0, vgSeul = false;
+const vgBusy = () => !vgEl.hidden || (!!S && ((S.tour === 0 && !!S.guideSeen) || (S.tour === 1 && buildUnlocked()))); // Odette et le maire attendent la fin de la visite pour parler (3-jeu.js, questTick)
+const vgVis = (id) => { const e = $(id); if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 ? b : null; };
+function vgStart(list, seul) { vgList = list; vgI = 0; vgSeul = !!seul; try { $('talk').hidden = true; closeSheet(); } catch (e) {} const ho = $('vg-hole'); ho.style.transition = 'none'; vgEl.hidden = false; vgShow(); requestAnimationFrame(() => requestAnimationFrame(() => { ho.style.transition = ''; })); } // la première lumière apparaît sur place, les suivantes glissent
+function vgShow() { const st = vgList[vgI], last = vgI === vgList.length - 1;
+  $('vg-k').textContent = vgSeul ? 'Nouveau bouton' : 'Visite du village · ' + (vgI + 1) + ' / ' + vgList.length; $('vg-t').textContent = st.t;
+  const p = typeof st.p === 'function' ? st.p() : st.p; $('vg-p').innerHTML = /^<ul/.test(p) ? p : '<p>' + p + '</p>';
+  $('vg-skip').hidden = last || vgSeul; $('vg-next').textContent = vgSeul ? 'Compris !' : last ? 'À toi de jouer !' : 'Suivant ›'; vgLay(); }
+// le trou de lumière autour du bouton, la bulle au-dessus ou en dessous (sur le côté si ni l'un ni l'autre), toujours dans l'écran et hors de l'encoche
+function vgLay() { if (vgEl.hidden) return; const st = vgList[vgI], W = window.innerWidth, H = window.innerHeight, cs = getComputedStyle(vgEl), sT = parseFloat(cs.paddingTop) || 0, sR = parseFloat(cs.paddingRight) || 0, sB = parseFloat(cs.paddingBottom) || 0, sL = parseFloat(cs.paddingLeft) || 0;
+  let r = null; st.el.forEach((id) => { const b = vgVis(id); if (b) r = r ? { l: Math.min(r.l, b.left), t: Math.min(r.t, b.top), r: Math.max(r.r, b.right), b: Math.max(r.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom }; });
+  const ho = $('vg-hole'), bu = $('vg-bub'), pd = 7, m = 12; ho.classList.toggle('none', !r);
+  if (r) { r = { l: Math.max(4, r.l - pd), t: Math.max(4, r.t - pd), r: Math.min(W - 4, r.r + pd), b: Math.min(H - 4, r.b + pd) }; /* l'anneau doré reste dans l'écran */ Object.assign(ho.style, { left: r.l + 'px', top: r.t + 'px', width: (r.r - r.l) + 'px', height: (r.b - r.t) + 'px' }); } else Object.assign(ho.style, { left: W / 2 + 'px', top: H / 2 + 'px', width: '0px', height: '0px' });
+  const bw = bu.offsetWidth, bh = bu.offsetHeight; let x = (W - bw) / 2, y = (H - bh) / 2;
+  if (r) { const dn = H - sB - r.b, up = r.t - sT; x = (r.l + r.r) / 2 - bw / 2;
+    if (dn >= bh + 2 * m || (dn >= up && dn >= bh + m)) y = r.b + m; else if (up >= bh + m) y = r.t - m - bh;
+    else { y = (r.t + r.b) / 2 - bh / 2; x = W - sR - r.r >= r.l - sL ? r.r + m : r.l - m - bw; } }
+  x = Math.max(sL + m, Math.min(W - sR - m - bw, x)); y = Math.max(sT + m, Math.min(H - sB - m - bh, y)); bu.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; }
+function vgEnd(skip) { vgEl.hidden = true; if (S) { S.tour = skip || vgSeul || vgList.some((s) => s.build) ? 2 : 1; dirty = true; } setTimeout(() => { try { questTick(); } catch (e) {} }, 300); }
+$('vg-next').addEventListener('click', () => { if (vgI < vgList.length - 1) { vgI++; vgShow(); } else vgEnd(false); });
+$('vg-skip').addEventListener('click', () => vgEnd(true));
+window.addEventListener('resize', () => { if (!vgEl.hidden) requestAnimationFrame(() => requestAnimationFrame(vgLay)); });
+
+/* ================= les flèches du premier pain (Romain, 07/12/2026 : « blé → moulin → four → boutique, montré par de petites flèches, seulement la première fois ») =================
+   Une grosse flèche qui rebondit au-dessus de ce qu'il faut toucher : le blé mûr, le moulin, le four, la boutique, puis les écus à ramasser.
+   Seulement pendant les six premiers objectifs (S.q < 6), donc une seule fois par partie, et jamais en « Coup de feu ». Hors de l'écran, c'est la flèche dorée du bord (#guide) qui guide. */
+const flEl = document.createElement('div'); flEl.id = 'fl1'; flEl.hidden = true;
+flEl.innerHTML = '<div class="fl-in"><svg viewBox="0 0 46 58" aria-hidden="true"><path d="M14 3h18v24h11L23 55 3 27h11z" fill="none" stroke="#FFFDF8" stroke-width="9" stroke-linejoin="round"/><path d="M14 3h18v24h11L23 55 3 27h11z" fill="#E3A73C" stroke="#2B2535" stroke-width="3.5" stroke-linejoin="round"/></svg></div>';
+document.body.appendChild(flEl);
+const flV = new THREE.Vector3(), FLH = { mill: 4, oven: 2 };
+function flCible() { const q = S.q || 0; if (q >= 6 || S.mode === 'comp') return null;
+  const ble = () => { for (let i = 0; i < S.unlocked; i++) if (plotRipe(S.plots[i])) return { x: PLOT_POS[i][0], z: PLOT_POS[i][1], y: 0.5 }; return null; }, st = (k) => ({ l: L[k], h: FLH[k] });
+  if (q === 0) return ble(); if (q === 5) return S.shop > 0 ? st('shop') : null;
+  const a = q === 1 ? MI : q === 2 ? OV : q === 3 ? SH : S.pain > 0 ? null : flowAt();
+  return a === FI ? ble() : a === MI ? st('mill') : a === OV ? st('oven') : a === SH ? st('shop') : null; }
+function flTick() { let t = null;
+  if (S.started && !S.over && (S.q || 0) < 6 && S.mode !== 'comp' && vgEl.hidden && gdEl.hidden && !BUILD && !VISIT.on && !(typeof FPV !== 'undefined' && FPV.on) && $('sheet').hidden && !document.querySelector('.modal:not([hidden])')) t = flCible();
+  let x = null, y = null, H = window.innerHeight, W = window.innerWidth;
+  if (t && t.l) { const l = t.l; if (l.el.style.display !== 'none' && l.vis !== 'hidden' && !l.dim) { const b = l.el.getBoundingClientRect(); if (b.width > 0 && b.top > 90) { x = b.left + b.width / 2; y = b.top - 2; } } } // au-dessus de l'étiquette, sans la cacher
+  if (t && x === null) { if (t.l === L.shop) flV.set(SH[0], groundY(SH[0], SH[1]) + 1.6, SH[1]); /* la vitrine, pas le toit */ else if (t.l) { t.l.obj.getWorldPosition(flV); flV.y += t.h; } else flV.set(t.x, groundY(t.x, t.z) + t.y, t.z); flV.project(cam);
+    if (Math.abs(flV.x) < 0.92 && flV.y < 0.75 && flV.y > -0.8) { x = (flV.x * 0.5 + 0.5) * W; y = (-flV.y * 0.5 + 0.5) * H; } }
+  const show = x !== null; if (flEl.hidden === show) flEl.hidden = !show; if (!show) return;
+  const tr = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; if (flEl._tr !== tr) { flEl._tr = tr; flEl.style.transform = tr; }
+  let up = false; const tk = $('talk'); if (!tk.hidden) { const r = tk.getBoundingClientRect(); up = x > r.left - 23 && x < r.right + 23 && y > r.top && y - 72 < r.bottom; } const z = up ? '32' : ''; if (flEl.style.zIndex !== z) flEl.style.zIndex = z; } // passe devant la bulle d'Odette quand elle la cache
+$('guide').addEventListener('click', (e) => { e.stopPropagation(); questLook(true); }); // la flèche dorée du bord d'écran : un toucher, et la caméra glisse jusqu'à l'objectif hors de l'écran
+// à chaque image (4-boucle.js) : la visite démarre dès que la carte de bienvenue est fermée, Construire est présenté quand il apparaît, la flèche suit sa cible
+function visiteTick() { if (!S || !S.started) { if (!flEl.hidden) flEl.hidden = true; return; }
+  if (vgEl.hidden && (S.tour === 0 || (S.tour === 1 && buildUnlocked())) && S.guideSeen && !S.over && gdEl.hidden && !BUILD && !VISIT.on && !(typeof FPV !== 'undefined' && FPV.on) && $('sheet').hidden && !document.querySelector('.modal:not([hidden])')) {
+    if (S.tour === 0) vgStart(VG.filter((s) => !s.build || vgVis('b-build')));
+    else if (vgVis('b-build')) vgStart(VG.filter((s) => s.build), true); }
+  flTick(); }
 /* ================= lot 4 : l'histoire du village, ses secrets, ses clins d'œil et ses jeux (Romain, 22/11/2026) =================
    - Chaque habitant de quartier, après ses trois premières missions, raconte son histoire en trois chapitres. Le dernier offre un cadeau
      (un décor qu'on ne trouve nulle part ailleurs).
@@ -8057,6 +8279,8 @@ function appPage() {
   if (APP) { document.body.classList.add('app');
     document.querySelectorAll('.mode[data-mode="comp"], #fast-row').forEach((el) => { el.hidden = true; }); // Coup de feu et mode présentation : pas dans l'app pour la sortie
     const fs = $('fast'); if (fs) fs.checked = false; }
+  try { if (CAUSE.on && CAUSE.nom && CAUSE.pct) GUIDE[0].pts[2][1] = CAUSE.pct + ' % de ce que rapporte le jeu va à ' + CAUSE.nom + ', qui fait vivre le patrimoine de la région. En jouant, tu l’aides.'; } catch (e) {}
+  const hc = $('home-cause'); if (hc && CAUSE.on && CAUSE.nom && CAUSE.pct) hc.textContent = '🇫🇷 En jouant, tu aides à sauver le patrimoine français : ' + CAUSE.pct + ' % de chaque achat est reversé à ' + CAUSE.nom + '.'; /* phrase de Romain du 06/12 : « En jouant, on sauve la France » ; le chiffre et le nom seulement avec une convention signée */
   const k = document.querySelector('#start .kick'); if (k) k.textContent = 'Bienvenue au village';
   const rb = $('b-restore-buy'); if (rb) { rb.hidden = !storeOn(); rb.addEventListener('click', storeRestore); }
   if (APP) setTimeout(() => privFirst(), 900);
@@ -8225,7 +8449,7 @@ try { const h = document.querySelector('.hud'), mp = $('mo-pill'), pp = $('b-pop
    Tout se relit dans ☰ Village → 📖 L'histoire du village. Une partie déjà avancée voit seulement le chapitre où elle en est. */
 const CHAPS = [
   { pop: 0, ic: '🔥', t: 'Chapitre 1 · Le fournil rallumé', who: 'Mamie Odette',
-    txt: 'Il y a trente ans, ce village sentait le pain chaud tous les matins. Puis la petite gare a fermé, les jeunes sont partis à Clermont, et il y a deux ans, j’ai éteint le four de mon Marcel. Toi, tu as des mains à faire du pain, ça se voit. Rallume-le : un village sans pain, c’est un village qui dort.',
+    txt: 'Bienvenue en Auvergne, au pays des volcans ! Il y a trente ans, ce village sentait le pain chaud tous les matins. Puis la petite gare a fermé, les jeunes sont partis à Clermont-Ferrand, et il y a deux ans, j’ai éteint le four de mon Marcel. Toi, tu as des mains à faire du pain, ça se voit. Rallume-le : un village sans pain, c’est un village qui dort.',
     goal: 'Atteindre 150 habitants : boulangerie, marché, mairie.' },
   { pop: 150, ic: '🏛️', t: 'Chapitre 2 · Le conseil municipal', who: 'M. Bonnefoy, le maire',
     txt: 'Mes amis, j’ai reçu les plans du « Grand Projet » de M. Vautrin : une rocade et une zone commerciale à la place de nos prés, et un parking sur notre vieille gare ! Montrons que ce village vit. Je reforme le conseil municipal : à toi de choisir qui fera renaître nos métiers. Chaque choix fera de nous un village différent. Et chaque métier nommé ouvre sa maison : le facteur, la Poste ; l’épicière, la supérette ; le pompier, la caserne.',
@@ -8439,7 +8663,7 @@ const MISS_D = [
   { k: '8h', min: 480, f: 0.3, xp: 150, lv: 15 }
 ];
 const MISS_TXT = {
-  leo: ['Donner un coup de main à la moisson du voisin', 'Vendre des légumes au marché de Clermont', 'Garder les vaches de la ferme d’en haut (la nuit, elles discutent)'],
+  leo: ['Donner un coup de main à la moisson du voisin', 'Vendre des légumes au marché de Clermont-Ferrand', 'Garder les vaches de la ferme d’en haut (la nuit, elles discutent)'],
   jules: ['Graisser les ailes du moulin', 'Livrer la farine au village d’à côté', 'Veiller le moulin : il jure que le vent tourne mieux la nuit'],
   ines: ['Apprendre le pain aux enfants de l’école', 'Cuire le pain du banquet des pompiers', 'La fournée de la fête du village voisin'],
   lucie: ['Tondre les moutons', 'Présenter la Marguerite au comice', 'Veiller une vache qui va vêler'],
@@ -8975,7 +9199,7 @@ function nuit2PillTick() {
 const M12 = { k: '12h', min: 720, f: 0.25, xp: 220, lv: NIV.m12 };
 const M12_TXT = {
   leo: 'Monter le troupeau à l’estive du Sancy (il redescend avec l’accent)',
-  jules: 'Mener la charrette de farine au grand marché de Clermont',
+  jules: 'Mener la charrette de farine au grand marché de Clermont-Ferrand',
   ines: 'Cuire le pain du pardon d’Orcival (trois cents pèlerins affamés)',
   lucie: 'Présenter les charolaises au grand concours de Moulins',
   camille: 'Les desserts du bal des sapeurs-pompiers de Vichy',
@@ -9037,7 +9261,7 @@ L.mairie.dy = 11.8; L.church.dy = 15.6; L.mill.dy = 9.4;
 /* une erreur ne bloque jamais l'écran : bandeau discret en bas, qu'un tap ferme, et qui part seul après 12 s (test mobile, 29/11/2026).
    Le texte technique reste dans #err pour le banc d'essai et les testeurs. */
 let errT = 0; { const el = document.getElementById('err'); if (el) el.addEventListener('click', () => { el.hidden = true; }); }
-function showErr(where, e) { try { const el = $('err'); el.hidden = false; clearTimeout(errT); if (!window.__bot) errT = setTimeout(() => { el.hidden = true; }, 12000); el.textContent = where + ' : ' + (e && e.message ? e.message : e) + (e && e.stack ? ' @ ' + String(e.stack).split('\n').slice(1, 3).join(' | ').replace(/https?:\/\/[^ )]*\//g, '') : ''); } catch (x) {} }
+function showErr(where, e) { try { window.pfSplashHide && window.pfSplashHide(); } catch (x) {} try { const el = $('err'); el.hidden = false; clearTimeout(errT); if (!window.__bot) errT = setTimeout(() => { el.hidden = true; }, 12000); el.textContent = where + ' : ' + (e && e.message ? e.message : e) + (e && e.stack ? ' @ ' + String(e.stack).split('\n').slice(1, 3).join(' | ').replace(/https?:\/\/[^ )]*\//g, '') : ''); } catch (x) {} }
 window.addEventListener('error', (ev) => showErr('erreur', ev.error || ev.message));
 window.addEventListener('unhandledrejection', (ev) => showErr('promesse', ev.reason));
 /* ---------------- la veille (économie V3, Romain 28/11/2026 : « j'ai fini le jeu en le laissant tourner ») ----------------
@@ -9057,7 +9281,11 @@ window.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType =
 document.addEventListener('visibilitychange', () => { if (window.__bot) return; if (document.hidden) veilleIn(true); else if (VEILLE.on && !(VEILLE.el && !VEILLE.el.hidden)) veilleOut(); });
 function frame() { if (VEILLE.on) { requestAnimationFrame(frame); return; }
   if (S.started && !window.__bot && Date.now() - VEILLE.last > VEILLE.IDLE) { veilleIn(false); requestAnimationFrame(frame); return; }
-  if (!(window.__bot && window.__bot.manual)) { try { step(); } catch (e) { showErr('boucle', e); } } requestAnimationFrame(frame); }
+  if (!(window.__bot && window.__bot.manual)) { try { step(); glBad = 0; } catch (e) { if (!(glGlitch(e) && ++glBad < 600)) showErr('boucle', e); } } requestAnimationFrame(frame); }
+/* 06/12/2026 : la 3D peut se perdre un instant (contexte WebGL perdu au démarrage, vu sur le simulateur iOS) : three.js la rétablit tout seul.
+   On n'affiche alors pas d'erreur, sauf si le souci dure plus de 600 images (environ 10 s). */
+let glBad = 0;
+function glGlitch(e) { try { if (renderer.getContext().isContextLost()) return true; } catch (x) {} return /getProgramInfoLog|getShaderInfoLog|getProgramParameter/.test(String(e && e.message)); }
 function step() {
   const raw = clockT.getDelta(), dt = Math.min(0.1, raw), t = clockT.elapsedTime, n = now();
   ledTick(); tickPrix(dt); tickPlay(raw); tickCultures(dt, n); tickHistoire(dt);
@@ -9283,6 +9511,7 @@ function step() {
   try { thTick(); } catch (e) {} /* les vignettes du catalogue, dessinées puis recouvertes par l'image du village */
   if (!window.__nodraw) renderer.render(scene, VISIT.on ? VISIT.cam : FPV.on ? FPV.cam : cam); if (!VISIT.on && !FPV.on) placeLabels();
   tickSave(dt); tickCodeReminder(dt); tickMusic(dt); tickBaker(dt);
+  try { visiteTick(); } catch (e) { if (!visiteTick.err) { visiteTick.err = 1; console.warn('visite', e); } } /* visite guidée et flèches du premier pain (07/12/2026, 3dcg-guide.js) */
   saveT += dt; if (saveT > 3 && dirty) { saveT = 0; try { save(); } catch (e) { showErr('sauvegarde', e); } }
 }
 
@@ -9487,13 +9716,14 @@ function boot(loaded, hot) {
     ['vcarry', 'stall', 'orders'].forEach((k) => { if (!Array.isArray(S[k])) S[k] = []; }); if (!Array.isArray(S.garden) || S.garden.length !== 6) S.garden = fresh().garden;
     ['carry', 'mtill', 'gun', 'cst', 'cbuild', 'gate', 'gst', 'gbuild'].forEach((k) => { if (typeof S[k] !== 'number') S[k] = 0; }); S.unlocked = Math.max(4, Math.min(PLOTS, S.unlocked || 4)); if (typeof S.freq !== 'number') S.freq = 60;
     if (!S.day || !Array.isArray(S.day.done)) S.day = fresh().day; S.tasks = S.tasks || {};
+    if (typeof loaded.tour !== 'number') S.tour = (S.q || 0) >= 3 || S.guideSeen ? 2 : 0; /* 07/12/2026 : visite guidée des boutons ; une partie déjà lancée ne la voit jamais */
     if (typeof S.px === 'number' && S.px && isFinite(S.px) && isFinite(S.pz)) { player.position.set(S.px, groundY(S.px, S.pz), S.pz); target.set(S.px, 0, S.pz); }
     if (!hot) calcOffline(loaded.lastSeen);
     if (loaded.fast) $('fast').checked = true;
     hadSave = true; $('home-cont').hidden = false; $('home-new').hidden = true;
     $('home-info').textContent = 'Niveau ' + level() + ' · ' + Math.floor(S.pop || 0) + ' habitants · ' + (S.mode === 'comp' ? '🔥 Coup de feu' : '🌿 Douceur de vivre') + (S.finale ? ' · 🏆 Village de l’année' : '');
   }
-  else if (loaded && loaded.rid && loaded.rid !== RID) { $('home-warn').textContent = 'Le jeu a changé : une nouvelle histoire en Auvergne et de nouvelles règles. Tous les villages repartent de zéro.'; $('home-warn').hidden = false; }
+  else if (loaded && loaded.rid && loaded.rid !== RID) { $('home-warn').textContent = 'Le jeu a changé : une nouvelle histoire et de nouvelles règles. Tous les villages repartent de zéro.'; $('home-warn').hidden = false; }
   if (location.hash === '#debug') window.__pf = { get S() { return S; }, set S(v) { S = v; }, player, goTo, travel, tap, level, ups, buyUp, stationGo, findPath, solids, rects, GLB, renderer, cam, scene, get zoom() { return zoom; }, set zoom(v) { zoom = v; resize(); }, get quality() { return quality; }, startRaid, spawnCar, tapMairie, tapMill, tapOven, tapShop, harvest, stockBread, deliver, queue, villagers, crew, conseilSheet, gobubTick, medorTour, dobjInfo, dobjSheet, tillsTotal, defisSheet, bkList, showOffline, get TOUR() { return TOUR; }, dog, get P() { return P; }, metNommer, metCost, metOk, farmOn, superOpen, popTarget, missionsSheet, upList: () => { try { return ups().map((u) => u.t); } catch (e) { return String(e); } }, setFast: (v) => { fast = v; } };
   Object.keys(crew).forEach((k) => { crew[k].visible = !!S.hired[k]; }); if (S.inesBag > 0) { crew.ines.userData.bag = S.inesBag; S.inesBag = 0; }
   try { cityBoot(); } catch (e) { showErr('village', e); }
@@ -9502,6 +9732,7 @@ function boot(loaded, hot) {
   try { npcBoot(); } catch (e) { showErr('missions', e); }
   try { if (bakerSafe()) target.set(player.position.x, 0, player.position.z); } catch (e) {} // au chargement : s'il est coincé dans un bâtiment, on le sort tout de suite
   resize(); placeCam(); frame(); loadNear();
+  requestAnimationFrame(() => requestAnimationFrame(() => { try { window.pfSplashHide && window.pfSplashHide(); } catch (e) {} })); // l'écran de démarrage de l'app s'efface quand le jeu est prêt
   let auto = null; try { auto = sessionStorage.getItem('pf-autostart'); sessionStorage.removeItem('pf-autostart'); } catch (e) {}
   if (auto) startPlay(auto); else if (hot) startPlay();
 }
