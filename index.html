@@ -5914,7 +5914,7 @@ function renderBuild() {
   if (BTAB === 'decor' || (isDec(BTAB) && cats.shown.indexOf(BTAB) < 0)) BTAB = cats.shown.indexOf(BDEC) >= 0 ? BDEC : cats.shown[0] || 'logements';
   if (isDec(BTAB)) BDEC = BTAB;
   const segs = [['recents', 'Récents', '🕘', (S.recent || []).length > 0, 1], ['logements', 'Maisons', '🏠', true, 1], ['rues', 'Rues', '🧱', true, TAB_LVL.rues || 1], ['batiments', 'Bâtiments', '🏛️', true, TAB_LVL.batiments || 1], ['decor', 'Décor', '🌳', cats.all.length > 0, cats.min]];
-  const te = $('bd-tabs'); te.innerHTML = ''; segs.forEach(([id, n, ic, has, need]) => { if (!has) return; const open = lv >= need, on = !BQ && (isDec(BTAB) ? 'decor' : BTAB) === id, b = document.createElement('button'); b.type = 'button'; b.className = 'bd-seg' + (on ? ' on' : '') + (open ? '' : ' lock'); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const te = $('bd-tabs'); te.innerHTML = ''; segs.forEach(([id, n, ic, has, need]) => { if (!has) return; const open = lv >= need, on = !BQ && (isDec(BTAB) ? 'decor' : BTAB) === id, b = document.createElement('button'); b.type = 'button'; b.dataset.tab = id; b.className = 'bd-seg' + (on ? ' on' : '') + (open ? '' : ' lock'); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.innerHTML = '<i></i><span></span>'; b.querySelector('i').textContent = open ? ic : '🔒'; b.querySelector('span').textContent = n;
     b.addEventListener('click', () => { if (!open) return toast('🔒 ' + n, 'Ça s’ouvre au niveau ' + need + '.'); BQ = ''; $('bd-q').value = ''; BTAB = id; renderBuild(); $('bd-list').scrollTop = 0; }); te.appendChild(b); });
   const ch = $('bd-chips'); ch.innerHTML = ''; ch.hidden = !!BQ || !isDec(BTAB);
@@ -6000,7 +6000,7 @@ function plWhy(s) { const k = s.t === 'd' ? s.k : s.t === 'mi' && S.city.items[s
 function showPlace() {
   const s = PLC; plAdjust(s); const [w, d] = plSize(s.r);
   if (s.t === 'h' || s.t === 'd') { const gk = s.t + (s.m || s.k) + s.r; if (s.g && s.gk === gk) { s.g.position.set(s.x, groundY(s.x, s.z), s.z); } else { if (s.g) dropGhost(s.g); s.g = s.t === 'h' ? houseGroup({ t: 'h', m: s.m, x: s.x, z: s.z, r: s.r }, -1) : decoGroup({ t: 'd', k: s.k, x: s.x, z: s.z, r: s.r }, -1); s.g.userData.kind = 'ghost'; s.gk = gk; loadNear(); } }
-  if (s.t === 'p' || s.t === 'mp') { const M = MOV[s.k]; M.placed = true; moveTo(M, s.x, s.z, s.r); }
+  if (s.t === 'p' || s.t === 'mp') { const M = MOV[s.k]; M.placed = true; moveTo(M, s.x, s.z, s.r); if (s.t === 'p') aideBatPose(); }
   if (s.t === 'mi') { s.g.position.set(s.x, groundY(s.x, s.z), s.z); s.g.rotation.y = s.r; }
   const ok = plFree(), cost = plCost(); ghostBox.visible = false;
   if (!window.__nodraw) { freeNeed(s.x, s.z); drawFree(); } /* les cases libres de tes terrains, en vert */
@@ -6503,7 +6503,7 @@ function landRefresh() { const L = landS(), G = GRASS, sx = (G.box[2] - G.box[0]
 let landT = 9;
 function tickLand(dt) { if (!S.city || (landT += dt) < 0.5) return; landT = 0; if ((S.pop || 0) > (S.popMax || 0)) S.popMax = S.pop; const L = landS(), far = zoom >= 58; landLines.visible = BUILD;
   ILOTS.forEach((I, k) => { const sale = BUILD && !L.own[I.key] && qOpen(I.q) && (ilotNear(I) || qOwned(I.q) === 0); if (!sale) { if (LLAB[k].txt) setLabel(LLAB[k], '', ''); return; } const p = ilotPrice(I); setLabel(LLAB[k], '🪧 ' + p + ' ' + C, S.coins >= p ? 'land ok' : 'land'); });
-  QUARTIERS.forEach((Q, k) => { let t = '', c = 'qn'; if (qOpen(Q)) { if (far || BUILD) { t = (BUILD ? '🎨 ' : Q.ic + ' ') + qName(Q); if (BUILD && !monumentOf(Q) && qOwned(Q) > 0) { t += ' · 🗿 monument offert'; c = 'qn ok'; } } } else if (BUILD || far) { const lk = qLock(Q); t = lk ? '🔒 ' + qName(Q) + ' · ' + lk : '🗝️ Ouvrir ' + qName(Q) + ' · ' + TIER_COST[Q.tier] + ' ' + C; c = lk ? 'qn' : 'qn ok'; } setLabel(QLAB[k], t, c); }); }
+  QUARTIERS.forEach((Q, k) => { let t = '', c = 'qn'; if (qOpen(Q)) { if (far || BUILD) { t = (BUILD ? '🎨 ' : Q.ic + ' ') + qName(Q); if (BUILD && !monumentOf(Q) && qOwned(Q) > 0) { t += ' · 🗿 monument offert'; c = 'qn ok'; } } } else { const lk = qLock(Q); if (!(BUILD || far || (!lk && (S.q || 0) >= 8 && S.tour >= 2))) { if (QLAB[k].txt) setLabel(QLAB[k], '', ''); return; } /* 07/12/2026 : un quartier qu'on peut ouvrir s'annonce aussi en vue normale */ t = lk ? '🔒 ' + qName(Q) + ' · ' + lk : '🗝️ Ouvrir ' + qName(Q) + ' · ' + TIER_COST[Q.tier] + ' ' + C; c = lk ? 'qn' : 'qn ok'; } setLabel(QLAB[k], t, c); }); }
 function landChanged() { dirty = true; landRefresh(); }
 function landBoot() { landGrant(); vrRefresh(false); landRefresh(); villageApply(); if (window.__pf) window.__pf.land = { QUARTIERS, ILOTS, landS, qStyle, renameQuartier, rebuildCity, FACADES, vil, villageSheet, villageApply, MONUMENTS, monumentOf, placeMonument, ilotAt, quartierAt, landOwned, buyIlot, openQuartier, qLock, ilotPrice, landChanged }; }
 
@@ -7489,8 +7489,11 @@ function flCible() { const q = S.q || 0; if (q >= 6 || S.mode === 'comp') return
   const a = q === 1 ? MI : q === 2 ? OV : q === 3 ? SH : S.pain > 0 ? null : flowAt();
   return a === FI ? ble() : a === MI ? st('mill') : a === OV ? st('oven') : a === SH ? st('shop') : null; }
 function flTick() { let t = null;
-  if (S.started && !S.over && (S.q || 0) < 6 && S.mode !== 'comp' && vgEl.hidden && gdEl.hidden && !BUILD && !VISIT.on && !(typeof FPV !== 'undefined' && FPV.on) && $('sheet').hidden && !document.querySelector('.modal:not([hidden])')) t = flCible();
+  const calm = S.started && !S.over && vgEl.hidden && gdEl.hidden && !BUILD && !VISIT.on && !(typeof FPV !== 'undefined' && FPV.on) && $('sheet').hidden;
+  if (calm && (S.q || 0) < 6 && S.mode !== 'comp' && !document.querySelector('.modal:not([hidden])')) t = flCible();
+  else if (calm && (S.q || 0) >= 6) t = aideCible(); /* après le premier pain : le premier bâtiment, puis le premier terrain (aideCible, plus bas) */
   let x = null, y = null, H = window.innerHeight, W = window.innerWidth;
+  if (t && t.el) { const b = t.el.getBoundingClientRect(); if (b.width > 0 && b.top > 60 && b.top < H) { x = b.left + b.width / 2; y = b.top - 2; } t = null; } // un bouton de l'écran : la flèche se pose au-dessus
   if (t && t.l) { const l = t.l; if (l.el.style.display !== 'none' && l.vis !== 'hidden' && !l.dim) { const b = l.el.getBoundingClientRect(); if (b.width > 0 && b.top > 90) { x = b.left + b.width / 2; y = b.top - 2; } } } // au-dessus de l'étiquette, sans la cacher
   if (t && x === null) { if (t.l === L.shop) flV.set(SH[0], groundY(SH[0], SH[1]) + 1.6, SH[1]); /* la vitrine, pas le toit */ else if (t.l) { t.l.obj.getWorldPosition(flV); flV.y += t.h; } else flV.set(t.x, groundY(t.x, t.z) + t.y, t.z); flV.project(cam);
     if (Math.abs(flV.x) < 0.92 && flV.y < 0.75 && flV.y > -0.8) { x = (flV.x * 0.5 + 0.5) * W; y = (-flV.y * 0.5 + 0.5) * H; } }
@@ -7504,6 +7507,83 @@ function visiteTick() { if (!S || !S.started) { if (!flEl.hidden) flEl.hidden = 
     if (S.tour === 0) vgStart(VG.filter((s) => !s.build || vgVis('b-build')));
     else if (vgVis('b-build')) vgStart(VG.filter((s) => s.build), true); }
   flTick(); }
+
+
+/* ================= aider les nouveaux à faire grandir le village (Romain, 07/12/2026 : « l'achat de bâtiments, débloquer des zones… les néophytes ne le savent pas ») =================
+   1. Des panneaux dans le monde, en vue normale : « 🪧 À vendre » sur le terrain voisin le moins cher (s'il est abordable ou si la place manque),
+      « 🏗️ À bâtir : … » à l'endroit prévu pour le prochain bâtiment, et « 🗝️ Ouvrir … » sur les quartiers qu'on peut ouvrir (tickLand, 3da-quartiers.js).
+   2. Le maire prévient une fois par bâtiment quand on a de quoi le bâtir, quand la place manque, quand un quartier peut s'ouvrir ; une pastille « ! » sur Construire.
+   3. La première fois seulement : des flèches vers Construire puis la ligne du bâtiment, ensuite vers le panneau « À vendre ». Tout est retenu dans S.aide. */
+const aideS = () => S.aide || (S.aide = { b: {}, v: {}, q: {}, fb: 0, ft: 0, lf: 0 });
+const MAIRE = { who: 'M. Bonnefoy, le maire', av: 'B', c: '#4E5D78' }; /* le maire des quêtes, qui vouvoie */
+function panneau(txt, bg, fg) { const g = new THREE.Group(); g.userData = { dyn: true };
+  box(0.13, 1.55, 0.13, '#7A5234', -0.62, 0, 0, g); box(0.13, 1.55, 0.13, '#7A5234', 0.62, 0, 0, g); box(1.62, 0.72, 0.07, '#8B5E3C', 0, 0.82, 0, g);
+  [0, Math.PI].forEach((ry) => { const s = sign(txt, 1.46, 0.58, bg, fg, 64); s.position.set(0, 1.18, ry ? -0.045 : 0.045); s.rotation.y = ry; g.add(s); });
+  g.scale.setScalar(1.35); g.traverse((o) => { o.raycast = noRay; o.castShadow = false; }); g.visible = false; scene.add(g); return g; }
+const venteG = panneau('À VENDRE', '#FFFDF8', '#C9403A'), batirG = panneau('À BÂTIR', '#FFFDF8', '#2F4B7C');
+const venteLab = label(venteG, 2.3, 'land'), batirLab = label(batirG, 2.3, 'land');
+const AIDE_Q = 8; /* après les quêtes des 3 maisons et de la rue pavée */
+const AIDE = { I: null, M: null, room: 1, spot: null, t: 9, tk: 0, ftT: 0, fbT: 0, glide: 0 };
+venteLab.act = () => { if (AIDE.I) buyIlot(AIDE.I); };
+batirLab.act = () => { if (AIDE.M) openBuildAt(AIDE.M.key); };
+const ownCount = () => Object.keys(landS().own).length;
+const aideFree = (x, z) => cellFree(x, z) && !(S.city.voie && S.city.voie[tileKey(tileOf(x), tileOf(z))]);
+// le terrain à vendre le moins cher, collé au village (à prix égal, le plus près de la boulangerie)
+function aideIlot() { const L = landS(), hx = MOV.shop.x, hz = MOV.shop.z; let best = null, bp = 1e12, bd = 1e9;
+  ILOTS.forEach((I) => { if (L.own[I.key] || !qOpen(I.q) || !(qOwned(I.q) === 0 || ilotNear(I))) return; const p = ilotPrice(I), d = Math.hypot(I.cx - hx, I.cz - hz); if (p < bp || (p === bp && d < bd)) { best = I; bp = p; bd = d; } }); return best; }
+// le prochain bâtiment qu'on peut construire : celui de la quête en cours s'il y en a un, sinon le moins cher, qu'on ait déjà les écus ou pas
+function aideBat() { if (level() < (TAB_LVL.batiments || 1) || !buildUnlocked()) return null; let best = null; const qk = bdQuestKey();
+  if (qk && qk[0] === 'b') { const M = MOV[qk.slice(2)]; if (M && !M.placed && !M.free && M.c && !M.need()) return M; }
+  batOrder().forEach((k) => { const M = MOV[k]; if (!M || k === 'parking' || M.placed || M.free || !M.c || M.need()) return; if (!best || M.c < best.c) best = M; }); return best; } /* le parking a sa place à lui, le long de la grand-rue : pas de panneau */
+// la place libre sur les terrains achetés (une case sur deux mètres), et un endroit libre pour le bâtiment M
+function aideScan(M) { const L = landS(); let n = 0, f = 0; ILOTS.forEach((I) => { if (!L.own[I.key]) return; for (let x = I.x0 + 1; x < I.x1; x += 2) for (let z = I.z0 + 1; z < I.z1; z += 2) { n++; if (aideFree(x, z)) f++; } });
+  AIDE.room = n ? f / n : 1; AIDE.spot = null; if (!M) return;
+  const fp = mfp(M, 0), ok = (x, z) => { for (let a = -fp[0] / 2 + 0.5; a < fp[0] / 2; a += 1) for (let b = -fp[1] / 2 + 0.5; b < fp[1] / 2; b += 1) if (!aideFree(x + a, z + b)) return false; return true; };
+  if (ok(M.x, M.z)) { AIDE.spot = [M.x, M.z]; return; }
+  const hx = MOV.shop.x, hz = MOV.shop.z, own = ILOTS.filter((I) => L.own[I.key]).sort((a, b) => Math.hypot(a.cx - hx, a.cz - hz) - Math.hypot(b.cx - hx, b.cz - hz));
+  for (const I of own) for (let x = I.x0 + fp[0] / 2; x <= I.x1 - fp[0] / 2; x += 2) for (let z = I.z0 + fp[1] / 2; z <= I.z1 - fp[1] / 2; z += 2) if (ok(x, z)) { AIDE.spot = [x, z]; return; } }
+const aideTight = () => AIDE.room < 0.2 || (AIDE.M && !AIDE.spot);
+function aidePose(g, x, z) { const y = groundY(x, z); if (g.position.x !== x || g.position.z !== z) { g.position.set(x, y, z); g.rotation.y = Math.PI / 4; } g.visible = true; }
+function aideBadge() { const b = $('b-build'); let e = b.querySelector('.n'); if (!e) { e = document.createElement('em'); e.className = 'n'; e.textContent = '!'; e.style.display = 'none'; b.appendChild(e); }
+  const A = aideS(), on = !b.hidden && batOrder().some((k) => { const M = MOV[k]; return M && !M.placed && !M.free && M.c && S.coins >= M.c && !M.need() && !A.v[k]; }), d = on ? '' : 'none'; if (e.style.display !== d) e.style.display = d; }
+// ouvrir Construire : les bâtiments abordables sont « vus », la pastille s'éteint
+$('b-build').addEventListener('click', () => { const A = aideS(); batOrder().forEach((k) => { const M = MOV[k]; if (M && !M.placed && M.c && S.coins >= M.c && !M.need()) A.v[k] = 1; }); dirty = true; aideBadge(); });
+function aideSay(say) { talk(Object.assign({ say }, MAIRE)); }
+// toutes les 2 secondes (4-boucle.js) : les panneaux, la pastille, et au bon moment un conseil du maire
+function tickAide(dt) { if (!S || !S.started || !S.city || S.over) return; if ((AIDE.t += dt) < 2) return; AIDE.t = 0; AIDE.tk++;
+  const A = aideS(), early = (S.q || 0) < AIDE_Q || S.tour < 2; if (A.ft === 0 && AIDE.ftOn) AIDE.ftT += 2; if (A.fb === 0 && AIDE.fbOn) AIDE.fbT += 2;
+  AIDE.M = early ? null : aideBat(); AIDE.I = early ? null : aideIlot(); const sig = (AIDE.M ? AIDE.M.key : '') + '|' + ownCount() + '|' + S.city.items.length + '|' + Object.keys(S.city.roads || {}).length + '|' + PROD_KEYS.filter((k) => MOV[k].placed).length;
+  if (!PLC && (AIDE.sig !== sig || AIDE.tk % 15 === 1)) { AIDE.sig = sig; aideScan(AIDE.M); } /* on ne recompte la place que si le village a changé */
+  const M = AIDE.M, I = AIDE.I, pI = I ? ilotPrice(I) : 0, tight = !early && aideTight();
+  // le panneau « À vendre » : posé sur le bord du terrain qui regarde le village
+  if (I && (S.coins >= pI || tight)) { const hx = MOV.shop.x, hz = MOV.shop.z, x = Math.max(I.x0 + 2, Math.min(I.x1 - 2, hx)), z = Math.max(I.z0 + 2, Math.min(I.z1 - 2, hz)); aidePose(venteG, x, z);
+    setLabel(venteLab, BUILD ? '' : '🪧 À vendre · ' + fmt(pI) + ' ' + C, S.coins >= pI ? 'land ok' : 'land'); } else { venteG.visible = false; setLabel(venteLab, '', 'land'); }
+  // le panneau « À bâtir » : là où le bâtiment tient
+  if (M && AIDE.spot && !BUILD) { aidePose(batirG, AIDE.spot[0], AIDE.spot[1] + mfp(M, 0)[1] / 2 - 0.6); setLabel(batirLab, '🏗️ À bâtir : ' + M.n + ' · ' + fmt(M.c) + ' ' + C, S.coins >= M.c ? 'land ok' : 'land'); }
+  else { batirG.visible = false; setLabel(batirLab, '', 'land'); }
+  aideBadge(); if (early) return;
+  // le maire parle quand rien d'autre n'occupe l'écran
+  const calm = $('talk').hidden && $('sheet').hidden && !BUILD && !document.querySelector('.modal:not([hidden])') && !VISIT.on && (AIDE.tk > 3);
+  if (!calm) return;
+  if (M && S.coins >= M.c && !A.b[M.key]) { A.b[M.key] = 1; dirty = true;
+    return aideSay('Vous avez assez d’écus pour un nouveau bâtiment : ' + M.ic + ' ' + M.n + '. Un bâtiment de plus, c’est une commune plus vivante. Touchez 🏗️ Construire, ou le panneau « À bâtir ».'); }
+  if (tight && I && S.coins >= pI && A.lf !== ownCount()) { A.lf = ownCount(); dirty = true;
+    return aideSay('Plus un mètre carré de libre dans MA commune ! Achetez le terrain d’à côté : touchez le panneau 🪧 « À vendre », il coûte ' + fmt(pI) + ' écus d’or.'); }
+  const Q = QUARTIERS.find((o) => !qOpen(o) && !qLock(o) && S.coins >= TIER_COST[o.tier] && !A.q[o.id]);
+  if (Q) { A.q[Q.id] = 1; dirty = true; return aideSay('La commune s’agrandit, que diable ! On peut ouvrir un nouveau quartier, ' + Q.ic + ' ' + qName(Q) + ', avec ' + Q.ch + '. Touchez son panneau « 🗝️ Ouvrir », il vous attend.'); } }
+// la flèche de la première fois (appelée par flTick) : d'abord le premier bâtiment, ensuite le premier terrain
+function aideCible() { const A = aideS(); if (S.tour < 2 || (S.q || 0) < AIDE_Q) return null;
+  AIDE.fbOn = false; AIDE.ftOn = false;
+  if (A.fb === 0) { const M = AIDE.M; if (AIDE.fbT > 600) { A.fb = 1; dirty = true; }
+    else if (M && S.coins >= M.c && AIDE.spot) { AIDE.fbOn = true; const bd = $('build');
+      if (!bd.hidden) { const row = $('bd-list').querySelector('.item[data-key="b:' + M.key + '"] button'); if (row) return { el: row }; const tb = $('bd-tabs').querySelector('[data-tab="batiments"]'); return tb ? { el: tb } : null; }
+      if (document.querySelector('.modal:not([hidden])')) return null; return { el: $('b-build') }; } }
+  if (A.fb === 0 && AIDE.fbOn) return null;
+  if (A.ft === 0 && !document.querySelector('.modal:not([hidden])')) { if (A.ft0 === undefined) A.ft0 = ownCount(); if (ownCount() > A.ft0 || AIDE.ftT > 600) { A.ft = 1; dirty = true; return null; }
+    const I = AIDE.I; if (I && venteG.visible && S.coins >= ilotPrice(I)) { AIDE.ftOn = true; if (!AIDE.glide) { AIDE.glide = 1; camGlide(venteG.position.x, venteG.position.z, true); } return { l: venteLab, h: 0 }; } }
+  return null; }
+// le premier bâtiment posé : la flèche s'arrête
+function aideBatPose() { const A = S.aide; if (A && A.fb === 0) { A.fb = 1; dirty = true; } }
 /* ================= lot 4 : l'histoire du village, ses secrets, ses clins d'œil et ses jeux (Romain, 22/11/2026) =================
    - Chaque habitant de quartier, après ses trois premières missions, raconte son histoire en trois chapitres. Le dernier offre un cadeau
      (un décor qu'on ne trouve nulle part ailleurs).
@@ -9485,7 +9565,7 @@ function step() {
   else if (level() < 3) setLabel(L.chateau, '🔒 Château · niveau 3', 'lock');
   else if (S.cst < 5) setLabel(L.chateau, '🏰 Bâtir · étape ' + (S.cst + 1) + '/5 · ' + CCOST[S.cst] + ' ' + C, S.coins >= CCOST[S.cst] ? 'ready' : '');
   else setLabel(L.chateau, '🏰 Le château', '');
-  tickTourists(dt); tickGarden(t, n); tickOrders(n); tickFarm(t, n, dt); tickCity(n, dt); eco3Tick(dt); tickAmb(dt, t); tickFaune(dt, t, n); tickDucks(dt, t); tickLand(dt); tickFete(dt, n); tickNpc(dt, t); tickDog(n); tickResidents(dt, t, n);
+  tickTourists(dt); tickGarden(t, n); tickOrders(n); tickFarm(t, n, dt); tickCity(n, dt); eco3Tick(dt); tickAmb(dt, t); tickFaune(dt, t, n); tickDucks(dt, t); tickLand(dt); try { tickAide(dt); } catch (e) { if (!tickAide.err) { tickAide.err = 1; console.warn('aide', e); } } tickFete(dt, n); tickNpc(dt, t); tickDog(n); tickResidents(dt, t, n);
   for (let i = 0; i < loaves.length; i++) loaves[i].visible = i < S.pain; emptySign.visible = S.pain <= 0;
   if (standPop > 0) { standPop = Math.max(0, standPop - dt * 3); const b = Math.sin(standPop * Math.PI); stand.scale.set(1.22 * (1 + 0.12 * b), 1.22 * (1 + 0.2 * b), 1.22 * (1 + 0.12 * b)); }
   setLabel(L.church, MOV.church.placed ? '⛪ L\'église' : '🔒 Église · à bâtir', MOV.church.placed ? '' : 'lock'); setLabel(L.bistrot, !MOV.bistrot.placed ? '🔒 Bistrot · à bâtir' : (S.bitill || 0) >= 1 ? '🪙 +' + Math.floor(S.bitill) + ' · bistrot' : '☕ Le bistrot', !MOV.bistrot.placed ? 'lock' : (S.bitill || 0) >= 1 ? 'coin' : '');
@@ -9764,6 +9844,7 @@ function boot(loaded, hot) {
     ['vcarry', 'stall', 'orders'].forEach((k) => { if (!Array.isArray(S[k])) S[k] = []; }); if (!Array.isArray(S.garden) || S.garden.length !== 6) S.garden = fresh().garden;
     ['carry', 'mtill', 'gun', 'cst', 'cbuild', 'gate', 'gst', 'gbuild'].forEach((k) => { if (typeof S[k] !== 'number') S[k] = 0; }); S.unlocked = Math.max(4, Math.min(PLOTS, S.unlocked || 4)); if (typeof S.freq !== 'number') S.freq = 60;
     if (!S.day || !Array.isArray(S.day.done)) S.day = fresh().day; S.tasks = S.tasks || {};
+    if (!loaded.aide || typeof loaded.aide !== 'object') S.aide = { b: {}, v: {}, q: {}, fb: level() >= 8 ? 1 : 0, ft: Object.keys((S.land && S.land.own) || {}).length > 6 ? 1 : 0, lf: 0 }; /* 07/12/2026 : les aides aux nouveaux ; une partie avancée ne revoit pas les flèches */
     if (typeof loaded.tour !== 'number') S.tour = (S.q || 0) >= 3 || S.guideSeen ? 2 : 0; /* 07/12/2026 : visite guidée des boutons ; une partie déjà lancée ne la voit jamais */
     if (typeof S.px === 'number' && S.px && isFinite(S.px) && isFinite(S.pz)) { player.position.set(S.px, groundY(S.px, S.pz), S.pz); target.set(S.px, 0, S.pz); }
     if (!hot) calcOffline(loaded.lastSeen);
