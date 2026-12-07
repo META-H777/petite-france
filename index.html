@@ -119,8 +119,9 @@
   .opt .t { flex:1; min-width:0; } .opt .t b { display:block; font-size:calc(15px * var(--ts, 1)); } .opt .t span { font-size:calc(14px * var(--ts, 1)); font-weight:800; color:var(--mute); }
   .letter { background:#FFFBF0; border:2px solid var(--ink); border-radius:4px 16px 16px 16px; padding:12px 14px; font-weight:700; font-size:calc(14px * var(--ts, 1)); line-height:1.45; margin-bottom:10px; box-shadow:3px 3px 0 rgba(43,37,53,.15); }
   .letter i { display:block; font-style:normal; font-family:Fraunces, Georgia, serif; color:var(--blue); font-size:calc(14px * var(--ts, 1)); margin-bottom:4px; }
-  .running { background:#FFF4DC; border:2px dashed var(--gold); border-radius:16px; padding:10px 12px; margin-bottom:10px; font-weight:800; display:flex; gap:10px; align-items:center; }
-  .running .t { flex:1; }
+  .running { background:#FFF4DC; border:2px dashed var(--gold); border-radius:16px; padding:10px 12px; margin-bottom:10px; font-weight:800; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .running .t { flex:1 0 auto; white-space:nowrap; }
+  .running .btn { flex:1 1 auto; min-width:0; white-space:normal; } /* 07/12/2026 : sur iPhone le bouton Coup de pouce sortait de l'écran et « En cours » se coupait mot par mot */
 
   #veille { position:fixed; inset:0; z-index:8; background:rgba(43,37,53,.55); color:#FFFDF8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:24px; font-size:calc(15px * var(--ts, 1)); backdrop-filter:blur(2px); }
   #veille[hidden] { display:none; } #veille b { font-size:calc(22px * var(--ts, 1)); } #veille span { opacity:.9; line-height:1.4; } #veille .vz { font-size:46px; animation: vz 2.4s ease-in-out infinite; }
@@ -2506,7 +2507,7 @@ function placeLabels() {
     if (l.el.style.display === 'none') continue;
     l.obj.getWorldPosition(vtmp);
     const k = l.el.className, near = Math.hypot(vtmp.x - target.x, vtmp.z - target.z); let show;
-    if (/warn|coin|qn|land/.test(k)) show = true; else if (l.plot && /mini/.test(k)) show = false; else if (/ready|mini/.test(k)) show = near < 40; else show = near < (/timer/.test(k) ? 10 : 7);
+    if (/warn|coin|qn|land/.test(k)) show = true; else if (l.plot && /mini/.test(k)) show = false; else if (/ready|mini|timer/.test(k)) show = near < 40; else show = near < 7; /* 07/12/2026 (Romain : « pas de compteur au-dessus du four ») : un minuteur se voit d'aussi loin qu'un « prêt ✓ », plus seulement à 10 m de l'endroit regardé */
     if (l.hideG) show = false;
     if (show && zoom > 45 && /\bname\b/.test(k) && !/ready|warn/.test(k)) show = false; /* de loin, plus de prénoms : seulement les quartiers, l'argent et ce qui attend (refonte téléphone, 29/11/2026) */
     if (show && (S.q || 0) < 6 && /lock/.test(k + (l.txt && l.txt.indexOf('🔒') >= 0 ? ' lock' : ''))) show = false; /* les premières minutes : pas de cadenas ni de prix partout, seulement ce qu'on fait */
