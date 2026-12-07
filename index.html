@@ -2052,8 +2052,9 @@ function bakeGroup(g) {
   const m = new THREE.Mesh(bg, VCOL); m.castShadow = true; m.receiveShadow = true; return m;
 }
 function baked(build) { const tmp = new THREE.Group(); build(tmp); const m = bakeGroup(tmp); return m; }
+const HUMANS = []; // 07/12/2026 : tous les personnages ; 3ca-faune.js les habille du même modèle Blender, repeint à leurs couleurs (Romain : « tous la même forme »)
 function person(body, apron, hat, hair, extra) {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.userData.look = [body, apron, hat, hair]; g.userData.fem = Math.random() < 0.5; HUMANS.push(g);
   const bm = baked((b) => {
     mesh(new THREE.CapsuleGeometry(0.3, 0.45, 3, 8), body, 0, 0.62, 0, b);
     if (apron) box(0.42, 0.42, 0.08, apron, 0, 0.32, 0.27, b);
@@ -2075,6 +2076,7 @@ const crew = {
   leo: person('#7FA0C9', '#FFFDF8', 'cap'), ines: person('#FFFDF8', '#2F4B7C', 'toque'), margot: person('#C9573F', '#FFFDF8', null, '#2B2535'), jules: person('#D9CDB4', '#8A5A30', null, '#B9804A'),
   paul: person('#7FA98A', '#8A5A30', 'beret', '#6B4A2E'), lucie: person('#E3A73C', '#2F4B7C', null, '#B9634A'), camille: person('#F0A6B8', '#FFFDF8', 'toque')
 };
+['margot', 'lucie', 'ines', 'camille'].forEach((k) => { crew[k].userData.fem = true; }); ['leo', 'jules', 'paul'].forEach((k) => { crew[k].userData.fem = false; });
 Object.keys(crew).forEach((k) => { const c = crew[k]; c.position.copy(HOME[k]); c.userData.kind = 'crew'; c.userData.id = k; c.userData.target = HOME[k].clone(); c.userData.walk = 0; });
 const villagers = [];
 const VCOLS = ['#2F4B7C', '#8C6BB1', '#5E8F3E', '#B9804A', '#4E8C93', '#D08A3A'];
@@ -2083,7 +2085,7 @@ const VCOLS = ['#2F4B7C', '#8C6BB1', '#5E8F3E', '#B9804A', '#4E8C93', '#D08A3A']
 const player = person('#FFFDF8', null, 'beret', '#2B2535', (b) => {
   [0.45, 0.62, 0.79].forEach((y) => { const r = mesh(new THREE.TorusGeometry(0.305, 0.035, 6, 16), '#2F4B7C', 0, y, 0, b); r.rotation.x = Math.PI / 2; });
   const s = mesh(new THREE.TorusGeometry(0.2, 0.06, 6, 12), '#C9573F', 0, 1.04, 0, b); s.rotation.x = Math.PI / 2; });
-player.userData.carry.visible = true; player.scale.setScalar(1.18); player.position.set(-70, 0, 1.8);
+player.userData.carry.visible = true; player.userData.vivNom = 'joueur'; player.scale.setScalar(1.18); player.position.set(-70, 0, 1.8);
 const feet = [mesh(new THREE.SphereGeometry(0.11, 6, 5), '#2B2535', -0.14, 0.09, 0.04, player), mesh(new THREE.SphereGeometry(0.11, 6, 5), '#2B2535', 0.14, 0.09, 0.04, player)];
 const bike = baked((b) => { [-0.55, 0.55].forEach((z) => { const w = mesh(new THREE.TorusGeometry(0.34, 0.05, 6, 18), '#2B2535', 0, 0.36, z, b); w.rotation.y = Math.PI / 2; });
   box(0.06, 0.06, 1.0, '#C9573F', 0, 0.62, 0, b); box(0.06, 0.5, 0.06, '#C9573F', 0, 0.42, -0.2, b); box(0.06, 0.55, 0.06, '#C9573F', 0, 0.45, 0.46, b); box(0.5, 0.05, 0.06, '#2B2535', 0, 0.86, 0.5, b);
@@ -5207,14 +5209,24 @@ function tickDucks(dt, t) { if (!DUCKS.length) return;
    Rien n'entre dans la sauvegarde. */
 const VIV = { scn: {}, pool: {}, rigs: [], dressed: [], pnj: {}, farm: [], t0: 0, scan: 0, err: 0 };
 const VIV_HIDE = new THREE.MeshBasicMaterial({ visible: false }); // le corps de l'ancienne silhouette ne se dessine plus, le modèle (son enfant) oui
-const VIV_OLD = ['grand_pere', 'grand_mere'], VIV_KID = ['ecolier', 'fillette'], VIV_MAX = 10, vivV = new THREE.Vector3();
+const VIV_OLD = ['grand_pere', 'grand_mere'], VIV_KID = ['ecolier', 'fillette'], VIV_MAX = 24, vivV = new THREE.Vector3();
 function vivLoad(nom) { const k = 'vivant_' + nom, F = VIV.fail || (VIV.fail = {});
   if (VIV.scn[nom] === false && (F[nom] || 0) < 3 && VIV.t0 > (F[nom + '@'] || 0)) { delete models[k]; glbFail.delete(k); VIV.scn[nom] = undefined; } // un téléchargement raté (réseau) : on réessaie deux fois, 10 s plus tard
   if (VIV.scn[nom] === undefined) { VIV.scn[nom] = null; const ko = () => { VIV.scn[nom] = false; F[nom] = (F[nom] || 0) + 1; F[nom + '@'] = VIV.t0 + 10; };
     try { getModel(k).then((s) => { if (s) VIV.scn[nom] = s; else ko(); }, ko); } catch (e) { ko(); } }
   return VIV.scn[nom] || null; }
-function vivClone(nom) { const p = VIV.pool[nom]; if (p && p.length) return p.pop(); const s = vivLoad(nom); if (!s) return null;
-  const m = s.clone(true); m.userData.viv = nom; m.traverse((o) => { if (o.isMesh) o.raycast = noRay; }); return m; }
+/* 07/12/2026 : les gabarits (homme, femme, avec béret, casquette ou toque) ont des couleurs repères que l'on repeint aux couleurs du personnage :
+   magenta = haut, bleu = pantalon ou jupe, cyan = tablier, vert = cheveux et béret. Une géométrie repeinte par tenue, partagée par ses clones. */
+VIV.tpl = {}; const VIV_KEY = [['haut', 1, 0, 1], ['bas', 0, 0, 1], ['tab', 0, 1, 1], ['chev', 0, 1, 0]];
+function vivTpl(nom, cols) { const key = nom + '|' + cols.join(','); if (VIV.tpl[key]) return VIV.tpl[key]; const s = vivLoad(nom); if (!s) return null;
+  const C = cols.map((h) => new THREE.Color(h)), t = s.clone(true); // THREE.Color met déjà la couleur en linéaire, comme celles du modèle
+  t.traverse((o) => { if (!o.isMesh || !o.geometry.attributes.color) return; const g = o.geometry.clone(), A = g.attributes.color;
+    for (let i = 0; i < A.count; i++) { const r = A.getX(i), gg = A.getY(i), b = A.getZ(i);
+      for (let k = 0; k < 4; k++) { const K = VIV_KEY[k]; if (Math.abs(r - K[1]) < 0.03 && Math.abs(gg - K[2]) < 0.03 && Math.abs(b - K[3]) < 0.03) { A.setXYZ(i, C[k].r, C[k].g, C[k].b); break; } } }
+    A.needsUpdate = true; o.geometry = g; });
+  return (VIV.tpl[key] = t); }
+function vivClone(nom, cols) { const key = cols ? nom + '|' + cols.join(',') : nom, p = VIV.pool[key]; if (p && p.length) return p.pop(); const s = cols ? vivTpl(nom, cols) : vivLoad(nom); if (!s) return null;
+  const m = s.clone(true); m.userData.viv = key; m.traverse((o) => { if (o.isMesh) o.raycast = noRay; }); return m; }
 function vivFree(m) { if (!m) return; if (m.parent) m.parent.remove(m); m.scale.setScalar(1); (VIV.pool[m.userData.viv] = VIV.pool[m.userData.viv] || []).push(m); }
 // les pièces : 'quad' (tete, 4 pattes, queue), 'bird' (tete, 2 jambes), 'hum' (tete, 2 bras, 2 jambes ; la racine sert de corps)
 function vivRig(g, m, kind, o) { const P = (n) => m.getObjectByName(n) || null;
@@ -5225,7 +5237,7 @@ function vivUnrig(r) { const i = VIV.rigs.indexOf(r); if (i >= 0) VIV.rigs.splic
 // une bête déjà en place (Médor, le chat, une poule…) : on cache l'ancienne silhouette et on pose le modèle à sa place
 function vivSwap(host, nom, kind, hide, o) { const m = vivClone(nom); if (!m) return null; hide.forEach((h) => { if (h) h.visible = false; }); host.add(m); return vivRig(host, m, kind, o); }
 // un habitant fait avec person() : le modèle devient l'enfant du corps, il garde donc le petit sautillement (body.position.y) et la penche (body.rotation.x)
-function vivDress(g, nom, o) { const u = g.userData; if (u.viv) return u.viv; if (!u.body) return null; const m = vivClone(nom); if (!m) return null;
+function vivDress(g, nom, o) { const u = g.userData; if (u.viv) return u.viv; if (!u.body) return null; const m = vivClone(nom, o && o.cols); if (!m) return null;
   m.scale.setScalar((o && o.sc) || 1); u.body.add(m); u.vivMat = u.body.material; u.body.material = VIV_HIDE; u.viv = vivRig(g, m, 'hum', o); u.viv.nom = nom; return u.viv; }
 function vivUndress(g) { const u = g.userData, r = u.viv; if (!r) return; if (u.vivMat) u.body.material = u.vivMat;
   r.legs.concat(r.arms, [r.head]).forEach((p) => { if (p) p.rotation.set(0, 0, 0); }); vivFree(r.m); vivUnrig(r); u.viv = null; } // les pièces reviennent au repos avant de servir à un autre
@@ -5236,31 +5248,59 @@ function vivAnim(r, dt) { const g = r.g, d = Math.hypot(g.position.x - r.lx, g.p
   const tg = !mv ? 0 : r.kind === 'hum' ? r.ampH || 0.5 : r.kind === 'bird' ? 0.55 : Math.min(0.7, 0.22 + r.v * 0.12);
   r.amp += (tg - r.amp) * Math.min(1, dt * 10); const a = r.amp, s = Math.sin(r.ph), L = r.legs;
   if (r.kind === 'quad') { for (let i = 0; i < L.length; i++) L[i].rotation.x = i === 0 || i === 3 ? a * s : -a * s; return; }
+  if (r.kind !== 'hum') { if (L[0]) L[0].rotation.x = a * s; if (L[1]) L[1].rotation.x = -a * s; return; } // les volailles : seulement les pattes
+  const U = g.userData; r.tk = (r.tk || 0) + dt;
+  if (U.sit || (g === player && bike.visible)) { // assis (terrasse, guignol…) : les jambes pliées en avant ; à vélo : elles pédalent
+    const bk = !U.sit, p = bk ? Math.sin(r.tk * 9) * 0.35 : 0; if (L[0]) L[0].rotation.x = -1.35 + p; if (L[1]) L[1].rotation.x = -1.35 - p;
+    if (r.arms[0]) r.arms[0].rotation.x = bk ? -0.9 : -0.35; if (r.arms[1]) r.arms[1].rotation.x = bk ? -0.9 : -0.35 + (U.talk ? Math.sin(r.tk * 4) * 0.25 : 0); return; }
   if (L[0]) L[0].rotation.x = a * s; if (L[1]) L[1].rotation.x = -a * s;
-  const k = 0.8 * (r.armK || 1); if (r.arms[0]) r.arms[0].rotation.x = -a * k * s; if (r.arms[1]) r.arms[1].rotation.x = a * k * s; }
+  const k = 0.8 * (r.armK || 1); if (r.arms[0]) r.arms[0].rotation.x = -a * k * s; if (r.arms[1]) r.arms[1].rotation.x = a * k * s;
+  if (U.talk && !mv) { // on bavarde : une main qui parle, la tête qui hoche
+    if (r.arms[1]) r.arms[1].rotation.x = -0.75 + Math.sin(r.tk * 3.7) * 0.3; if (r.arms[1]) r.arms[1].rotation.z = -0.25;
+    if (r.head) r.head.rotation.x = Math.sin(r.tk * 2.3) * 0.12; }
+  else { if (r.arms[1] && r.arms[1].rotation.z) r.arms[1].rotation.z *= 0.8; if (r.head && r.head.rotation.x && !r.pen) r.head.rotation.x *= 0.85; } }
 
 /* ---- les passants : quelques anciens et enfants parmi eux (10 au plus à la fois, pour les petits téléphones) ---- */
 function vivPassants() { const L = [];
   for (const v of villagers) L.push([v, v.userData.v, 0]);
   for (const o of tourists) L.push([o.g, o, 0]);
   try { for (const g of RES) L.push([g, g.userData.r, 0]); } catch (e) {}
-  try { for (const [, A] of LIFE.sites) for (const c of A.cl) { const P = A.s && A.s.L.c[c.i], f = (P && P[3]) || ''; if (f.indexOf('s') < 0) L.push([c.g, c, f.indexOf('k') >= 0 ? 1 : 0]); } } catch (e) {} // pas ceux qui s'attablent : le modèle ne s'assoit pas
+  try { for (const [, A] of LIFE.sites) for (const c of A.cl) { const P = A.s && A.s.L.c[c.i], f = (P && P[3]) || ''; L.push([c.g, c, f.indexOf('k') >= 0 ? 1 : 0]); } } catch (e) {} // assis compris : depuis le 07/12/2026 le modèle plie les jambes
   return L; }
 function vivTickPassants() { VIV_OLD.concat(VIV_KID).forEach(vivLoad); // les quatre modèles se chargent ensemble : le mélange reste varié
   for (let i = VIV.dressed.length - 1; i >= 0; i--) { const g = VIV.dressed[i]; if (!g.visible) { vivUndress(g); VIV.dressed.splice(i, 1); } } // reparti : il rend son modèle
   for (const [g, tok, kid] of vivPassants()) { const u = g.userData; if (!g.visible || !tok) continue;
     if (u.vivTok !== tok) { if (u.viv) { vivUndress(g); const i = VIV.dressed.indexOf(g); if (i >= 0) VIV.dressed.splice(i, 1); } // le même personnage revient pour quelqu'un d'autre : on retire au sort
-      u.vivTok = tok; u.vivWant = ''; if (Math.random() < (kid ? 0.85 : 0.3)) u.vivWant = kid ? VIV_KID[Math.floor(Math.random() * 2)] : (Math.random() < 0.6 ? VIV_OLD : VIV_KID)[Math.floor(Math.random() * 2)]; }
-    if (!u.vivWant || u.viv || VIV.dressed.length >= VIV_MAX) continue;
+      u.vivTok = tok; u.vivWant = ''; if (kid || Math.random() < 0.3) u.vivWant = kid ? VIV_KID[Math.floor(Math.random() * 2)] : (Math.random() < 0.6 ? VIV_OLD : VIV_KID)[Math.floor(Math.random() * 2)]; }
+    if (!u.vivWant || (u.viv && !u.viv.gen) || VIV.dressed.length >= VIV_MAX || !vivLoad(u.vivWant)) continue;
+    if (u.viv) vivUndress(g); // il portait le gabarit : il prend l'habit d'ancien ou d'enfant
     const old = VIV_OLD.indexOf(u.vivWant) >= 0;
     if (vivDress(g, u.vivWant, { sc: kid ? 1 / Math.max(0.5, g.scale.x) : 1, armK: old ? 0.35 : 1, ampH: old ? 0.36 : 0.5 })) VIV.dressed.push(g); } }
+
+/* ---- tous les autres (07/12/2026) : le gabarit homme ou femme, à leurs couleurs. La forme est la même pour tous, seule la tenue change ---- */
+const VIV_PANT = ['#3B4252', '#4A4038', '#2F3A4E', '#5A4A3A', '#34413A'], VIV_JUPE = ['#5A3E5E', '#3E4E6A', '#6A3A34', '#4A5A3A', '#2B2535', '#7A5A3C'];
+function vivHash(t) { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
+function vivGen(g) { const u = g.userData; if (u.vivNom) return [u.vivNom, null]; const L = u.look; if (!L) return null;
+  const hat = L[2], fem = !!u.fem, nom = (fem ? 'femme' : 'homme') + (hat === 'toque' ? '_toque' : hat === 'cap' ? '_casquette' : hat === 'beret' ? '_beret' : '');
+  const h = vivHash(String(L[0]) + L[3] + (fem ? 'f' : 'h')), chev = L[3] || (hat === 'beret' ? '#2B2535' : '#6B4A2E');
+  return [nom, [L[0], fem ? VIV_JUPE[h % VIV_JUPE.length] : VIV_PANT[h % VIV_PANT.length], L[1] || L[0], chev]]; }
+function vivTickGen() { for (const g of HUMANS) { const u = g.userData; if (u.viv || !u.body || !g.visible || !g.parent || u.vivWant) continue;
+    const w = vivGen(g); if (!w) continue; const r = vivDress(g, w[0], { cols: w[1], armK: 0.8, ampH: 0.45 }); if (r) r.gen = true; }
+  if (player.userData.viv && feet[0].visible) feet.forEach((f) => { f.visible = false; }); } // le boulanger : ses pieds font partie du modèle
+
+/* ---- se croiser : deux personnes qui marchent l'une vers l'autre s'écartent un peu, chacune sur sa droite ---- */
+function vivCroiser(dt) { const W = []; for (const r of VIV.rigs) if (r.kind === 'hum' && r.v > 0.3 && r.g.visible && r.g.parent === scene && r.g !== player) W.push(r);
+  for (let i = 0; i < W.length; i++) { const a = W[i].g; for (let j = i + 1; j < W.length; j++) { const b = W[j].g, dx = b.position.x - a.position.x, dz = b.position.z - a.position.z, d2 = dx * dx + dz * dz;
+      if (d2 > 0.5 || d2 < 1e-6) continue; const d = Math.sqrt(d2), push = (0.72 - d) * dt * 2.2, nx = dx / d, nz = dz / d;
+      const ax = a.position.x - nx * push, az = a.position.z - nz * push, bx = b.position.x + nx * push, bz = b.position.z + nz * push;
+      if (!blocked(ax, az, 0.15)) { a.position.x = ax; a.position.z = az; } if (!blocked(bx, bz, 0.15)) { b.position.x = bx; b.position.z = bz; } } } }
 
 /* ---- deux figures du village : le père Anselme devant l'église, Firmin le facteur devant la Poste ; elles vont et viennent devant la porte ---- */
 function vivFront(key, a, b) { const M = MOV[key], st = STN[key]; let fx = st[0] - M.x, fz = st[1] - M.z; const d = Math.hypot(fx, fz) || 1; fx /= d; fz /= d;
   let x = st[0] + fx * a + fz * b, z = st[1] + fz * a - fx * b; if (blocked(x, z, 0.3)) { x = st[0] + fx * 1.2; z = st[1] + fz * 1.2; } return [x, z, Math.atan2(fx, fz)]; }
 function vivPnj(key, on, look, nom, bld, spots, dt, t) { let P = VIV.pnj[key];
   if (!on) { if (P) P.g.visible = false; return; }
-  if (!P) { const g = person(look[0], look[1], look[2], look[3]); g.userData.dyn = true; g.traverse((o) => { if (o.isMesh) o.raycast = noRay; });
+  if (!P) { const g = person(look[0], look[1], look[2], look[3]); g.userData.dyn = true; g.userData.vivNom = nom; g.traverse((o) => { if (o.isMesh) o.raycast = noRay; });
     const s = vivFront(bld, spots[0][0], spots[0][1]); g.position.set(s[0], groundY(s[0], s[1]), s[1]); g.rotation.y = s[2]; P = VIV.pnj[key] = { g, st: 'idle', t: 2 + Math.random() * 3, i: 0 }; }
   const g = P.g, u = g.userData; g.visible = true; if (!u.viv) vivDress(g, nom, { armK: 0.6, ampH: 0.42 });
   P.t -= dt; const s = vivFront(bld, spots[P.i][0], spots[P.i][1]);
@@ -5303,8 +5343,9 @@ function vivTick(dt, t) { if (!S.started || VIV.err > 2 || !(dt > 0)) return;
     const day = !(typeof lifeNight === 'function' && lifeNight());
     vivPnj('cure', day && MOV.church && MOV.church.placed, ['#2B2535', null, null, '#D9CDB4'], 'cure', 'church', [[1.4, -1.6], [2.4, 1.3], [1.2, 2.6]], dt, t);
     // Firmin existe déjà comme habitant des missions (3db-missions.js, NPCG.bourg) : on l'habille du modèle au lieu d'en faire un second (06/12/2026)
-    try { const F = typeof NPCG !== 'undefined' && NPCG.bourg; if (F && F.userData.body && !F.userData.viv) vivDress(F, 'facteur'); } catch (e) {}
-    if ((VIV.scan -= dt) <= 0) { VIV.scan = 0.4; vivTickPassants(); }
+    try { const F = typeof NPCG !== 'undefined' && NPCG.bourg; if (F && F.userData.body) { F.userData.vivNom = 'facteur'; if (F.userData.viv && F.userData.viv.nom !== 'facteur') vivUndress(F); if (!F.userData.viv) vivDress(F, 'facteur'); } } catch (e) {}
+    if ((VIV.scan -= dt) <= 0) { VIV.scan = 0.4; vivTickPassants(); vivTickGen(); }
+    vivCroiser(dt);
     // l'animation : marche, picorer, brouter, la queue
     for (const r of VIV.rigs) { if (!r.g.visible) continue; vivAnim(r, dt);
       if (r.pen === 'hen' && r.head) r.head.rotation.x = Math.sin(t * 0.6 + r.k * 1.7) > 0.2 ? Math.max(0, Math.sin(t * 7 + r.k)) * 0.9 : 0;
@@ -6906,7 +6947,7 @@ function npcHome(Q) { const I = Q.ilots.reduce((b, i) => (!b || Math.hypot(i.cx,
   if (ok(I.cx, I.cz)) return [I.cx, I.cz];
   for (let r = 1.5; r <= 40; r += 1.5) { const n = Math.max(8, Math.round(r * 2.5)); for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + r, x = I.cx + Math.cos(a) * r, z = I.cz + Math.sin(a) * r; if (ok(x, z)) return [x, z]; } }
   return [I.cx, I.cz]; }
-function npcBoot() { Object.keys(NPC).forEach((id) => { const Q = qById(id), N = NPC[id]; if (!Q) return; const L0 = N.look, g = person(L0[0], L0[1], L0[2], L0[3]); g.scale.setScalar(1.1); g.userData.kind = 'npc'; g.userData.id = id; g.visible = false; NPCG[id] = g;
+function npcBoot() { Object.keys(NPC).forEach((id) => { const Q = qById(id), N = NPC[id]; if (!Q) return; const L0 = N.look, g = person(L0[0], L0[1], L0[2], L0[3]); g.userData.fem = /, (la |l’\S*(rice|ière))|Sœur/.test(N.who); g.scale.setScalar(1.1); g.userData.kind = 'npc'; g.userData.id = id; g.visible = false; NPCG[id] = g;
   const l = label(g, 2.5, 'name'); l.act = () => npcTap(id); NPCL[id] = l;
   const f = new THREE.Group(); f.userData.dyn = true; const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 24), new THREE.MeshBasicMaterial({ color: '#F3CF7A', transparent: true, opacity: 0.85, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; f.add(ring); f.visible = false; scene.add(f); FINDG[id] = f;
   const fl = label(f, 1.2); fl.act = () => findGo(id); FINDL[id] = fl; }); npcPlace(); }
@@ -6948,19 +6989,25 @@ const RES = [], RESPOOL = [], DOORS = [], RESMAX = 9; let resT = 3;
 const doorMat = new THREE.MeshBasicMaterial({ color: '#FFD58A', transparent: true, opacity: 0, depthWrite: false });
 for (let k = 0; k < 4; k++) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.35), doorMat.clone()); d.visible = false; d.userData.dyn = true; d.raycast = () => {}; scene.add(d); DOORS.push({ m: d, t: 0 }); }
 function doorAt(x, z, rot) { const D = DOORS.find((o) => o.t <= 0) || DOORS[0]; D.t = 1.2; D.m.visible = true; D.m.position.set(x, groundY(x, z) + 0.7, z); D.m.rotation.set(0, rot, 0); }
-function houseDoor(it) { const fp = itemFp(it), r = it.r || 0, d = fp[1] / 2 + 0.15; return [it.x + Math.sin(r) * d, it.z + Math.cos(r) * d, r, it.x + Math.sin(r) * (d + 1.1), it.z + Math.cos(r) * (d + 1.1)]; }
+function houseDoor(it) { const fp = itemFp(it), r = it.r || 0, d = fp[1] / 2 + 0.15, di = Math.max(0.3, fp[1] / 2 - 0.7); return [it.x + Math.sin(r) * d, it.z + Math.cos(r) * d, r, it.x + Math.sin(r) * (d + 1.1), it.z + Math.cos(r) * (d + 1.1), it.x + Math.sin(r) * di, it.z + Math.cos(r) * di]; } // [5], [6] : juste derrière la façade, caché par les murs
 function resSpawn() { const H = S.city.items.filter((it) => it.t === 'h' && !(it.end > 0) && it.l > 0); if (H.length < 2) return; const a = H[Math.floor(Math.random() * H.length)]; let b = H[Math.floor(Math.random() * H.length)]; if (b === a) b = null;
   const da = houseDoor(a), to = b ? houseDoor(b) : null, dest = to ? [to[3], to[4]] : [SH[0] + (Math.random() - 0.5) * 3, SH[1] + 1.5]; if (Math.hypot(dest[0] - da[3], dest[1] - da[4]) > 60) return;
   const g = RESPOOL.pop() || person(VCOLS[Math.floor(Math.random() * VCOLS.length)], null, Math.random() < 0.4 ? 'beret' : null, Math.random() < 0.5 ? '#2B2535' : '#8A5A30');
-  g.visible = true; g.scale.setScalar(0.01); g.position.set(da[0], groundY(da[0], da[1]), da[1]); g.userData.nav = null; g.userData.r = { ph: 'out', t: 0, door: da, dest, to, chat: 0, cd: 4 }; doorAt(da[0], da[1], da[2]); RES.push(g); }
-function resGone(i) { const g = RES[i]; g.visible = false; RES.splice(i, 1); RESPOOL.push(g); }
+  g.visible = true; g.scale.setScalar(1); g.position.set(da[5], groundY(da[0], da[1]), da[6]); g.rotation.y = da[2]; g.userData.nav = null; g.userData.talk = false; g.userData.r = { ph: 'out', t: 0, door: da, dest, to, chat: 0, cd: 4 }; RES.push(g); }
+/* 07/12/2026 (Romain : « certains sortent d'un portail blanc », « certains disparaissent dans le sol ») : plus de porte lumineuse ni de personnage qui grandit ou rétrécit ;
+   on sort de derrière la façade en passant la porte, on rentre de même, et quelqu'un qui n'arrive pas ne disparaît que hors de l'écran */
+const resV = new THREE.Vector3();
+function resOnScreen(g) { resV.copy(g.position); resV.y += 0.8; resV.project(cam); return Math.abs(resV.x) < 1.15 && Math.abs(resV.y) < 1.15 && resV.z < 1; }
+function resGone(i) { const g = RES[i]; g.visible = false; g.userData.talk = false; RES.splice(i, 1); RESPOOL.push(g); }
 function tickResidents(dt, t, n) { DOORS.forEach((D) => { if (D.t > 0) { D.t -= dt; D.m.material.opacity = Math.min(1, D.t * 2) * 0.85; D.m.scale.x = Math.min(1, (1.2 - D.t) * 4); if (D.t <= 0) D.m.visible = false; } });
   if (!S.started || !S.city) return; if ((resT -= dt) <= 0) { resT = 4 + Math.random() * 5; if (RES.length < RESMAX) resSpawn(); }
   for (let i = RES.length - 1; i >= 0; i--) { const g = RES[i], R = g.userData.r; R.t += dt; R.cd -= dt;
-    if (R.ph === 'out') { g.scale.setScalar(Math.min(1, R.t * 2.5)); stepToward(g, navV.set(R.door[3], 0, R.door[4]), 1.4, dt); if (R.t > 0.9) { R.ph = 'walk'; R.t = 0; } continue; }
-    if (R.ph === 'chat') { R.chat -= dt; g.position.y = groundY(g.position.x, g.position.z) + Math.abs(Math.sin(t * 6)) * 0.03; if (R.chat <= 0) { R.ph = 'walk'; R.cd = 12; } continue; }
-    if (R.ph === 'in') { g.scale.setScalar(Math.max(0.01, 1 - R.t * 2.5)); if (R.t > 0.45) resGone(i); continue; }
-    if (walkTo(g, R.dest[0], R.dest[1], 1.6, dt) || R.t > 60) { if (R.to) { R.ph = 'in'; R.t = 0; doorAt(R.to[0], R.to[1], R.to[2]); g.position.set(R.to[0], groundY(R.to[0], R.to[1]), R.to[1]); } else { R.ph = 'in'; R.t = 0; } continue; }
+    if (R.ph === 'out') { if (stepToward(g, navV.set(R.door[3], 0, R.door[4]), 1.3, dt) || R.t > 4) { R.ph = 'walk'; R.t = 0; } continue; }
+    if (R.ph === 'chat') { R.chat -= dt; g.position.y = groundY(g.position.x, g.position.z); g.userData.talk = true; if (R.chat <= 0) { R.ph = 'walk'; R.cd = 12; g.userData.talk = false; } continue; }
+    if (R.ph === 'in') { let ix, iz; if (R.to) { ix = R.to[5]; iz = R.to[6]; } else { const M = MOV.shop, st = STN.shop; ix = st[0] + (M.x - st[0]) * 0.55; iz = st[1] + (M.z - st[1]) * 0.55; } // chez le voisin, ou dans la boulangerie
+      if (stepToward(g, navV.set(ix, 0, iz), 1.2, dt) || (R.t > 6 && !resOnScreen(g)) || R.t > 15) resGone(i); continue; }
+    if (walkTo(g, R.dest[0], R.dest[1], 1.6, dt)) { R.ph = 'in'; R.t = 0; continue; }
+    if (R.t > 60 && !resOnScreen(g)) { resGone(i); continue; } // perdu en chemin : il s'efface seulement hors de l'écran
     if (R.cd <= 0) for (let j = 0; j < RES.length; j++) { const h = RES[j]; if (h === g) continue; const Q = h.userData.r; if (Q.ph !== 'walk' || Q.cd > 0 || Math.hypot(h.position.x - g.position.x, h.position.z - g.position.z) > 1.5) continue;
       R.ph = Q.ph = 'chat'; R.chat = Q.chat = 2.5 + Math.random() * 2.5; g.rotation.y = Math.atan2(h.position.x - g.position.x, h.position.z - g.position.z); h.rotation.y = g.rotation.y + Math.PI; if (zoom < 60) floatAt(g, ['💬', '😄', '👋', '☕ ?', '🥖 !'][Math.floor(Math.random() * 5)]); break; } } }
 /* ================= l'agriculteur et son tracteur (Romain, 21/11/2026) =================
@@ -7913,7 +7960,7 @@ const LIFE_BLD = { bistrot: { look: ['#FFFDF8', '#2B2535', null, '#2B2535'], ope
   ecole: { look: ['#B5546B', '#FFFDF8', null, '#6B4A2E'], open: () => ecoleOpen(), rate: () => ecoleRate(), kids: true } };
 function lifeLooks() { const H = [null, null, 'beret', 'cap'], HAIR = ['#2B2535', '#6B4A2E', '#B9804A', '#D9CDB4', '#8A5A30']; return [VCOLS[Math.floor(Math.random() * VCOLS.length)], null, H[Math.floor(Math.random() * H.length)], HAIR[Math.floor(Math.random() * HAIR.length)]]; }
 function lifeGet() { let g = LIFE.pool.pop(); if (!g) { const L = lifeLooks(); g = person(L[0], L[1], L[2], L[3]); } g.visible = true; g.scale.setScalar(1); return g; }
-function lifeFree(g) { if (!g) return; g.visible = false; if (g.userData.vendor) { (LIFE.vpool[g.userData.vendor] = LIFE.vpool[g.userData.vendor] || []).push(g); return; } if (LIFE.pool.length < 60) LIFE.pool.push(g); else scene.remove(g); }
+function lifeFree(g) { if (!g) return; g.visible = false; g.userData.sit = false; if (g.userData.vendor) { (LIFE.vpool[g.userData.vendor] = LIFE.vpool[g.userData.vendor] || []).push(g); return; } if (LIFE.pool.length < 60) LIFE.pool.push(g); else scene.remove(g); }
 function lifeVendor(key, look) { const p = LIFE.vpool[key]; let g = p && p.pop(); if (!g) { g = person(look[0], look[1], look[2], look[3]); g.userData.vendor = key; } g.visible = true; g.scale.setScalar(1); return g; }
 const lifeNight = () => AMB.hour >= 22.5 || AMB.hour < 7;
 // la liste des lieux vivants autour de la caméra : position, orientation, places, nombre de clients voulu
@@ -7930,8 +7977,8 @@ function lifeSites() { const out = [], R = 42;
   return out; }
 const lifeW = (s, p) => { if (s.world) return [p[0], p[1]]; const c = Math.cos(s.r), sn = Math.sin(s.r); return [s.x + p[0] * c + p[1] * sn, s.z - p[0] * sn + p[1] * c]; };
 const lifeR = (s, a) => (s.world ? a : s.r + a);
-function lifePlace(g, x, z, ry, sit) { g.position.set(x, groundY(x, z) - (sit ? 0.22 : 0), z); g.rotation.y = ry; }
-function lifeLeave(c) { const back = c.path.slice(0, -1).reverse(); back.push(c.from); c.path = back; c.pi = 0; c.ph = 'out'; c.t = 0; }
+function lifePlace(g, x, z, ry, sit) { g.position.set(x, groundY(x, z) - (sit ? 0.16 : 0), z); g.rotation.y = ry; g.userData.sit = !!sit; } // assis : le modèle plie les jambes (3ca-faune.js)
+function lifeLeave(c) { c.g.userData.sit = false; const back = c.path.slice(0, -1).reverse(); back.push(c.from); c.path = back; c.pi = 0; c.ph = 'out'; c.t = 0; }
 function tickLife(dt) { if (!S.started || FPV.on) return; LIFE.t -= dt;
   if (LIFE.t <= 0) { LIFE.t = 1.2; const want = lifeSites(), keep = new Set();
     want.forEach((w) => { keep.add(w.key); let A = LIFE.sites.get(w.key); if (!A) { A = { cl: [] }; LIFE.sites.set(w.key, A); } A.s = w;
