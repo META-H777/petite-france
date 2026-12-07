@@ -2987,6 +2987,7 @@ $('quest').addEventListener('click', (e) => { if (e.target.closest('button')) re
 function joyOff() { joy.on = false; joy.id = -1; joy.x = joy.y = 0; joyEl.hidden = true; }
 canvas.addEventListener('pointerdown', (e) => {
   try { canvas.setPointerCapture(e.pointerId); window.focus(); } catch (err) {}
+  if (e.isPrimary) pointers.clear(); /* 07/12/2026 (Romain) : un premier doigt posé = plus aucun autre doigt sur l'écran. Un doigt dont on n'avait pas reçu le « levé » (une fiche ouverte pendant le toucher) restait compté : chaque glissement devenait un pincement, la caméra zoomait et dézoomait sans fin */
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 1) { moved = 0; joy.id = e.pointerId; joy.ox = joy.lx = e.clientX; joy.oy = joy.ly = e.clientY; joy.on = false;
     const pi = S.started && !BUILD && !VISIT.on ? plotAt(e.clientX, e.clientY) : -1; swipe = pi >= 0 ? { mode: plotRipe(S.plots[pi]) ? 'cut' : S.plots[pi].s === 'empty' ? 'sow' : '' } : null; }
@@ -3008,6 +3009,7 @@ function up(e) {
   if (e.pointerId === joy.id) { joyOff(); swipe = null; if (was === 1 && moved < 12 && e.type === 'pointerup') tap(e.clientX, e.clientY); }
 }
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('lostpointercapture', (e) => { if (pointers.has(e.pointerId)) { pointers.delete(e.pointerId); if (e.pointerId === joy.id) { joyOff(); swipe = null; } } }); /* le doigt est parti ailleurs (fiche, bouton) : il ne compte plus */
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.max(ZMIN, Math.min(ZMAX, zoom * (e.deltaY > 0 ? 1.1 : 0.9))); resize(); }, { passive: false });
 /* le pincement (pavé tactile, écran tactile) ne doit jamais agrandir la page elle-même : il zoome la caméra du jeu, où que soient les doigts.
    Sinon, en pinçant au-dessus d'une étiquette ou d'un bouton, le navigateur agrandissait toute la page et l'interface sortait de l'écran (Romain, 21/11/2026) */
