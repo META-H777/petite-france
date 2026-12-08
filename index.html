@@ -616,7 +616,7 @@ const euros = (n) => n.toFixed(2).replace('.', ',') + ' €';
 const C = '🪙';
 const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // the coin emoji is missing on older phones: draw it in CSS instead
-function rich(el, txt) { if (txt.indexOf(C) < 0) { el.textContent = txt; return; } el.innerHTML = escH(txt).split(C).join('<i class="cn"></i>'); }
+function rich(el, txt) { txt = txt == null ? '' : String(txt); /* 08/12/2026 : un toast sans sous-titre (Écran › Portrait) plantait */ if (txt.indexOf(C) < 0) { el.textContent = txt; return; } el.innerHTML = escH(txt).split(C).join('<i class="cn"></i>'); }
 
 /* ---------------- state ---------------- */
 const PLOTS = 24;
