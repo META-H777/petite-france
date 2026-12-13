@@ -573,10 +573,11 @@ setTimeout(window.pfBootDone, 120000);
     <p class="cap" id="home-info"></p>
     <div class="hm-btns" id="home-cont" hidden>
       <button class="hm-b gold" id="b-cont" type="button">Continuer ma partie</button>
+      <button class="hm-b" id="b-other" type="button" hidden></button>
       <button class="hm-b" id="b-new" type="button">Nouvelle partie</button>
     </div>
     <div id="home-new">
-      <p class="hwarn" id="home-warn" hidden>Une nouvelle partie efface ton village actuel.</p>
+      <p class="hwarn" id="home-warn" hidden>Recommencer efface le village du mode choisi. Ton village de l’autre mode est gardé.</p>
       <div class="hm-btns">
         <button class="hm-b gold mode" data-mode="guide" type="button" title="Chaque maison a déjà sa place : tu choisis, le village se construit tout seul, joliment."><span class="mw">🌿 Douceur de vivre</span><span class="ma">Le village se bâtit avec toi</span></button>
         <button class="hm-b mode" data-mode="chill" type="button" title="Tu traces tes rues et tu bâtis où tu veux."><span class="mw">🏛️ Architecte</span><span class="ma">Libre : tu bâtis où tu veux</span></button>
@@ -6591,6 +6592,7 @@ $('b-menu').addEventListener('click', () => { if (!barOk()) return; tileSheet('�
   { ic: '🔠', t: 'Taille du texte', sm: TXTS[TXT.k][0].toLowerCase(), run: texteSheet },
   { ic: '📱', t: 'Écran', sm: ecrLbl(), run: ecranSheet },
   { ic: '💾', t: 'Sauvegarde', run: saveSheet },
+  { ic: '🔁', t: 'Changer de mode', sm: modeOf(S) === 'guide' ? 'vers Architecte' : 'vers Douceur de vivre', run: modeSheet },
   ...(V1 ? [] : [{ ic: '🛒', t: 'Boutique', run: () => $('b-shop').click() },
   { ic: '▶️', t: '+' + fmt(adReward()) + ' écus', sm: 'une pub, si tu veux', run: () => $('b-ad').click() }]),
   { ic: '🔒', t: 'Confidentialité', run: privSheet },
@@ -10613,7 +10615,7 @@ const PLAN_DOUCEUR = {"rid":"b15a","batiments":{"shop":{"x":3,"z":-10.2,"r":0,"q
    - rien ne se déplace, rien ne se démolit : le joueur ne peut ni casser son village ni se bloquer ;
    - à la grande fête, le mode Architecte s'ouvre : le même village devient libre.
    S.mode === 'guide' : une partie Douceur de vivre. 'chill' : Architecte (le jeu libre, toutes les parties d'avant). S.dv garde ce qui est posé (créé au besoin : pas de migration). */
-const isDV = () => !!(S && S.mode === 'guide' && !ATELIER);
+const isDV = () => !!(S && S.mode === 'guide' && !ATELIER && !(S.dv && S.dv.libre)); /* après la grande fête, le village Douceur de vivre devient libre, mais reste rangé avec son mode */
 const dvS = () => S.dv || (S.dv = { h: {}, d: {}, r: {} });
 const DVQ = {}; QUARTIERS.forEach((Q) => { DVQ[Q.id] = Q; });
 const dvQ = (o) => (o.q && DVQ[o.q] ? o.q : (quartierAt(o.x, o.z) || { id: 'bourg' }).id);
@@ -10775,7 +10777,7 @@ function tickDV(dt) { if (!isDV() || !S.started || !S.city) return; if ((dvT += 
   QUARTIERS.forEach((Q) => { if (!qOpen(Q) && pop >= TIER_POP[Q.tier]) dvOpen(Q, Q.id === 'bourg'); else if (qOpen(Q) && !dvS().r[Q.id]) dvOpen(Q, true); });
   dvSignes(false);
   // la grande fête : le mode Architecte s'ouvre, le même village devient libre
-  if (S.finale && !dvS().libre) { dvS().libre = 1; S.mode = 'chill'; dirty = true; dvStart();
+  if (S.finale && !dvS().libre) { dvS().libre = 1; dirty = true; dvStart();
     try { talk(Object.assign({ say: 'Village de l’année ! Vous avez bâti la plus belle ville d’eaux de la région. À partir d’aujourd’hui, la commune est à vous : le mode 🏛️ Architecte est ouvert. Bâtissez, déplacez, tracez vos rues, comme il vous plaira.' }, MAIRE)); } catch (e) {} } }
 
 /* ---------------- the loop ---------------- */
@@ -11250,14 +11252,37 @@ function startPlay(mode) {
 }
 // home screen: continue, or a brand-new game in one of the two modes
 let hadSave = false;
+/* Deux villages, un par mode (13/12/2026, Romain : « le joueur enregistre sa partie et peut naviguer entre Architecte et Douceur de vivre ») :
+   la partie en cours reste sous LSK (rien ne change pour les sauvegardes existantes) ; le village de l'autre mode attend, rangé sous LSK + '-mode-guide'
+   ou LSK + '-mode-archi', dans le navigateur et dans le stockage de l'app. Changer de mode range l'un et ressort l'autre : rien ne s'efface. */
+const modeOf = (d) => (d && d.mode === 'guide' ? 'guide' : 'chill'), LSM = (m) => LSK + '-mode-' + (m === 'guide' ? 'guide' : 'archi');
+const modeNom = (m) => (m === 'guide' ? '🌿 Douceur de vivre' : '🏛️ Architecte');
+const parkedSave = (m) => readSave(LSM(m));
+function parkWrite(m, txt) { try { if (txt) localStorage.setItem(LSM(m), txt); else localStorage.removeItem(LSM(m)); } catch (e) {}
+  try { if (NATIVE) (txt ? NATIVE.set({ key: LSM(m), value: txt }) : NATIVE.remove({ key: LSM(m) })).catch(() => {}); } catch (e) {} }
+if (NATIVE) ['guide', 'chill'].forEach((m) => { try { NATIVE.get({ key: LSM(m) }).then((r) => { if (r && r.value && !localStorage.getItem(LSM(m))) { localStorage.setItem(LSM(m), r.value); try { homeOther(); } catch (e) {} } }).catch(() => {}); } catch (e) {} });
+// la partie en cours part dans son rangement (après un dernier enregistrement)
+function parkCurrent() { try { if (S.started && !resetting) save(); } catch (e) {} const txt = localStorage.getItem(LSK), d = readSave(LSK); if (txt && d) parkWrite(modeOf(d), txt); }
+// une partie devient la partie en cours, partout où le jeu la cherche au démarrage, puis le jeu repart
+function activate(d, mode) { resetting = true; const txt = JSON.stringify(d), ps = [];
+  try { localStorage.setItem(LSK, txt); localStorage.setItem(LSB, txt); } catch (e) {}
+  try { sessionStorage.setItem('pf-autostart', mode); } catch (e) {}
+  try { if (NATIVE) ps.push(NATIVE.set({ key: LSK, value: txt }).catch(() => {})); } catch (e) {}
+  if (ref) ps.push(Promise.resolve(ref.set(JSON.parse(txt))).catch(() => {}));
+  Promise.all(ps).then(() => location.reload(), () => location.reload()); }
+function freshIn(mode) { const f = fresh(); f.mode = mode; f.lastSeen = now(); f.fast = mode === 'guide' ? false : $('fast').checked; return f; }
+// passer dans l'autre mode : on reprend son village s'il existe, sinon on en commence un ; le village actuel est gardé
+function switchMode(m) { parkCurrent(); const p = parkedSave(m); if (p) { parkWrite(m, null); p.lastSeen = now(); activate(p, m === 'guide' ? 'guide' : p.mode || 'chill'); } else activate(freshIn(m), m); }
+// une nouvelle partie remplace seulement le village du mode choisi ; celui de l'autre mode est gardé
 function newGame(mode) {
   if (!hadSave) return startPlay(mode);
-  resetting = true; const f = fresh(); f.mode = mode; f.lastSeen = now(); f.fast = $('fast').checked;
-  try { localStorage.setItem(LSK, JSON.stringify(f)); } catch (e) {}
-  try { sessionStorage.setItem('pf-autostart', mode); } catch (e) {}
-  const go = () => location.reload();
-  if (ref) Promise.resolve(ref.set(JSON.parse(JSON.stringify(f)))).catch(() => {}).then(go); else go();
+  if (modeOf({ mode }) !== modeOf(S)) parkCurrent(); parkWrite(modeOf({ mode }), null);
+  activate(freshIn(mode), mode);
 }
+function homeOther() { const b = $('b-other'); if (!b) return; if (!hadSave) { b.hidden = true; return; } const cur = modeOf(S), o = cur === 'guide' ? 'chill' : 'guide', p = parkedSave(o);
+  b.hidden = false; b.textContent = (p ? 'Reprendre ' : 'Essayer ') + modeNom(o) + (p ? ' · ' + fmt(Math.floor(p.pop || 0)) + ' hab.' : ''); b.onclick = () => switchMode(o); }
+function modeSheet() { const cur = modeOf(S), o = cur === 'guide' ? 'chill' : 'guide', p = parkedSave(o);
+  openSheet('🔁 Changer de mode', 'Chaque mode a son village, et les deux restent enregistrés.', [{ t: modeNom(o), s: p ? 'Reprendre ton village : ' + fmt(Math.floor(p.pop || 0)) + ' habitants. Celui-ci t’attendra.' : (o === 'guide' ? 'Le village se bâtit avec toi, chaque maison a déjà sa place.' : 'Libre : tu traces tes rues et tu bâtis où tu veux.') + ' Ton village actuel est gardé.', btn: p ? 'Reprendre' : 'Commencer', ok: true, run: () => { closeSheet(); switchMode(o); } }]); }
 document.querySelectorAll('.mode[data-mode]').forEach((b) => b.addEventListener('click', () => newGame(b.getAttribute('data-mode'))));
 $('b-cont').addEventListener('click', () => startPlay(S.mode));
 $('b-new').addEventListener('click', () => { $('home-cont').hidden = true; $('home-new').hidden = false; $('home-warn').hidden = false; $('b-back').hidden = false; });
@@ -11279,8 +11304,8 @@ function boot(loaded, hot) {
     if (typeof S.px === 'number' && S.px && isFinite(S.px) && isFinite(S.pz)) { player.position.set(S.px, groundY(S.px, S.pz), S.pz); target.set(S.px, 0, S.pz); }
     if (!hot) calcOffline(loaded.lastSeen);
     if (loaded.fast) $('fast').checked = true;
-    hadSave = true; $('home-cont').hidden = false; $('home-new').hidden = true;
-    $('home-info').textContent = 'Niveau ' + level() + ' · ' + Math.floor(S.pop || 0) + ' habitants · ' + (S.mode === 'comp' ? '🔥 Coup de feu' : S.mode === 'guide' ? '🌿 Douceur de vivre' : '🏛️ Architecte') + (S.finale ? ' · 🏆 Village de l’année' : '');
+    hadSave = true; $('home-cont').hidden = false; $('home-new').hidden = true; try { homeOther(); } catch (e) {}
+    $('home-info').textContent = 'Niveau ' + level() + ' · ' + Math.floor(S.pop || 0) + ' habitants · ' + (S.mode === 'comp' ? '🔥 Coup de feu' : modeNom(modeOf(S))) + (S.finale ? ' · 🏆 Village de l’année' : '');
   }
   else if (loaded && loaded.rid && loaded.rid !== RID) { $('home-warn').textContent = 'Le jeu a changé : une nouvelle histoire et de nouvelles règles. Tous les villages repartent de zéro.'; $('home-warn').hidden = false; }
   if (location.hash === '#debug') window.__pf = { get S() { return S; }, set S(v) { S = v; }, player, goTo, travel, tap, level, ups, buyUp, stationGo, findPath, solids, rects, GLB, renderer, cam, scene, get zoom() { return zoom; }, set zoom(v) { zoom = v; resize(); }, get quality() { return quality; }, startRaid, spawnCar, tapMairie, tapMill, tapOven, tapShop, harvest, stockBread, deliver, queue, villagers, crew, conseilSheet, gobubTick, medorTour, dobjInfo, dobjSheet, tillsTotal, defisSheet, bkList, showOffline, get TOUR() { return TOUR; }, dog, get P() { return P; }, metNommer, metCost, metOk, farmOn, superOpen, popTarget, missionsSheet, upList: () => { try { return ups().map((u) => u.t); } catch (e) { return String(e); } }, setFast: (v) => { fast = v; } };
