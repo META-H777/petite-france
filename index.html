@@ -2396,7 +2396,7 @@ function ups() {
   if (!S.bike) a.push({ ic: '🚲', t: 'Le vélo de la boulangerie', s: 'Tu roules 60 % plus vite dans tout le village.', cost: 30, buy: () => { S.bike = true; } });
   a.push({ ic: '🌾', t: 'Nouvelle parcelle', s: S.unlocked + ' sur 24 · plus de blé à chaque tour.', cost: S.unlocked < PLOTS ? PLOTCOST[S.unlocked - 4] : null, buy: () => { S.plots[S.unlocked] = { s: 'empty', end: 0 }; S.unlocked++; } });
   ['leo', 'jules', 'ines', 'margot', 'paul', 'lucie', 'camille'].forEach((k) => { if (!S.hired[k] && (k !== 'paul' || S.lv.mk > 0) && (k !== 'lucie' || S.lv.hen + S.lv.cow + S.lv.sheep > 0) && (k !== 'camille' || S.lv.cake > 0)) a.push({ ic: HIRE[k][3], t: 'Embaucher ' + HIRE[k][1], s: HIRE[k][2], cost: HIRE[k][0], buy: () => { S.hired[k] = true; crew[k].position.copy(HOME[k]); crew[k].userData.target.copy(HOME[k]); crew[k].userData.job = null; if (k === 'ines') setTimeout(() => toast('👩‍🍳 Tu as délégué la cuisson à Inès', 'Elle enfourne toute seule dès qu’il y a de la farine. Toi, occupe-toi du village.'), 600); /* A2 (Romain, 11/12/2026) */ } }); });
-  try { eco3Ups(a); } catch (e) {} /* entreprise de maçonnerie et Caisse d'épargne (05/12/2026) */
+  try { eco3Ups(a); } catch (e) {} /* entreprise de maçonnerie (05/12/2026) */
   a.push({ ic: '🌱', t: 'Semences · niveau ' + L2.seed, s: L2.seed < 4 ? 'Niveau suivant : ' + (L2.seed + 1) + ' blés par parcelle récoltée.' : 'Au maximum.', cost: L2.seed < 4 ? LVCOST.seed[L2.seed - 1] : null, buy: () => { L2.seed++; } });
   a.push({ ic: '👟', t: 'Équipe · niveau ' + L2.team, s: L2.team < 4 ? 'Niveau suivant : toute l\'équipe travaille 30 % plus vite.' : 'Au maximum.', cost: L2.team < 4 ? LVCOST.team[L2.team - 1] : null, buy: () => { L2.team++; } });
   a.push({ ic: '⚙️', t: 'Moulin · niveau ' + L2.mill, s: L2.mill < 8 ? 'Niveau suivant : ' + MILLCAP[L2.mill] + ' sacs à la fois, 20 % plus rapide.' : 'Au maximum.', cost: L2.mill < 8 ? LVCOST.mill[L2.mill - 1] : null, buy: () => { L2.mill++; pop(mill); } });
@@ -3031,7 +3031,7 @@ const Q = [
   { who: 'M. Bonnefoy, le maire', av: 'B', c: '#4E5D78', t: 'Construis la grande fontaine (Construire › Bâtiments).', say: 'Une fontaine sur la place ! Les enfants y jetteront des écus. Que je récupérerai pour le budget.', build: 1, goal: () => !!MOV.fontaine.placed, xp: 30, coins: 80 },
   { who: 'La comtesse de Rocheval', av: 'H', c: '#7B5EA7', t: 'Lance la deuxième étape du château.', say: 'Les tours tiennent debout. La plupart. Il est temps de s\'occuper des remparts.', goal: () => (S.cst >= 2 || (S.cst === 1 && S.cbuild > 0)), xp: 30, coins: 0 },
   { who: 'Sœur Agathe', av: 'A', c: '#6A6A72', t: 'Atteins 300 habitants.', say: 'Trois cents âmes ! J\'en connais déjà la moitié par leur prénom, et l\'autre moitié par leurs bobos.', build: 1, goal: () => (S.pop || 0) >= 300, xp: 30, coins: 100 },
-  { who: 'Huguette, l’épicière', av: 'É', c: '#3E6B45', t: 'Nomme Huguette au conseil municipal (touche la mairie).', conseil: 1, skip: 1800, say: 'Huguette ! Trente ans derrière le comptoir de mon épicerie, à Clermont-Ferrand. Ici je vendrai ton pain, les œufs, le lait et les carottes de Léo. Et je saurai tout sur tout le monde.', goal: () => metOk('epiciere') || !!MOV.superette.placed, xp: 30, coins: 100 },
+  { who: 'Huguette, l’épicière', av: 'É', c: '#3E6B45', t: 'Nomme Huguette, l’épicière, au conseil municipal (touche la mairie).', conseil: 1, skip: 1800, say: 'Huguette ! Trente ans derrière le comptoir de mon épicerie, à Clermont-Ferrand. Ici je vendrai ton pain, les œufs, le lait et les carottes de Léo. Et je saurai tout sur tout le monde.', goal: () => metOk('epiciere') || !!MOV.superette.placed, xp: 30, coins: 100 },
   { who: 'Huguette, l’épicière', av: 'É', c: '#3E6B45', t: 'Construis la supérette : Huguette ouvre aussitôt.', skip: 1800, say: 'Me voilà au conseil ! Il ne me manque plus qu’un comptoir : des cagettes, un store vert, et je te garde les potins du village en prime.', build: 1, goal: () => !!MOV.superette.placed && superOpen(), xp: 30, coins: 100 },
   { who: 'Sœur Agathe', av: 'A', c: '#6A6A72', t: 'Construis l\'église.', say: 'Une église, s\'il vous plaît ! Le curé a onze clochers et passe un dimanche sur quatre. Donnons-lui envie de revenir.', build: 1, goal: () => !!MOV.church.placed, xp: 40, coins: 120 },
   { who: 'Mamie Odette', av: 'O', c: '#B5546B', t: 'Pose un monument dans un deuxième quartier.', say: 'Chaque quartier mérite sa fierté. Dans mon temps, c\'était le lavoir. On y apprenait tout.', build: 1, goal: () => S.city.items.filter((it) => it.mon).length >= 2, xp: 30, coins: 100 },
@@ -8195,7 +8195,7 @@ const STORY = { /* saison 1 Auvergne : les histoires varient (objet, pain, maiso
     { t: 'Le tire-bouchon d’argent', kind: 'find', obj: ['🍾', 'le tire-bouchon d’argent'], say: 'Catastrophe : mon tire-bouchon d’argent a glissé entre les rangs de vigne. Sans lui, pas une bouteille ne s’ouvrira au banquet.' },
     { t: 'La fête des vignes', kind: 'deco', cat: 'fete', n: 2, say: 'Le banquet était si beau qu’on le refera chaque année. Posez deux décors de fête dans les vignes, et je vous offre mes plus belles barriques.', gift: 'barriques' } ]
 };
-const decosIn = (Q, cat) => S.city ? S.city.items.filter((it) => it.t === 'd' && DECOS[it.k] && DECOS[it.k].cat === cat && inQ(Q, it.x, it.z)).length : 0;
+const decosIn = (Q, cat) => S.city ? S.city.items.filter((it) => it.t === 'd' && DECOS[it.k] && (cat === '*' || DECOS[it.k].cat === cat) && inQ(Q, it.x, it.z)).length : 0;
 const CAT_FR = { jardins: 'massifs de fleurs', quais: 'décors au bord de l’eau', nature: 'arbres', lumieres: 'lumières', mobilier: 'éléments de mobilier', fontaines: 'fontaines ou statues', clotures: 'clôtures', terrasses: 'terrasses', fete: 'décors de fête' };
 function chapMission(id, Q, i) { const ch = STORY[id][i]; const M = { kind: ch.kind, chap: i, gift: ch.gift, clue: ch.clue, obj: ch.obj, n: ch.n, cat: ch.cat, coins: misReward(Q, 50 + i * 25), xp: 14 + i * 6, say: '📖 ' + ch.t + ' (chapitre ' + (i + 1) + '/3). ' + ch.say };
   M.t = ch.kind === 'find' ? 'Retrouver ' + ch.obj[1] : ch.kind === 'pain' ? 'Apporter ' + ch.n + ' baguettes' : ch.kind === 'houses' ? 'Bâtir ' + ch.n + ' maisons dans le quartier' : ch.kind === 'deco' ? 'Poser ' + ch.n + ' ' + CAT_FR[ch.cat] + ' dans le quartier' : 'Atteindre ' + fmt(ch.n) + ' habitants';
@@ -9077,6 +9077,12 @@ const elecOpen = () => now() >= (S.elecAt || 0);
 function metConfirm(M) { const c = metCost(), mq = metManque(M); openSheet(M.ic + ' Nommer ' + M.n.toLowerCase() + ' ?', M.who.charAt(0).toUpperCase() + M.who.slice(1) + ' rejoindra le conseil pour ' + fmt(c) + ' ' + C + '.', [
     { t: '➕ ' + M.bon, s: (mq ? '👉 ' + mq.charAt(0).toUpperCase() + mq.slice(1) + ' ' : '') + (M.sans ? '➖ Sans ce métier : ' + M.sans : ''), btn: 'Nommer · ' + fmt(c) + ' ' + C, ok: S.coins >= c, run: () => { if (metNommer(M.id)) { closeSheet(); conseilSheet(); } } },
     { t: 'Pas maintenant', s: 'Retour au conseil.', btn: 'Retour', ok: true, run: () => conseilSheet() }]); }
+/* 17/12/2026 (retour du 16/12 : « quand on a déjà pris 3 pro, on ne peut pas changer, et on ne sait pas qui choisir pour que ce soit Huguette ») :
+   le métier demandé par la mission est en haut de la liste, avec le nom de la personne. Conseil complet : on choisit qui lui laisse sa place, sans attendre les élections. Le prix reste celui d'une place. */
+function conseilVise() { try { const q = Q[Math.min(S.q, Q.length - 1)]; return q && q.conseil && !metOk('epiciere') ? 'epiciere' : ''; } catch (e) { return ''; } }
+function conseilEchange(vise) { const V = MET_BY[vise], c = MET_COST[Math.max(0, Math.min(MET_COST.length - 1, metS().length - 1))], qui = V.who.charAt(0).toUpperCase() + V.who.slice(1);
+  openSheet('🏛️ Une place pour ' + V.who, qui + ' entre au conseil pour ' + fmt(c) + ' ' + C + '. Qui lui laisse sa place ?' + (S.coins < c ? ' Il te manque ' + fmt(Math.ceil(c - S.coins)) + ' ' + C + '.' : ''), metS().map((id) => { const M = MET_BY[id]; return { t: M.ic + ' ' + M.n + ' · ' + M.who, s: M.sans ? 'Sans ce métier : ' + M.sans : 'Son bonus s’arrête : ' + M.bon, btn: 'Remplacer', ok: S.coins >= c, run: () => { const el = S.elecAt; if (S.coins < c || !metRetirer(id)) return; S.elecAt = el; metNommer(vise); closeSheet(); conseilSheet(); } }; })
+    .concat([{ t: 'Pas maintenant', s: 'Retour au conseil.', btn: 'Retour', ok: true, run: () => conseilSheet() }])); }
 function conseilSheet(pick) {
   metMigrate(); if (!S.conseilVu) { S.conseilVu = 1; dirty = true; } const pl = metPlaces(), used = metS().length, nx = metNextPalier();
   const box = document.createElement('div'); box.className = 'metbox';
@@ -9084,9 +9090,10 @@ function conseilSheet(pick) {
   box.innerHTML = '<div class="mor"><b>' + (m >= 70 ? '😊' : m >= 45 ? '🙂' : '😟') + ' Moral du village : ' + m + ' / 100</b><div class="bar"><i style="width:' + m + '%"></i></div></div>'
     + (propOn() ? '<div class="mor"><b>' + (S.prop >= 80 ? '✨' : S.prop >= 50 ? '🗑️' : '🪰') + ' Propreté des rues : ' + Math.round(S.prop) + ' %</b><div class="bar"><i style="width:' + Math.round(S.prop) + '%;background:' + (S.prop >= 80 ? 'var(--green)' : S.prop >= 50 ? 'var(--gold)' : 'var(--red)') + '"></i></div>' + (met('cantonnier') ? '' : '<p class="sm">Sans éboueur, le village se salit : moins de clients, moins de recettes, moins de moral.</p>') + '</div>' : '')
     + (dol.length ? '<div class="dol"><b>Doléances à la mairie</b>' + dol.slice().sort((a, b) => (b[2] || 0) - (a[2] || 0)).slice(0, 2).map((d) => '<p>' + d[0] + ' ' + d[1] + '</p>').join('') + (dol.length > 2 ? '<p>… et ' + (dol.length - 2) + ' autre' + (dol.length > 3 ? 's' : '') + '.</p>' : '') + '<p class="sm">Les métiers ⭐ répondent à la première. Le moral remonte petit à petit après chaque nomination.</p>' + '</div>' : '<div class="dol ok">✅ Aucune doléance : les habitants sont satisfaits.</div>')
-    + '<p class="pl">Places au conseil : <b>' + used + ' / ' + pl + '</b>' + (nx ? ' · une place de plus à ' + nx + ' habitants' : '') + (used < pl ? '' : elecOpen() ? ' · élections ouvertes : tu peux remplacer un métier.' : ' · prochaines élections dans ' + longT(S.elecAt - now()) + '.') + (used < pl ? '<br>Nommer quelqu’un coûte <b>' + fmt(metCost()) + ' ' + C + '</b>, un peu plus à chaque place.' : '') + '</p>';
+    + '<p class="pl">Places au conseil : <b>' + used + ' / ' + pl + '</b>' + (nx ? ' · une place de plus à ' + nx + ' habitants' : '') + (used < pl ? '' : elecOpen() ? ' · élections ouvertes : touche « Remplacer » à côté d’un métier, puis choisis le nouveau.' : ' · prochaines élections dans ' + longT(S.elecAt - now()) + '.') + (used < pl ? '<br>Nommer quelqu’un coûte <b>' + fmt(metCost()) + ' ' + C + '</b>, un peu plus à chaque place.' : '') + '</p>';
   if (!pl) { openSheet('🏛️ Conseil municipal', 'Le maire réunira le conseil quand le village aura 150 habitants (chapitre 2).', [], null, box); return; }
-  const opts = [];
+  const opts = [], vise = conseilVise(); /* 17/12/2026 : « on ne sait pas qui choisir pour que ce soit Huguette » */
+  if (vise) { const V = MET_BY[vise], plein = used >= pl, c = plein ? MET_COST[Math.max(0, Math.min(MET_COST.length - 1, used - 1))] : metCost(); opts.push({ t: '👉 ' + V.ic + ' ' + V.n + ' · ' + V.who, s: 'C’est la mission du moment. ' + (plein ? 'Le conseil est complet : choisis qui lui laisse sa place.' : V.bon), btn: plein ? 'Choisir' : fmt(c) + ' ' + C, ok: plein || S.coins >= c, run: () => (plein ? conseilEchange(vise) : metConfirm(V)) }); }
   metS().forEach((id) => { const M = MET_BY[id]; opts.push({ t: M.ic + ' ' + M.n + ' · ' + M.who, s: '✅ ' + M.bon, btn: used >= pl && elecOpen() ? 'Remplacer' : 'En poste', ok: used >= pl && elecOpen(), run: () => { if (!(used >= pl && elecOpen())) return; /* tant qu'il reste des places, rien à remplacer */
     openSheet('🗳️ Élections municipales', 'Retirer ' + M.n.toLowerCase() + ' du conseil pour nommer quelqu’un d’autre ? Les prochaines élections auront lieu demain.', [
       { t: '🗳️ Oui, libérer la place', s: M.sans ? 'Sans ce métier : ' + M.sans : 'Son bonus disparaît.', btn: 'Libérer', ok: true, run: () => { metRetirer(id); closeSheet(); conseilSheet(); } },
@@ -9094,8 +9101,8 @@ function conseilSheet(pick) {
   /* l'étoile ne marque que la doléance la plus pressante (rapport mobile : 15 métiers sur 20 étaient « réclamés ») */
   const want = {}; dol.slice().sort((a, b) => (b[2] || 0) - (a[2] || 0)).slice(0, 1).forEach((d) => { want[{ '🛟': 'secours', '🛒': 'commerce', '🌷': 'beaute', '🏛️': 'services', '🧹': 'cantonnier', '🗑️': 'cantonnier' }[d[0]]] = 1; });
   /* refonte téléphone (29/11/2026) : les métiers réclamés d'abord, une ligne courte chacun ; le détail (avec et sans) et la confirmation au moment de nommer */
-  if (used < pl || pick) { const cand = []; Object.keys(METF).forEach((f) => METIERS.filter((M) => M.fam === f && !met(M.id)).forEach((M) => cand.push([M, !!(want[f] || want[M.id])])));
-    const c = metCost(); cand.sort((a, b) => b[1] - a[1]).forEach(([M, w]) => { const mq = metManque(M); opts.push({ t: (w ? '⭐ ' : '') + M.ic + ' ' + M.n, s: M.bon + (mq ? ' 👉 ' + mq.charAt(0).toUpperCase() + mq.slice(1) : ''), btn: fmt(c) + ' ' + C, ok: used < pl && S.coins >= c, run: () => metConfirm(M) }); }); }
+  if (used < pl || pick) { const cand = []; Object.keys(METF).forEach((f) => METIERS.filter((M) => M.fam === f && !met(M.id) && M.id !== vise).forEach((M) => cand.push([M, !!(want[f] || want[M.id])])));
+    const c = metCost(); cand.sort((a, b) => b[1] - a[1]).forEach(([M, w]) => { const mq = metManque(M); opts.push({ t: (w ? '⭐ ' : '') + M.ic + ' ' + M.n + ' · ' + M.who, s: M.bon + (mq ? ' 👉 ' + mq.charAt(0).toUpperCase() + mq.slice(1) : ''), btn: fmt(c) + ' ' + C, ok: used < pl && S.coins >= c, run: () => metConfirm(M) }); }); }
   openSheet('🏛️ Conseil municipal', used < pl ? 'Choisis qui fait vivre ton village. Chaque choix change la partie.' : 'Toutes les places sont prises.', opts, null, box);
 }
 
@@ -9445,24 +9452,14 @@ function eco3Tick(dt) {
 /* ---------------- l'argent qui dort (Romain, 05/12/2026 : « il faut équilibrer l'argent qui s'accumule ») ----------------
    1) L'entreprise de maçonnerie Chabrol : les équipes 6, 7 et 8, très chères en écus. La version payante en euros est préparée
       mais éteinte (MACO.pay = false) : elle ferait payer pour aller plus vite, ce que Romain avait écarté pour le Pass ; à activer seulement sur son « oui ».
-   2) La Caisse d'épargne du village : on y dépose des écus (on ne les reprend pas), des cadeaux à chaque palier,
-      et un bonus de départ pour la saison 2 (au plus 5 000 écus et un décor : un petit coup d'avance, jamais de quoi sauter la progression).
-   Sauvegarde : S.masons va jusqu'à 8 ; S.ep = { tot, pris: [] }. */
+   2) La Caisse d'épargne du village : retirée le 17/12/2026 (Romain : « Oui, retire-la »). Les écus versés sont rendus une fois (3ai-retours.js), les décors gagnés restent.
+   Sauvegarde : S.masons va jusqu'à 8 ; S.ep = { tot, pris: [] } ne sert plus qu'au remboursement. */
 const MACO = { lvl: 24, costs: [120000, 350000, 900000], pay: false, euros: ['2,99 €', '4,99 €', '7,99 €'] };
-const EP = { lvl: 15, paliers: [[25000, 'horloge'], [100000, 'lion'], [500000, 'marianne'], [2000000, 'vasques']], s2Part: 0.05, s2Max: 5000 };
-function epS() { if (!S.ep) S.ep = { tot: 0, pris: [] }; return S.ep; }
-function epBonusS2() { return Math.min(EP.s2Max, Math.round(epS().tot * EP.s2Part)); }
-/* 16/12/2026 (Romain : « Oui, change-le ») : on verse seulement ce qui manque pour le prochain cadeau, et jamais plus de la moitié de la caisse.
-   Avant, le bouton prenait la moitié de la caisse d'un coup (470 000 écus pour un cadeau à 25 000). Tous les cadeaux reçus : plus rien à verser. */
-function epDepot() { const E = epS(), nx = EP.paliers.find(([n]) => E.tot < n); return nx ? Math.min(nx[0] - E.tot, Math.max(1000, Math.floor((S.coins || 0) * 0.5 / 1000) * 1000)) : null; }
-function epCheck() { const E = epS(); EP.paliers.forEach(([n, id]) => { if (E.tot >= n && !E.pris.includes(n) && DECOS[id]) { E.pris.push(n); giveDeco(id, 1); try { addRecent('d:' + id); } catch (e) {} toast('🏦 Palier d’épargne : ' + fmt(n) + ' écus', 'La Caisse t’offre : ' + DECOS[id].n + '. Il t’attend dans la réserve.'); } }); }
+const EP_DECOR = { 25000: 'horloge', 100000: 'lion', 500000: 'marianne', 2000000: 'vasques' }; /* les décors de l'ancienne Caisse d'épargne : ceux qui les ont gagnés les gardent */
 function eco3Ups(a) {
   if (!ECO3.on) return;
   const ms = S.masons || 1;
   if (ms >= 5) { const k = ms - 5; a.push({ ic: '🏗️', t: 'Entreprise de maçonnerie Chabrol · équipe de maçons n° ' + (ms + 1), s: k < 3 ? 'Une 6e, 7e puis 8e équipe : un chantier de maison de plus en même temps. Le prix d’une entreprise entière.' : 'Au maximum : 8 équipes.', cost: k < 3 ? MACO.costs[k] : null, wait: k < 3 && level() < MACO.lvl ? 'niveau ' + MACO.lvl : undefined, buy: () => { S.masons = ms + 1; try { startQueue(0); } catch (e) {} } }); }
-  if (level() >= EP.lvl) { const E = epS(), nx = EP.paliers.find(([n]) => E.tot < n), d = epDepot();
-    a.push({ ic: '🏦', t: 'Caisse d’épargne · ' + fmt(E.tot) + (nx ? ' / ' + fmt(nx[0]) : '') + ' écus', s: nx ? (d >= nx[0] - E.tot ? 'Verse ' + fmt(d) + ' écus et reçois' : 'Encore ' + fmt(nx[0] - E.tot) + ' écus pour recevoir') + ' « ' + (DECOS[nx[1]] ? DECOS[nx[1]].n : 'un décor') + ' ». L’argent versé ne se reprend pas. Bonus de départ en saison 2 : ' + fmt(epBonusS2()) + ' écus (' + fmt(EP.s2Max) + ' au plus).' : 'Tu as reçu tous les décors : il n’y a plus rien à verser. Bonus de départ en saison 2 : ' + fmt(epBonusS2()) + ' écus.',
-      cost: d, noXp: true, buy: () => { E.tot += d; led('🏦 Épargne', -0.0001); epCheck(); toast('🏦 Déposé à la Caisse', fmt(d) + ' écus de plus. Total : ' + fmt(E.tot) + '.'); } }); }
 }
 
 /* ---------------- l'expérience suit la saison (06/12/2026, campagne equilibre-06-12) ----------------
@@ -10751,7 +10748,7 @@ function dvSheetL(L) { const I = dvLotInfo(L); if (!I.dispo.length) return toast
   openSheet('🌸 Embellir ' + qName(DVQ[L.q] || DVQ.bourg), I.dispo.length + ' décors, chacun à sa place', [{ t: 'Tout poser', s: Object.keys(noms).map((n) => (noms[n] > 1 ? noms[n] + ' × ' : '') + n).join(' · ') + (I.lock ? ' · ' + I.lock + ' de plus au niveau ' + I.lv : ''), btn: fmt(I.prix) + ' ' + C, ok: S.coins >= I.prix, run: () => { closeSheet(); dvBuyL(L); } }]); }
 
 /* ---------------- 🏗️ Construire : la liste des prochaines constructions ---------------- */
-function dvMenu() { if (!S.started) return; const o = [], c = S.coins;
+function dvMenu() { if (!S.started) return; const o = [], c = S.coins; { const G = dvGrandir(); if (G) o.push(G); } reserveLignes().forEach((l) => o.push(l)); /* 17/12/2026 (3ai-retours.js) */
   dvNextB().forEach((b) => o.push({ t: b.M.ic + ' ' + b.M.n, s: (b.M.desc || '') + ' · sa place est prête : ' + qName(DVQ[b.q] || DVQ.bourg), btn: fmt(b.M.c) + ' ' + C, ok: c >= b.M.c, run: () => { closeSheet(); dvBuyB(b); } }));
   dvNextM().forEach((m) => o.push({ t: '🗿 ' + DECOS[m.k].n, s: 'Le monument de ' + qName(DVQ[m.mon] || DVQ.bourg) + ', offert : sa place est prête', btn: 'Poser', ok: true, run: () => { closeSheet(); dvBuyM(m); } }));
   dvNextH(3).forEach((h) => { const T = HOUSE_T[h.m], p = dvPrixH(h); o.push({ t: '🏠 Une maison · ' + qName(DVQ[h.q] || DVQ.bourg), s: 'Le plan prévoit : ' + T.n + ' (' + T.cap + ' habitants). Le style est au choix.', btn: 'dès ' + fmt(p) + ' ' + C, ok: true, run: () => { closeSheet(); dvSheetH(h); } }); });
@@ -11327,7 +11324,7 @@ function trvHome(id) { const T = TRM[id], W = TRV.W[id]; if (T.npc) return NPCG[
   if (W.h && !blocked(W.h[0], W.h[1], 0.3) && now() < W.hT) return W.h; W.hT = now() + 60000; let p = null; for (const k of T.pres) { const st = STN[k], M = MOV[k]; if (!st || !M || M.placed === false) continue; let fx = st[0] - M.x, fz = st[1] - M.z; const d = Math.hypot(fx, fz) || 1; fx /= d; fz /= d; for (const s of [1, -1, 1.5, -1.5, 2, -2]) { const x = st[0] + fz * T.d * s + fx * 0.4, z = st[1] - fx * T.d * s + fz * 0.4; if (!blocked(x, z, 0.5) && !blocked(x, z + 0.8, 0.3) && !roadAt(x, z) && !onMainRoad(x, z)) { p = [x, z]; break; } } if (p) break; } if (!p) { const s = goodSpot(26, -3.5); p = [s[0], s[1]]; } return (W.h = p); }
 /* y a-t-il un chemin à pied ? (calculé une fois, puis donné au marcheur) */
 function trvVa(W, x, z) { const g = W.g, u = g.userData, e = walkSpot(x, z); if (Math.hypot(e[0] - x, e[1] - z) > 1.6) return false; let P = []; if (!clearLine(g.position.x, g.position.z, e[0], e[1]) || Math.hypot(g.position.x - x, g.position.z - z) > 3) { P = roadPath(g.position.x, g.position.z, e[0], e[1]) || []; if (!P.length) return false; P.pop(); } u.nav = { x, z, ex: e[0], ez: e[1], path: P }; return true; }
-function trvRentre(W) { const h = trvHome(W.id); W.pas = [{ va: h, rentre: 1 }]; W.st = 'tour'; }
+function trvRentre(W) { const h = trvHome(W.id); W.pas = [{ va: h, rentre: 1, velo: !!(TRM[W.id] && TRM[W.id].velo && Math.hypot(h[0] - W.g.position.x, h[1] - W.g.position.z) > 8) }]; W.st = 'tour'; } /* 17/12/2026 : Firmin laissait son vélo au bout de la tournée et rentrait à pied à travers tout le village (98 m) ; il rentre à vélo, par les rues */
 function trvTournee(W) { const T = TRM[W.id]; W.st = 'tour'; W.n = 2 + Math.floor(Math.random() * 2); W.pas = []; trvSuivant(W); }
 function trvSuivant(W) { const T = TRM[W.id]; if (W.n-- <= 0 || !T.s || !met(W.id)) return trvRentre(W); let s = null; for (let k = 0; k < 3 && !s; k++) s = T.s(); if (!s) return trvRentre(W); W.pas = [{ va: [s.x, s.z], velo: !!T.velo }, { fais: s }]; }
 function trvVise(g, x, z, dt) { const a = Math.atan2(x - g.position.x, z - g.position.z), d = Math.atan2(Math.sin(a - g.rotation.y), Math.cos(a - g.rotation.y)); g.rotation.y += d * Math.min(1, dt * 6); }
@@ -11452,6 +11449,44 @@ function fermeFiche(k) { const el = document.createElement('div'); el.className 
   if (S.lv.mk > 0) o.push({ t: '🥕 Le marché', s: S.mtill > 0 ? fmt(S.mtill) + ' ' + C + ' dans la caisse.' : 'Les prix et les ventes.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); gerer('market'); } });
   o.push({ t: '🔨 Agrandir les enclos', s: 'Un animal de plus, c’est plus d’œufs, de lait ou de laine.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); openUp(); } });
   openSheet('La ferme', 'Tout se ramasse tout seul. Voici ce que donnent tes animaux.', o, null, el); }
+/* ================= les retours des 16 et 17/12/2026 =================
+   1. Mode guidé : des missions demandaient de bâtir des maisons là où le plan n'en prévoit pas (Quais, Haut-Bourg, Parvis, Butte, Bief, Rives : aucune place). Elles étaient infaisables.
+   2. Les décors offerts partaient dans « la réserve », que rien ne montrait : ils sont maintenant en haut de 🏗️ Construire, gratuits, avec un bouton « Poser ».
+   3. 🏗️ Construire dit ce qui fera grandir le village, et quand le prochain quartier s'ouvre. */
+
+/* ---- 1. les missions de maisons, à la mesure du plan ---- */
+const DV_EMB = 6; // décors à poser quand le quartier n'a aucune maison au plan
+function dvPlaces(Q) { const P = DVH.filter((h) => inQ(Q, h.x, h.z)); return P.filter((h) => dvS().h[h.id] || dvSlotOK(h)).length; }
+const missionOf0 = missionOf; missionOf = function (id) { const M = missionOf0(id); if (!M || M.kind !== 'houses' || !isDV()) return M; const Q = qById(id), n = Math.min(M.n, dvPlaces(Q)), tete = M.chap !== undefined ? '📖 ' : '';
+  if (n >= M.n) return M; const m = misS()[id];
+  if (n > 0) { M.n = n; M.t = tete + 'Bâtir ' + (n > 1 ? 'les ' + n + ' maisons prévues' : 'la maison prévue') + ' dans le quartier'; M.say = 'Le plan du village prévoit ' + (n > 1 ? n + ' maisons' : 'une maison') + ' ici. Bâtissez-' + (n > 1 ? 'les' : 'la') + ', et nous aurons enfin des voisins !'; return M; }
+  if (m.emb === undefined) { m.emb = decosIn(Q, '*'); dirty = true; } // « de plus » : on compte à partir de ce qui est déjà posé, sans jamais demander plus que ce qui reste au plan
+  const reste = DVD.filter((o) => !o.mon && inQ(Q, o.x, o.z) && !dvS().d[o.id] && !dvDecoLock(o.k)).length; if (m.embN === undefined) { m.embN = Math.min(DV_EMB, reste); dirty = true; }
+  M.kind = 'deco'; M.cat = '*'; M.n = m.emb + m.embN; M.t = tete + 'Embellir le quartier : ' + (m.embN > 0 ? m.embN + ' décor' + (m.embN > 1 ? 's' : '') + ' de plus' : 'c’est fait'); M.say = 'Ici, le plan ne prévoit pas de maison : c’est un quartier de promenade. Fleurissez-le avec ' + (m.embN > 1 ? m.embN + ' décors' : 'un décor') + ' de plus, et tout le village viendra s’y asseoir.'; return M; };
+const missionDone0 = missionDone; missionDone = function (id, M) { const m = misS()[id]; if (m) { delete m.emb; delete m.embN; } return missionDone0(id, M); };
+
+/* ---- 2. la réserve : tout ce qui est déjà au joueur et pas encore posé ---- */
+const reserveK = () => Object.keys(S.rdeco || {}).filter((k) => S.rdeco[k] > 0 && DECOS[k] && !DECOS[k].hide);
+function reservePose(k) { closeSheet(); try { $('build').hidden = true; } catch (e) {} startPlace({ t: 'd', k }); }
+const reserveLigne = (k) => ({ t: '🎁 ' + DECOS[k].n + (S.rdeco[k] > 1 ? ' × ' + S.rdeco[k] : ''), s: 'Déjà à toi : pose-le où tu veux, gratuitement.', btn: 'Poser', ok: true, run: () => reservePose(k) });
+function reserveLignes() { const K = reserveK().filter((k) => !(isDV() && DECOS[k].gift && dvCadeauDe(k))), r = K.slice(0, 2).map(reserveLigne); /* les cadeaux prévus au plan se posent tout seuls */
+  if (K.length > 2) r.push({ t: '🎁 Encore ' + (K.length - 2) + ' décor' + (K.length > 3 ? 's' : '') + ' dans ta réserve', s: K.slice(2, 5).map((k) => DECOS[k].n).join(', ') + (K.length > 5 ? '…' : ''), btn: 'Voir', ok: true, run: reserveSheet }); return r; }
+function reserveSheet() { openSheet('🎁 Ta réserve', 'Ces décors sont déjà à toi : il suffit de les poser.', reserveK().map(reserveLigne)); }
+/* la Caisse d'épargne est retirée (Romain, 17/12/2026) : tout ce qui y a été versé revient au joueur, une seule fois, et le décor gagné lui reste.
+   S.ep.tot : ce qui reste à rendre (0 ensuite) ; S.epRendu : la somme rendue, tant que la fiche n'a pas été montrée. */
+let resvT = 0; function tickReserve(dt) { if ((resvT += dt) < 2) return; resvT = 0; if (!S || !S.started) return;
+  if (S.ep && S.ep.tot > 0) { const v = Math.round(S.ep.tot); S.ep.tot = 0; S.coins += v; S.epRendu = (S.epRendu || 0) + v; led('🏦 Épargne rendue', v); dirty = true; }
+  if (!(S.epRendu > 0) || BUILD || PLC || VISIT.on || (window.__bot && window.__bot.manual) || !$('sheet').hidden || !$('up').hidden || document.querySelector('.modal:not([hidden])')) return;
+  const v = S.epRendu, k = ((S.ep && S.ep.pris) || []).map((n) => EP_DECOR[n]).find((id) => id && (S.rdeco || {})[id] > 0); S.epRendu = 0; dirty = true;
+  const o = [{ t: '🪙 +' + fmt(v) + ' écus d’or', s: 'La Caisse d’épargne ferme ses portes. Tout ce que tu y avais versé est de retour dans ta caisse.', btn: 'Merci !', ok: true, run: closeSheet }]; if (k) o.push(Object.assign(reserveLigne(k), { s: 'Tu l’avais gagné : il reste à toi. Pose-le où tu veux.' }));
+  openSheet('🏦 Tes écus te sont rendus', 'La Caisse d’épargne n’était pas une bonne affaire : elle disparaît.', o); try { SFX.coin(); } catch (e) {} }
+
+/* ---- 3. ce qui fera grandir le village ---- */
+function dvGrandir() { try { const pop = Math.floor(S.pop || 0), haut = Math.max(S.popMax || 0, pop), T = TIER_POP.find((t) => t > haut); if (!T) return null; const tg = popTarget(), sc = servCap(), q = QUARTIERS.filter((x) => x.tier === TIER_POP.indexOf(T)), but = fmt(T) + ' habitants : ' + q.length + ' nouveau' + (q.length > 1 ? 'x' : '') + ' quartier' + (q.length > 1 ? 's' : ''), L = (s, btn, run) => ({ t: '👥 ' + fmt(pop) + ' habitants · prochain cap : ' + but, s, btn: btn || 'OK', ok: true, run: run || closeSheet });
+    if (tg >= T - 1) { const j = ECO3.arr && S.arr && S.arr.t0 > 0 ? arrDay(T) - (now() - S.arr.t0) / 86400000 : 0; return L('Tout est prêt. Les familles arrivent chaque jour, même quand tu ne joues pas' + (j > 0.1 ? ' : encore ' + (j < 1 ? 'moins d’un jour' : 'environ ' + Math.ceil(j) + ' jours') + '.' : '.')); }
+    if (sc[1] && sc[0] < T) { const M = MOV[sc[1]], lv = M && M.lvl && level() < M.lvl ? M.lvl : 0; return L('Il manque ' + sc[2] + ' pour accueillir plus de monde' + (lv ? ' : elle se construit au niveau ' + lv + '.' : '.')); }
+    const cap = capTotal(), b = beauty(); if (b < cap * 0.95) return L('Tes maisons ne sont pas pleines : il manque de la beauté (' + Math.round(b) + ' sur ' + fmt(Math.round(cap)) + '). Touche « Embellir » : chaque décor attire du monde.');
+    return L(dvNextH(1).length ? 'Il manque de la place : bâtis une maison.' : 'Le village est plein pour l’instant. Construis un nouveau bâtiment, il attirera des familles.'); } catch (e) { return null; } }
 
 /* ---------------- the loop ---------------- */
 const clockT = new THREE.Clock(); let lastCoins = -1, guideEl = null, hudT = 1, saveT = 0, loadT = 0, zoneId = '', zoneT = 0;
@@ -11647,7 +11682,7 @@ function step() {
   else if (level() < 3) setLabel(L.chateau, '🔒 Château · niveau 3', 'lock');
   else if (S.cst < 5) setLabel(L.chateau, '🏰 Bâtir · étape ' + (S.cst + 1) + '/5 · ' + CCOST[S.cst] + ' ' + C, S.coins >= CCOST[S.cst] ? 'ready' : '');
   else setLabel(L.chateau, '🏰 Le château', '');
-  tickTourists(dt); tickGarden(t, n); tickOrders(n); tickFarm(t, n, dt); tickCity(n, dt); eco3Tick(dt); tickAmb(dt, t); tickFaune(dt, t, n); tickDucks(dt, t); tickLand(dt); try { tickDV(dt); } catch (e) {} try { tickDecouvertes(dt); } catch (e) { if (!tickDecouvertes.err) { tickDecouvertes.err = 1; console.warn('decouvertes', e); } } try { tickAide(dt); } catch (e) { if (!tickAide.err) { tickAide.err = 1; console.warn('aide', e); } } tickFete(dt, n); tickNpc(dt, t); tickDog(n); tickResidents(dt, t, n);
+  tickTourists(dt); tickGarden(t, n); tickOrders(n); tickFarm(t, n, dt); tickCity(n, dt); eco3Tick(dt); tickAmb(dt, t); tickFaune(dt, t, n); tickDucks(dt, t); tickLand(dt); try { tickDV(dt); tickReserve(dt); } catch (e) {} try { tickDecouvertes(dt); } catch (e) { if (!tickDecouvertes.err) { tickDecouvertes.err = 1; console.warn('decouvertes', e); } } try { tickAide(dt); } catch (e) { if (!tickAide.err) { tickAide.err = 1; console.warn('aide', e); } } tickFete(dt, n); tickNpc(dt, t); tickDog(n); tickResidents(dt, t, n);
   for (let i = 0; i < loaves.length; i++) loaves[i].visible = i < S.pain; emptySign.visible = S.pain <= 0;
   if (standPop > 0) { standPop = Math.max(0, standPop - dt * 3); const b = Math.sin(standPop * Math.PI); stand.scale.set(1.22 * (1 + 0.12 * b), 1.22 * (1 + 0.2 * b), 1.22 * (1 + 0.12 * b)); }
   setLabel(L.church, MOV.church.placed ? '⛪ L\'église' : '🔒 Église · à bâtir', MOV.church.placed ? '' : 'lock'); setLabel(L.bistrot, !MOV.bistrot.placed ? '🔒 Bistrot · à bâtir' : (S.bitill || 0) >= 1 ? '🪙 +' + Math.floor(S.bitill) + ' · bistrot' : '☕ Le bistrot', !MOV.bistrot.placed ? 'lock' : (S.bitill || 0) >= 1 ? 'coin' : '');
