@@ -5714,7 +5714,7 @@ function movable(key, o) {
   o.pts.forEach((p) => { const [x, z] = p.get(); M.pts.push({ set: p.set, lx: x - M.x, lz: z - M.z }); });
   (o.dirs || []).forEach((D) => M.dirs.push({ D, lx: D[0], lz: D[1] }));
   o.cols.filter(Boolean).forEach((c) => M.cols.push({ c, lx: c[0] - M.x, lz: c[1] - M.z, a: c[2], b: c.length > 3 ? c[3] : null }));
-  if (o.lvl) { const pn = M.need; M.lvl = o.lvl; M.need = () => (level() < o.lvl ? 'le niveau ' + o.lvl : pn()); } /* niveau et habitants : c'est le plus exigeant des deux qui compte (Romain, 25/11/2026) */
+  if (o.lvl) { const pn = M.need; M.lvl = o.lvl; M.need = () => (level() < (M.lvl || o.lvl) ? 'le niveau ' + (M.lvl || o.lvl) : pn()); } /* 17/12/2026 : M.lvl peut changer selon le mode (bistrot au niveau 21 en Douceur de vivre) */ /* niveau et habitants : c'est le plus exigeant des deux qui compte (Romain, 25/11/2026) */
   MOV[key] = M; return M;
 }
 function moveTo(M, x, z, r) { grassChanged();
@@ -7412,7 +7412,7 @@ const NPC = { /* saison 1 Auvergne : un habitant par quartier, et la plupart tie
 const MISSION_EVERY = 900000; // une trouvaille toutes les 15 minutes par personnage, une fois ses trois missions faites
 const misS = () => S.mis || (S.mis = {});
 const qById = (id) => QUARTIERS.find((q) => q.id === id);
-const qUnlocked = (Q) => (Math.max(S.popMax || 0, S.pop || 0)) >= TIER_POP[Q.tier] || Q.tier === 0;
+const qUnlocked = (Q) => isDV() ? qOpen(Q) : (Math.max(S.popMax || 0, S.pop || 0)) >= TIER_POP[Q.tier] || Q.tier === 0; /* mode guidé : le quartier ouvert au niveau (17/12/2026) */
 const inQ = (Q, x, z) => x >= Q.x0 && x < Q.x1 && z >= Q.z0 && z < Q.z1;
 const housesIn = (Q) => S.city ? S.city.items.filter((it) => it.t === 'h' && !(it.end > 0) && !(it.wq > 0) && inQ(Q, it.x, it.z)).length : 0;
 const misReward = (Q, base) => Math.round(base * (Q.tier + 1) * (1 + Math.max(S.popMax || 0, S.pop || 0) / 500));
@@ -7449,7 +7449,7 @@ function npcBoot() { Object.keys(NPC).forEach((id) => { const Q = qById(id), N =
   const fl = label(f, 1.2); fl.act = () => findGo(id); FINDL[id] = fl; }); npcPlace(); }
 function npcPlace() { Object.keys(NPCG).forEach((id) => { const Q = qById(id), g = NPCG[id]; const [x, z] = npcHome(Q); if (!g.userData.enTournee) g.position.set(x, groundY(x, z), z); /* en tournée (3ag-metiers-vivants.js), il reste où il est */ g.userData.home = [x, z]; }); }
 function npcTap(id) { if (!S.started || VISIT.on) return; if (typeof eggNpc === 'function' && eggNpc(id)) return; const N = NPC[id], M = missionOf(id), m = misS()[id] || (misS()[id] = { k: 0 });
-  if (!M) { const Q = qById(id); return talk({ who: N.who, av: N.av, c: N.c, say: qUnlocked(Q) ? 'Rien pour l\'instant, merci ! Repassez me voir un peu plus tard.' : N.hi + ' Revenez quand le village comptera ' + TIER_POP[Q.tier] + ' habitants.' }); }
+  if (!M) { const Q = qById(id); return talk({ who: N.who, av: N.av, c: N.c, say: qUnlocked(Q) ? 'Rien pour l\'instant, merci ! Repassez me voir un peu plus tard.' : N.hi + (isDV() ? ' Revenez quand mon quartier sera ouvert, au niveau ' + dvQLv(Q.id) + '.' : ' Revenez quand le village comptera ' + TIER_POP[Q.tier] + ' habitants.') }); }
   m.seen = true; dirty = true; talk({ who: N.who, av: N.av, c: N.c, say: M.say });
   if (M.kind === 'find') { if (!m.spot) m.spot = findSpot(qById(id)); return; }
   if (M.kind === 'pain' && S.pain >= M.n) { if (window.__bot) { S.pain -= M.n; return missionDone(id, M); } /* C1 (Romain, 11/12/2026) : une vraie course : la boutique, puis jusqu'à lui */
@@ -8294,7 +8294,7 @@ function carnetSheet() { if (!S.started) return; const el = document.createEleme
   LETTRES.forEach((L, i) => { if (letS()[i]) h += '<p class="ex">✉️ <i>' + esc(L.txt) + '</i></p>'; });
   if ((S.clues || []).length) { h += '<h4>🔎 Ce que disent les habitants</h4>'; S.clues.forEach((c) => { h += '<p class="ex">' + esc(c) + '</p>'; }); }
   h += '<h4>📖 Les histoires</h4>'; ids.forEach((id) => { const Q = qById(id), N = NPC[id], c = Math.min(3, (misS()[id] || {}).c || 0); if (!Q) return; const open = qUnlocked(Q);
-    h += '<p class="ex">' + (c >= 3 ? '✅' : open ? '📖' : '🔒') + ' <b>' + esc(N.who.split(',')[0]) + '</b> · ' + esc(qName(Q)) + ' · ' + (open ? c + '/3' + (c < 3 ? ' · « ' + esc(STORY[id][c].t) + ' »' : '') : 'à ' + TIER_POP[Q.tier] + ' habitants') + '</p>'; });
+    h += '<p class="ex">' + (c >= 3 ? '✅' : open ? '📖' : '🔒') + ' <b>' + esc(N.who.split(',')[0]) + '</b> · ' + esc(qName(Q)) + ' · ' + (open ? c + '/3' + (c < 3 ? ' · « ' + esc(STORY[id][c].t) + ' »' : '') : (isDV() ? 'au niveau ' + dvQLv(Q.id) : 'à ' + TIER_POP[Q.tier] + ' habitants')) + '</p>'; });
   h += '<h4>🥚 Les clins d’œil</h4>'; EGGS.forEach((E) => { h += '<p class="ex">' + (eggS()[E.id] ? '✅ ' + esc(E.n) + ' : ' + esc(E.how) : '❔ ???') + '</p>'; });
   el.innerHTML = h; openSheet('📖 Carnet du village', 'Les histoires des habitants, le secret des Rocheval, les clins d’œil trouvés.', [{ t: '🎲 Jeux du village', s: 'Pétanque, pêche, champignons, chamboule-tout.', btn: 'Jouer', ok: true, run: () => { closeSheet(); jeuxSheet(); } }], null, el); }
 
@@ -10646,7 +10646,13 @@ const dvOpenQ = (id) => qOpen(DVQ[id] || DVQ.bourg);
 const DVH = [], DVD = [];
 PLAN_DOUCEUR.objets.forEach((o, i) => { const s = Object.assign({}, o, { id: (o.t === 'h' ? 'h' : 'd') + i }); s.q = dvQ(s); if (o.t === 'h') { if (HOUSE_T[o.m]) DVH.push(s); } else if (DECOS[o.k]) DVD.push(s); });
 const DV_SHOP = [3, -10], dvTier = (id) => (DVQ[id] || { tier: 0 }).tier;
-const dvOrd = (a, b) => dvTier(a.q) - dvTier(b.q) || Math.hypot(a.x - DV_SHOP[0], a.z - DV_SHOP[1]) - Math.hypot(b.x - DV_SHOP[0], b.z - DV_SHOP[1]);
+/* 17/12/2026 (Romain : « toujours continuer à construire, embellir, faire de nouvelles missions… si le joueur s'ennuie, il arrête ou désinstalle ») :
+   les quartiers s'ouvraient par paquets avec la population (7 au départ, 4 à 400 habitants, 3 à 1 000, 3 à 2 000), avec des passages vides
+   du niveau 20 au 29, du 31 au 39 et après 41. Ils s'ouvrent maintenant au niveau, un tous les deux à quatre niveaux. Les niveaux suivent
+   le calendrier de la saison (LV_PTS), donc la population et la fin de saison ne bougent pas ; un quartier déjà ouvert le reste. */
+const DV_QLV = { bourg: 1, campagne: 2, pres: 4, quais: 6, val: 8, hautbourg: 10, parvis: 12, faubourg: 14, coteau: 15, vergers: 17, plateau: 19, bois: 22, bief: 24, vignes: 27, rives: 30, hauts: 34, butte: 38 };
+const dvQLv = (id) => DV_QLV[id] || 1, dvQPret = (Q) => Q.id === 'bourg' || level() >= dvQLv(Q.id);
+const dvOrd = (a, b) => dvQLv(a.q) - dvQLv(b.q) || Math.hypot(a.x - DV_SHOP[0], a.z - DV_SHOP[1]) - Math.hypot(b.x - DV_SHOP[0], b.z - DV_SHOP[1]);
 DVH.sort(dvOrd);
 const DVM = DVD.filter((o) => o.mon).sort(dvOrd);
 // les lots : les décors d'un même quartier, par carrés de 16 m, 14 pièces au plus ; dans l'ordre où le village grandit
@@ -10753,11 +10759,11 @@ function dvMenu() { if (!S.started) return; const o = [], c = S.coins; { const G
   dvNextM().forEach((m) => o.push({ t: '🗿 ' + DECOS[m.k].n, s: 'Le monument de ' + qName(DVQ[m.mon] || DVQ.bourg) + ', offert : sa place est prête', btn: 'Poser', ok: true, run: () => { closeSheet(); dvBuyM(m); } }));
   dvNextH(3).forEach((h) => { const T = HOUSE_T[h.m], p = dvPrixH(h); o.push({ t: '🏠 Une maison · ' + qName(DVQ[h.q] || DVQ.bourg), s: 'Le plan prévoit : ' + T.n + ' (' + T.cap + ' habitants). Le style est au choix.', btn: 'dès ' + fmt(p) + ' ' + C, ok: true, run: () => { closeSheet(); dvSheetH(h); } }); });
   dvNextL(3).forEach((I) => o.push({ t: '🌸 Embellir ' + qName(DVQ[I.L.q] || DVQ.bourg), s: dvLotNom(I), btn: fmt(I.prix) + ' ' + C, ok: c >= I.prix, run: () => { closeSheet(); dvBuyL(I.L); } }));
-  const lv = dvHLater(); if (!dvNextH(1).length) o.push({ t: '⏳ Les prochaines maisons', s: lv ? 'D’autres maisons s’ouvrent au niveau ' + lv + '.' : 'Un nouveau quartier s’ouvrira avec plus d’habitants : ' + dvProchainQ() + '.', btn: '…', ok: false, run: () => {} });
+  const lv = dvHLater(); if (!dvNextH(1).length) o.push({ t: '⏳ Les prochaines maisons', s: lv ? 'D’autres maisons s’ouvrent au niveau ' + lv + '.' : 'Le prochain quartier : ' + dvProchainQ() + '.', btn: '…', ok: false, run: () => {} });
   o.push({ t: '🌼 Décorer à ma façon', s: 'Fleurs, bancs, lampadaires… à poser où tu veux, hors des places prévues par le plan.', btn: 'Ouvrir', ok: true, run: () => { closeSheet(); dvDecor(); } });
   const fH = DVH.filter((h) => dvS().h[h.id]).length, fD = DVD.filter((d) => dvS().d[d.id] === 1).length;
   openSheet('🏗️ Les prochaines constructions', 'Le plan du village : ' + fH + ' maison' + (fH > 1 ? 's' : '') + ' sur ' + DVH.length + ' · ' + fD + ' décor' + (fD > 1 ? 's' : '') + ' sur ' + DVD.length, o); }
-function dvProchainQ() { const Q = QUARTIERS.filter((q) => !qOpen(q)).sort((a, b) => a.tier - b.tier)[0]; return Q ? Q.ic + ' ' + qName(Q) + ' à ' + fmt(TIER_POP[Q.tier]) + ' habitants' : 'tout est ouvert'; }
+function dvProchainQ() { const Q = QUARTIERS.filter((q) => !qOpen(q)).sort((a, b) => dvQLv(a.id) - dvQLv(b.id))[0]; return Q ? Q.ic + ' ' + qName(Q) + ' au niveau ' + dvQLv(Q.id) : 'tout est ouvert'; }
 let DV_DECOR = false;
 function dvDecor() { DV_DECOR = true; try { dvOpenBuild0(); BTAB = 'decor'; renderBuild(); } finally { DV_DECOR = false; } }
 
@@ -10800,12 +10806,12 @@ function dvMissions() { Q.forEach((q) => { const m = DV_QT.find(([re]) => re.tes
   const o = DV_QO.get(q); if (isDV()) { q.t = m[1].t; if (m[1].say) q.say = m[1].say; if (m[1].goal) q.goal = m[1].goal; if ('steps' in m[1]) delete q.steps; } else { q.t = o.t; q.say = o.say; q.goal = o.goal; if (o.steps) q.steps = o.steps; } }); }
 
 /* ---------------- le départ, la boucle, la fin ---------------- */
-function dvStart() { document.body.classList.toggle('dv', isDV()); dvMissions(); if (!isDV()) return; dvS(); dvT = 9; tickDV(0); }
+function dvStart() { document.body.classList.toggle('dv', isDV()); dvMissions(); try { MOV.bistrot.lvl = isDV() ? 21 : 24; } catch (e) {} /* 17/12/2026 : en Douceur de vivre, le bistrot au niveau 21 (le Faubourg ouvre au 14) : l'objectif « Construis le bistrot » attendait 7 jours */ if (!isDV()) return; dvS(); dvT = 9; tickDV(0); }
 const dvStartPlay0 = startPlay; startPlay = function (mode) { dvStartPlay0(mode); try { dvStart(); } catch (e) { showErr('douceur', e); } };
 let dvT = 0;
 function tickDV(dt) { if (!isDV() || !S.started || !S.city) return; if ((dvT += dt) < 1.5) return; dvT = 0;
   const pop = Math.max(S.popMax || 0, S.pop || 0);
-  QUARTIERS.forEach((Q) => { if (!qOpen(Q) && pop >= TIER_POP[Q.tier]) dvOpen(Q, Q.id === 'bourg'); else if (qOpen(Q) && !dvS().r[Q.id]) dvOpen(Q, true); });
+  QUARTIERS.forEach((Q) => { if (!qOpen(Q) && dvQPret(Q)) dvOpen(Q, Q.id === 'bourg'); else if (qOpen(Q) && !dvS().r[Q.id]) dvOpen(Q, true); });
   dvCadeaux(); dvSignes(false);
   // la grande fête : le mode Architecte s'ouvre, le même village devient libre
   if (S.finale && !dvS().libre) { dvS().libre = 1; dirty = true; dvStart();
@@ -11482,11 +11488,18 @@ let resvT = 0; function tickReserve(dt) { if ((resvT += dt) < 2) return; resvT =
   openSheet('🏦 Tes écus te sont rendus', 'La Caisse d’épargne n’était pas une bonne affaire : elle disparaît.', o); try { SFX.coin(); } catch (e) {} }
 
 /* ---- 3. ce qui fera grandir le village ---- */
-function dvGrandir() { try { const pop = Math.floor(S.pop || 0), haut = Math.max(S.popMax || 0, pop), T = TIER_POP.find((t) => t > haut); if (!T) return null; const tg = popTarget(), sc = servCap(), q = QUARTIERS.filter((x) => x.tier === TIER_POP.indexOf(T)), but = fmt(T) + ' habitants : ' + q.length + ' nouveau' + (q.length > 1 ? 'x' : '') + ' quartier' + (q.length > 1 ? 's' : ''), L = (s, btn, run) => ({ t: '👥 ' + fmt(pop) + ' habitants · prochain cap : ' + but, s, btn: btn || 'OK', ok: true, run: run || closeSheet });
-    if (tg >= T - 1) { const j = ECO3.arr && S.arr && S.arr.t0 > 0 ? arrDay(T) - (now() - S.arr.t0) / 86400000 : 0; return L('Tout est prêt. Les familles arrivent chaque jour, même quand tu ne joues pas' + (j > 0.1 ? ' : encore ' + (j < 1 ? 'moins d’un jour' : 'environ ' + Math.ceil(j) + ' jours') + '.' : '.')); }
-    if (sc[1] && sc[0] < T) { const M = MOV[sc[1]], lv = M && M.lvl && level() < M.lvl ? M.lvl : 0; return L('Il manque ' + sc[2] + ' pour accueillir plus de monde' + (lv ? ' : elle se construit au niveau ' + lv + '.' : '.')); }
-    const cap = capTotal(), b = beauty(); if (b < cap * 0.95) return L('Tes maisons ne sont pas pleines : il manque de la beauté (' + Math.round(b) + ' sur ' + fmt(Math.round(cap)) + '). Touche « Embellir » : chaque décor attire du monde.');
-    return L(dvNextH(1).length ? 'Il manque de la place : bâtis une maison.' : 'Le village est plein pour l’instant. Construis un nouveau bâtiment, il attirera des familles.'); } catch (e) { return null; } }
+function dvGrandir() { try { const pop = Math.floor(S.pop || 0), tg = popTarget(), sc = servCap(), cap = capTotal(), b = beauty(), brut = 10 + cap * (0.4 + 0.6 * Math.min(1, b / (cap + 1)));
+    const Q = QUARTIERS.filter((q) => !qOpen(q)).sort((a, c) => dvQLv(a.id) - dvQLv(c.id))[0];
+    const L = (s) => ({ t: '👥 ' + fmt(pop) + ' habitants' + (Q ? ' · prochain quartier : ' + Q.ic + ' ' + qName(Q) + ' au niveau ' + dvQLv(Q.id) : ''), s, btn: 'OK', ok: true, run: closeSheet });
+    /* 17/12/2026 : les quartiers s'ouvrent au niveau (DV_QLV) ; ici, ce qui retient les familles, dans l'ordre où le joueur peut y faire quelque chose */
+    if (pop < tg * 0.95 - 2) { const j = ECO3.arr && S.arr && S.arr.t0 > 0 ? arrDay(tg) - (now() - S.arr.t0) / 86400000 : 0; return L('Ton village peut loger ' + fmt(tg) + ' habitants. Les familles arrivent chaque jour, même quand tu ne joues pas' + (j > 0.1 ? ' : il en faut ' + (j < 1 ? 'moins d’un jour' : 'environ ' + Math.ceil(j) + ' jours') + '.' : '.') + ' En attendant, embellis : c’est ce qui fera venir les suivantes.'); }
+    if (sc[1] && sc[0] < brut) { const M = MOV[sc[1]], lv = M && M.lvl && level() < M.lvl ? M.lvl : 0; return L('Il manque ' + sc[2] + ' pour accueillir plus de monde' + (lv ? ' : elle se construit au niveau ' + lv + '.' : '.')); }
+    { const n = dvNextH(60).length; if (n) return L(n > 1 ? n + ' maisons t’attendent dans le plan : chacune fait venir des familles. Bâtis-les, puis embellis autour.' : 'Une maison t’attend dans le plan : elle fera venir des familles. Bâtis-la, puis embellis autour.'); }
+    if (b < cap * 0.95) return L('Tes maisons ne sont pas pleines : il manque de la beauté (' + Math.round(b) + ' sur ' + fmt(Math.round(cap)) + '). Touche « Embellir » : chaque décor attire du monde.');
+    return L('Ton village est plein et beau. Les nouvelles maisons viendront avec le prochain quartier.'); } catch (e) { return null; } }
+
+/* au passage de niveau, le quartier qui s'ouvre fait partie des nouveautés (fiche des niveaux, message du niveau) */
+const lvUL1 = lvUnlockList; lvUnlockList = function () { const L = lvUL1(); try { if (isDV()) { QUARTIERS.forEach((Q) => { const l = dvQLv(Q.id); if (l > 1) L.push([l, '🗺️ Nouveau quartier : ' + qName(Q)]); }); L.sort((a, b) => a[0] - b[0] || /^🗺️/.test(b[1]) - /^🗺️/.test(a[1])); } } catch (e) {} return L; };
 
 /* ---------------- the loop ---------------- */
 const clockT = new THREE.Clock(); let lastCoins = -1, guideEl = null, hudT = 1, saveT = 0, loadT = 0, zoneId = '', zoneT = 0;
