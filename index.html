@@ -6668,6 +6668,7 @@ $('b-quests').addEventListener('click', () => { if (!barOk()) return; const nd =
   { ic: '🗺️', t: 'Missions', sm: 'des quartiers', n: nm, hot: nm > 0, run: missionsSheet },
   { ic: '📋', t: 'Commandes', n: nd, hot: nd > 0, run: () => $('b-od').click() },
   { ic: '📖', t: 'Carnet', sm: 'secrets et histoires', run: carnetSheet },
+  { ic: '🏅', t: 'Trophées', sm: trophSm(), run: trophSheet },
   { ic: '🏆', t: 'Grands défis', sm: S.finale ? defiS().length + ' / ' + DEFIS.length : 'après la grande fête', run: defisSheet } ]); });
 $('b-menu').addEventListener('click', () => { if (!barOk()) return; tileSheet('☰ Plus', 'Le guide, les réglages, ta sauvegarde.', [
   { ic: '📖', t: 'Album', sm: 'les gens du village', run: () => albumSheet(0) },
@@ -7427,7 +7428,7 @@ function missionOf(id) { const Q = qById(id), N = NPC[id], m = misS()[id] || (mi
   return { kind: 'find', obj: o, t: 'Retrouver ' + o[1], say: 'Ah, tu tombes bien ! J\'ai encore perdu ' + o[1] + ' par ici. Je ne sais pas ce que je ferais sans toi.', coins: misReward(Q, 15), xp: 6 }; }
 function missionDone(id, M) { const m = misS()[id], N = NPC[id]; if (M.chap !== undefined) chapDone(id, M); m.k++; m.seen = false; m.spot = null; m.next = now() + MISSION_EVERY; led('📜 Missions', M.coins); S.coins += M.coins; gain(M.xp); dirty = true; S.misDone = (S.misDone || 0) + 1;
   SFX.done(); buzz(30); toast('📜 Mission réussie · ' + N.who.split(',')[0], '+' + fmt(M.coins) + ' écus d’or'); const g = NPCG[id]; if (g) { floatAt(g, '+' + fmt(M.coins) + ' ' + C); burst(g.position.x, 2.2, g.position.z, ['#E3A73C', '#F3CF7A', N.c], 14, 5); } }
-function missionReady(id) { const M = missionOf(id); if (!M) return 0; if (M.kind === 'pain') return S.pain >= M.n ? 1 : 0; if (M.kind === 'deco' || M.kind === 'pop') return chapReady(id, M) ? 1 : 0; if (M.kind === 'houses') return housesIn(qById(id)) >= M.n ? 1 : 0; return misS()[id].seen ? 0 : 1; }
+function missionReady(id) { const M = missionOf(id); if (!M) return 0; if (M.kind === 'enq') return enqReady(id); if (M.kind === 'pain') return S.pain >= M.n ? 1 : 0; if (M.kind === 'deco' || M.kind === 'pop') return chapReady(id, M) ? 1 : 0; if (M.kind === 'houses') return housesIn(qById(id)) >= M.n ? 1 : 0; return misS()[id].seen ? 0 : 1; }
 function missionsReady() { let n = 0; Object.keys(NPC).forEach((id) => { n += missionReady(id); }); return n; }
 /* the lost object: somewhere free in the quartier, never in the river or on the road */
 function findSpot(Q) { for (let k = 0; k < 200; k++) { const x = Q.x0 + 2 + Math.random() * (Q.x1 - Q.x0 - 4), z = Q.z0 + 2 + Math.random() * (Q.z1 - Q.z0 - 4);
@@ -7448,7 +7449,7 @@ function npcBoot() { Object.keys(NPC).forEach((id) => { const Q = qById(id), N =
   const f = new THREE.Group(); f.userData.dyn = true; const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 24), new THREE.MeshBasicMaterial({ color: '#F3CF7A', transparent: true, opacity: 0.85, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; f.add(ring); f.visible = false; scene.add(f); FINDG[id] = f;
   const fl = label(f, 1.2); fl.act = () => findGo(id); FINDL[id] = fl; }); npcPlace(); }
 function npcPlace() { Object.keys(NPCG).forEach((id) => { const Q = qById(id), g = NPCG[id]; const [x, z] = npcHome(Q); if (!g.userData.enTournee) g.position.set(x, groundY(x, z), z); /* en tournée (3ag-metiers-vivants.js), il reste où il est */ g.userData.home = [x, z]; }); }
-function npcTap(id) { if (!S.started || VISIT.on) return; if (typeof eggNpc === 'function' && eggNpc(id)) return; const N = NPC[id], M = missionOf(id), m = misS()[id] || (misS()[id] = { k: 0 });
+function npcTap(id) { if (!S.started || VISIT.on) return; if (typeof eggNpc === 'function' && eggNpc(id)) return; if (typeof enqNpc === 'function' && enqNpc(id)) return; /* les enquêtes (3ak-enquetes.js, 18/12/2026) */ const N = NPC[id], M = missionOf(id), m = misS()[id] || (misS()[id] = { k: 0 });
   if (!M) { const Q = qById(id); return talk({ who: N.who, av: N.av, c: N.c, say: qUnlocked(Q) ? 'Rien pour l\'instant, merci ! Repassez me voir un peu plus tard.' : N.hi + (isDV() ? ' Revenez quand mon quartier sera ouvert, au niveau ' + dvQLv(Q.id) + '.' : ' Revenez quand le village comptera ' + TIER_POP[Q.tier] + ' habitants.') }); }
   m.seen = true; dirty = true; talk({ who: N.who, av: N.av, c: N.c, say: M.say });
   if (M.kind === 'find') { if (!m.spot) m.spot = findSpot(qById(id)); return; }
@@ -7459,6 +7460,7 @@ function npcTap(id) { if (!S.started || VISIT.on) return; if (typeof eggNpc === 
 function findGo(id) { const m = misS()[id]; if (!m || !m.spot) return; goTo(m.spot[0], m.spot[1], 0.6, null); }
 function missionsSheet() { const opts = []; Object.keys(NPC).forEach((id) => { const Q = qById(id), N = NPC[id]; if (!Q || !qUnlocked(Q) || !qOpen(Q)) return; /* seulement les quartiers ouverts (rapport mobile : 6 missions sur 11 dans des quartiers fermés) */ const M = missionOf(id), m = misS()[id] || {};
   if (!M) { opts.push({ t: N.who + ' · ' + qName(Q), s: 'Rien pour l\'instant. Prochaine trouvaille dans ' + Math.max(1, Math.ceil(((m.next || 0) - now()) / 60000)) + ' min.', btn: 'Voir', ok: true, run: () => { closeSheet(); const g = NPCG[id]; camTo(g.position.x, g.position.z); } }); return; }
+  if (M.kind === 'enq') { opts.push(enqRow(id, Q, N, M)); return; }
   const ready = missionReady(id) && M.kind !== 'find', prog = M.kind === 'pain' ? ' (' + Math.min(S.pain, M.n) + '/' + M.n + ')' : M.kind === 'houses' ? ' (' + Math.min(housesIn(Q), M.n) + '/' + M.n + ')' : M.kind === 'deco' ? ' (' + Math.min(decosIn(Q, M.cat), M.n) + '/' + M.n + ')' : M.kind === 'pop' ? ' (' + fmt(Math.min(Math.floor(S.pop || 0), M.n)) + '/' + fmt(M.n) + ')' : '';
   opts.push({ t: N.obj && M.kind === 'find' ? M.obj[0] + ' ' + M.t : (M.chap !== undefined ? '' : M.kind === 'pain' ? '🥖 ' : '🏡 ') + M.t + prog, s: N.who + ' · ' + qName(Q) + ' · +' + fmt(M.coins) + ' ' + C, btn: ready ? 'Valider' : M.kind === 'find' ? 'Y aller' : 'Voir', ok: true,
     run: () => { closeSheet(); const g = NPCG[id]; if (ready) return npcTap(id); if (M.kind === 'find') { if (!m.spot) { misS()[id].spot = findSpot(Q); misS()[id].seen = true; dirty = true; } const sp = misS()[id].spot; camTo(sp[0], sp[1]); goTo(sp[0], sp[1], 0.6, null); return; } camTo(g.position.x, g.position.z); } }); });
@@ -11500,6 +11502,259 @@ function dvGrandir() { try { const pop = Math.floor(S.pop || 0), tg = popTarget(
 
 /* au passage de niveau, le quartier qui s'ouvre fait partie des nouveautés (fiche des niveaux, message du niveau) */
 const lvUL1 = lvUnlockList; lvUnlockList = function () { const L = lvUL1(); try { if (isDV()) { QUARTIERS.forEach((Q) => { const l = dvQLv(Q.id); if (l > 1) L.push([l, '🗺️ Nouveau quartier : ' + qName(Q)]); }); L.sort((a, b) => a[0] - b[0] || /^🗺️/.test(b[1]) - /^🗺️/.test(a[1])); } } catch (e) {} return L; };
+/* ================= les trophées (Romain, 18/12/2026 : « ok on intègre ») =================
+   Des objectifs de longue durée qui récompensent ce que le joueur fait déjà (RYTHME-ET-BOUTIQUE.md, section 4).
+   Ils donnent un but aux niveaux sans nouveau quartier. Toujours gratuits, jamais un objet de la boutique payante.
+   - Chaque famille a 3 à 5 paliers (🥉 🥈 🥇 🏅 👑). Un palier atteint : une fiche, des écus modestes, parfois un décor du catalogue gratuit.
+   - Récompense en écus : environ une demi-heure de gains au plus, pour ne pas faire sauter le rythme.
+   - L'album (📜 Quêtes › 🏅 Trophées) montre où l'on en est et ce qui reste à faire.
+   Sauvegarde : S.troph = { famille: paliers obtenus } ; absent = première lecture : les paliers déjà atteints sont notés sans récompense
+   (une partie avancée ne reçoit pas d'un coup des milliers d'écus), avec un seul message. */
+
+const TR_MED = ['🥉', '🥈', '🥇', '🏅', '👑'], TR_NOM = ['bronze', 'argent', 'or', 'platine', 'couronne'];
+const trCount = (f) => { try { return f(); } catch (e) { return 0; } };
+const trQFini = (Q) => { if (!qOpen(Q)) return false; const H = DVH.filter((h) => h.q === Q.id), D = DVD.filter((d) => d.q === Q.id && !d.mon); return H.length + D.length > 0 && H.every((h) => dvS().h[h.id]) && D.every((d) => dvS().d[d.id]); };
+const TROPH = [
+  { id: 'bat', ic: '🏠', n: 'Bâtisseur', u: 'maisons bâties', p: [5, 15, 30, 45, 60], gift: 'lion', v: () => S.city.items.filter((it) => it.t === 'h' && it.l > 0 && !(it.end > 0)).length },
+  { id: 'emb', ic: '🌷', n: 'Embellisseur', u: 'décors posés', p: [25, 100, 250, 500, 850], gift: 'vasques', v: () => S.city.items.filter((it) => it.t === 'd').length },
+  { id: 'quart', ic: '🗺️', n: 'Quartier achevé', u: 'quartiers terminés (maisons et décors du plan)', p: [1, 3, 6, 10, 17], dv: true, v: () => QUARTIERS.filter(trQFini).length },
+  { id: 'vois', ic: '🤝', n: 'Bon voisin', u: 'missions des habitants', p: [10, 50, 150, 400], gift: 'horloge', v: () => S.misDone || 0 },
+  { id: 'enq', ic: '🔎', n: 'Fin limier', u: 'enquêtes résolues', p: [5, 20, 60, 150], v: () => S.enqN || 0 },
+  { id: 'secr', ic: '🗝️', n: 'Gardien des secrets', u: 'secrets du village découverts', p: [1, 5, 15, 30], v: () => Object.keys(S.enqSec || {}).length },
+  { id: 'cont', ic: '📖', n: 'Conteur', u: 'histoires d’habitants terminées', p: [3, 8, 17], v: () => Object.keys(STORY).filter((id) => ((misS()[id] || {}).c || 0) >= 3).length },
+  { id: 'cons', ic: '🏛️', n: 'Conseil municipal', u: 'métiers nommés au conseil', p: [3, 5, 8], gift: 'marianne', v: () => (S.metiers || []).length },
+  { id: 'boul', ic: '🥖', n: 'Boulanger', u: 'baguettes vendues', p: [100, 1000, 10000, 50000], v: () => S.vendus || 0 },
+  { id: 'fete', ic: '🎉', n: 'Festivités', u: 'fêtes du village', p: [1, 5, 20], v: () => S.fetes || 0 },
+  { id: 'jeux', ic: '🎯', n: 'Jeux du village', u: 'jeux différents gagnés', p: [1, 2, 4], v: () => Object.keys(MG).filter((k) => mgS(k).w > 0).length },
+];
+const trList = () => TROPH.filter((T) => !T.dv || isDV());
+const trS = () => S.troph || (S.troph = {});
+const trGot = (T) => Math.min(T.p.length, trS()[T.id] || 0);
+const trReach = (T) => { const v = trCount(T.v); let k = 0; while (k < T.p.length && v >= T.p[k]) k++; return k; };
+/* une demi-heure de gains au plus : grandit avec le village (au niveau 15, environ 10 000 écus de l'heure) */
+const trCoins = (T, k) => Math.round((120 + 90 * k) * (1 + Math.max(S.popMax || 0, S.pop || 0) / 350) / 10) * 10;
+const trTot = () => trList().reduce((a, T) => a + T.p.length, 0), trNb = () => trList().reduce((a, T) => a + trGot(T), 0);
+
+function trWin(T, k) { trS()[T.id] = k + 1; dirty = true; const c = trCoins(T, k), last = k === T.p.length - 1, g = last && T.gift && DECOS[T.gift] && !recompPay(T.gift) ? T.gift : '';
+  S.coins += c; led('🏅 Trophées', c); if (g) giveDeco(g, 1);
+  try { fxPlay('quete', 0.7); } catch (e) {} try { SFX.done(); } catch (e) {} try { burst(player.position.x, 2.4, player.position.z, ['#E3A73C', '#F3CF7A', '#FFFDF8'], 22, 6); } catch (e) {}
+  const o = [{ t: TR_MED[k] + ' ' + T.ic + ' ' + T.n + ' · ' + TR_NOM[k], s: fmt(T.p[k]) + ' ' + T.u + '. +' + fmt(c) + ' écus d’or.', btn: 'Bravo !', ok: true, run: closeSheet }];
+  if (g) o.push(Object.assign(reserveLigne(g), { s: 'Le dernier palier : ce décor t’est offert. Pose-le où tu veux.' }));
+  const nx = trList().filter((U) => trGot(U) < U.p.length).map((U) => ({ U, r: trCount(U.v) / U.p[trGot(U)] })).sort((a, b) => b.r - a.r)[0];
+  if (nx) o.push({ t: '🎯 Le plus proche : ' + nx.U.ic + ' ' + nx.U.n, s: fmt(trCount(nx.U.v)) + ' sur ' + fmt(nx.U.p[trGot(nx.U)]) + ' ' + nx.U.u + '.', btn: 'L’album', ok: true, run: () => { closeSheet(); trophSheet(); } });
+  openSheet('🏆 Nouveau trophée !', trNb() + ' paliers sur ' + trTot() + ' dans ton album.', o); }
+
+let trT = 2;
+function tickTroph(dt) { if ((trT += dt) < 3) return; trT = 0; if (!S || !S.started || !S.city) return;
+  if (!S.troph) { const A = trS(); let n = 0; TROPH.forEach((T) => { A[T.id] = trReach(T); n += A[T.id]; }); dirty = true; if (n) toast('🏅 Ton album des trophées', n + ' palier' + (n > 1 ? 's' : '') + ' déjà gagné' + (n > 1 ? 's' : '') + ' : 📜 Quêtes › 🏅 Trophées.'); return; }
+  if ((S.q || 0) < 9 || BUILD || PLC || VISIT.on || (window.__bot && window.__bot.manual) || !$('sheet').hidden || !$('up').hidden || document.querySelector('.modal:not([hidden])')) return; /* jamais pendant les premiers pas ni par-dessus une autre fiche */
+  for (const T of trList()) { const k = trGot(T); if (k < T.p.length && trReach(T) > k) { trWin(T, k); return; } } }
+
+function trophSm() { try { return trNb() + ' / ' + trTot(); } catch (e) { return ''; } }
+function trophSheet() { if (!S.started) return; const el = document.createElement('div'); el.className = 'tdb';
+  const L = trList(); let h = '<div class="kpi" style="grid-template-columns:repeat(2,1fr)"><div><small>Paliers</small><b>' + trNb() + '/' + trTot() + '</b></div><div><small>Trophées complets</small><b>' + L.filter((T) => trGot(T) >= T.p.length).length + '/' + L.length + '</b></div></div>';
+  L.forEach((T) => { const k = trGot(T), v = trCount(T.v), fini = k >= T.p.length, nx = fini ? T.p[T.p.length - 1] : T.p[k], prev = k ? T.p[k - 1] : 0, pc = fini ? 100 : Math.max(0, Math.min(100, Math.round((v - prev) / Math.max(1, nx - prev) * 100)));
+    h += '<p class="ex"><b>' + T.ic + ' ' + T.n + '</b> ' + T.p.map((_, i) => (i < k ? TR_MED[i] : '◌')).join(' ') + '<br>' + (fini ? 'Complet ! ' + fmt(v) + ' ' + T.u + '.' : fmt(v) + ' sur ' + fmt(nx) + ' ' + T.u + ' · prochain : ' + TR_MED[k] + ' +' + fmt(trCoins(T, k)) + ' écus' + (k === T.p.length - 1 && T.gift && DECOS[T.gift] ? ' et ' + DECOS[T.gift].n.toLowerCase() : '')) + '<span class="mb' + (fini ? ' g' : '') + '"><i style="width:' + pc + '%"></i></span></p>'; });
+  el.innerHTML = h; openSheet('🏅 Trophées', 'Ils se gagnent en jouant. Chaque palier rapporte des écus ; les derniers, un décor.', [], null, el); }
+/* ================= les enquêtes des habitants (Romain, 18/12/2026) =================
+   « C'est toujours la même chose. Ils perdent quelque chose, c'est logoté donc on clic dessus et hop terminé. […] plus fun, en plusieurs
+   étapes, découvrir des secrets, pour qu'elles ne soient jamais les mêmes. »
+   Chaque objet perdu devient une petite enquête en 2 ou 3 étapes, tirée au sort parmi cinq façons de faire, sans reprendre les deux
+   dernières du même habitant :
+   - 🔎 L'enquête : un autre habitant a vu quelque chose ; il indique un endroit du village ; on fouille trois cachettes (les mauvaises
+     donnent une trouvaille drôle et « tu chauffes / tu refroidis ») ; on rapporte l'objet.
+   - 💨 La course-poursuite : l'animal file, ou une pie chipe l'objet, deux ou trois fois avant qu'on l'attrape.
+   - 📜 Le mot déchiré : trois morceaux de papier cachés dans des quartiers différents ; ensemble, ils racontent un secret du village
+     (34 secrets, dans le 📖 Carnet une fois trouvés, et un trophée).
+   - 🤔 La devinette : l'habitant se souvient d'un seul détail (« ça sentait le pain chaud ») ; on choisit le bon endroit parmi trois.
+   - 🤝 Le troc : un autre habitant l'a trouvé et veut quelque chose en échange (baguettes, œufs ou laine).
+   Aucun dessin nouveau : les anneaux dorés et les étiquettes d'emoji existent déjà (« on touche rien au niveau du dessin »).
+   Récompense inchangée (misReward) : aucun changement d'économie.
+   Sauvegarde : misS()[id].enq = { ty, st, sp, … } ; m.enqH = les deux derniers types ; S.enqN = enquêtes résolues ; S.enqSec = secrets trouvés.
+   Les anciennes parties : une trouvaille déjà commencée (m.spot) devient une enquête au prochain passage chez l'habitant. */
+
+const ENQ_TY = { temoin: '🔎 L’enquête', fugueur: '💨 La course-poursuite', morceaux: '📜 Le mot déchiré', devinette: '🤔 La devinette', troc: '🤝 Le troc' };
+const ENQ_ANIM = ['🐑', '🐝', '🐓', '🐟', '🦊', '🦋', '🐕', '🦆'];
+/* les repères du village : [clé, nom, « de … », le détail dont on se souvient] */
+const ENQ_LM = [
+  ['shop', 'la boulangerie', 'de la boulangerie', 'Ça sentait le pain chaud, et quelqu’un chantonnait en pétrissant.'],
+  ['mill', 'le moulin', 'du moulin', 'Ça tournait, ça grinçait, et il y avait de la farine partout.'],
+  ['oven', 'le four à pain', 'du four à pain', 'Il faisait chaud, très chaud, et ça crépitait.'],
+  ['mairie', 'la mairie', 'de la mairie', 'Il y avait un drapeau bleu, blanc, rouge au-dessus de ma tête.'],
+  ['market', 'le marché', 'du marché', 'Tout le monde criait le prix des légumes.'],
+  ['church', 'l’église', 'de l’église', 'Les cloches ont sonné si fort que j’ai sursauté.'],
+  ['bistrot', 'le bistrot', 'du bistrot', 'Ça sentait le café, et deux messieurs se disputaient à la belote.'],
+  ['poste', 'la poste', 'de la poste', 'Il y avait une boîte aux lettres jaune juste à côté.'],
+  ['ecole', 'l’école', 'de l’école', 'J’entendais des enfants réciter leurs tables de multiplication.'],
+  ['caserne', 'la caserne', 'de la caserne', 'Un grand camion rouge brillait au soleil.'],
+  ['garage', 'le garage', 'du garage', 'Ça sentait l’huile de moteur.'],
+  ['chateau', 'le château', 'du château', 'Les pierres étaient très vieilles, et il y avait une tour.'],
+  ['champ', 'le champ de blé', 'du champ de blé', 'Les épis me chatouillaient les mollets.'],
+];
+/* les secrets du village, deux par habitant (le mot déchiré) */
+const ENQ_SEC = {
+  bourg: ['Le facteur d’avant Firmin livrait les lettres d’amour en premier. Il disait que les factures pouvaient attendre.', 'Sous le banc de la place, quelqu’un a gravé « R + A, 1952 ». Personne ne sait qui sont R et A.'],
+  campagne: ['La meilleure vache de Ginette s’appelle Duchesse. Elle a gagné un concours en 1998, et elle ne l’a jamais oublié.', 'Le saint-nectaire de Ginette a un ingrédient secret : elle chante à la cave pendant l’affinage.'],
+  quais: ['Un marinier a caché une bouteille sous le troisième pilier du pont, en 1910. Elle y serait encore.', 'Yvette garde ses plus beaux légumes pour le curé. En échange, il raccourcit le sermon.'],
+  hautbourg: ['Dans le coffre du notaire dort un testament très spécial : celui de son chat.', 'La plus vieille maison du Haut-Bourg n’a pas de porte d’entrée : autrefois, on y entrait par la cave.'],
+  parvis: ['La cloche de l’église a un prénom : Marie-Jeanne. Elle sonne un peu faux, et tout le monde l’adore.', 'Sœur Agathe a appris la belote à la moitié du village. Elle n’a jamais perdu une partie.'],
+  faubourg: ['Dans le garage de Dédé, une 2CV dort sous une bâche depuis 1974. Elle démarrera, dit-il, le jour de sa retraite.', 'Le klaxon du camion des pompiers joue les premières notes de La Marseillaise. C’est Dédé qui l’a bricolé.'],
+  coteau: ['Le plus vieux cep d’Augustin s’appelle Ernest. Augustin lui dit bonjour chaque matin.', 'Augustin cache une bouteille de 1959 derrière une pierre de son mur. Il l’ouvrira au mariage de sa petite-fille.'],
+  bois: ['Un très vieux sanglier vit dans le bois. Gaspard l’appelle Monsieur le Maire, mais jamais devant le maire.', 'Dans le creux du grand chêne, les enfants laissent des billets doux. Gaspard les lit, mais il ne dit rien.'],
+  butte: ['Le château a quarante pièces, et une quarante et unième que personne n’a jamais trouvée.', 'Hortense a été championne de patin à roulettes en 1961. Les patins sont toujours sous son lit.'],
+  pres: ['Lili a donné un prénom à chacune de ses abeilles. Elle en a trente mille, et elle en est à la lettre C.', 'Le miel de Lili gagne tous les concours. Son secret : les tilleuls derrière l’école.'],
+  val: ['Pastis sait ouvrir la barrière tout seul. Raymond fait semblant de ne pas le savoir.', 'Raymond a appris à traire avec sa grand-mère, qui chantait du Piaf à ses vaches.'],
+  vergers: ['Le plus vieux pommier du village donne une pomme de plus chaque année. Colette les compte depuis 1980.', 'Colette plante un arbre fruitier à chaque naissance dans le village. Le verger, c’est l’album de famille du village.'],
+  plateau: ['Paulette a donné le nom de la doyenne du village à une étoile. La doyenne ne le sait pas encore.', 'Une nuit d’août, Paulette a vu une étoile filante tomber derrière le plateau. Elle cherche encore le caillou.'],
+  bief: ['Le grand brochet du bief existe vraiment. Pierrot l’a attrapé une fois, et il l’a relâché pour pouvoir le raconter encore.', 'Sous le vieux moulin, l’eau chante toujours la même note : un la. Les musiciens viennent s’y accorder.'],
+  rives: ['Madeleine garde tous les cahiers de ses élèves depuis 1972, rangés par ordre alphabétique dans le grenier de l’école.', 'Au lavoir, une pierre porte des initiales gravées en 1956. Madeleine sait à qui elles sont, mais elle ne dira rien.'],
+  hauts: ['Tonin grave une toute petite étoile sur chaque pierre qu’il taille. Il y en a partout dans le village.', 'La fontaine des Hauts a été taillée par le grand-père de Tonin, dans un seul bloc de lave.'],
+  vignes: ['Huguette connaît le nom de tous les chats du village, et chez qui ils mangent vraiment.', 'Dans le carnet de crédit d’Huguette, une dette de 1987 : trois baguettes et un camembert. Le débiteur ? Le maire.'],
+};
+const ENQ_FAUX = ['🐌 Une limace qui fait la sieste.', '🧦 Une chaussette toute seule.', '🪙 Un vieux sou de 1923.', '🐸 Une grenouille vexée. Pardon !', '🍂 Des feuilles mortes, rien d’autre.', '🦔 Un hérisson qui dort. Chut…', '🔩 Un boulon rouillé.', '🐈 Un chat qui te regarde de haut.', '🥄 Une petite cuillère. Mystère.', '🧸 Un ours en peluche. Un enfant le cherche sûrement.', '🐞 Une coccinelle. Ça porte bonheur.', '🪶 Une plume de pie. Tiens, tiens…'];
+const ENQ_VU = ['Ce que cherche {o} ? Je l’ai vu passer près {d}. Il y a trois coins où ça a pu se cacher.', 'Oh, ça ! Un gamin jouait avec, du côté {d}. Il l’a sûrement caché dans un coin.', 'Le vent l’a emporté vers {l}. Je l’ai vu voler, comme une feuille d’automne.', 'Bonjour d’abord ! … Bon. C’était près {d}. Cherche bien, il y a des cachettes partout.'];
+const ENQ_FILE_A = ['💨 Il t’a filé entre les jambes !', '💨 Hop ! Il s’est sauvé un peu plus loin.', '💨 Raté ! Il court plus vite que toi.'];
+const ENQ_FILE_O = ['🐦 Une pie l’a chipé sous ton nez !', '🌬️ Un coup de vent l’emporte plus loin !', '🐦 La pie le reprend et s’envole…'];
+const ENQ_MERCI = ['Merci ! Je savais que je pouvais compter sur toi.', 'Tu es un vrai détective !', 'Te voilà ! Tu es formidable, vraiment.', 'Oh, merci ! Je te dois une fière chandelle.'];
+
+const enqPick = (a) => a[Math.floor(Math.random() * a.length)];
+const enqCap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const enqMien = (s) => s.replace(/^son /, 'mon ').replace(/^sa /, 'ma ').replace(/^ses /, 'mes ');
+const enqNom = (id) => NPC[id].who.split(',')[0];
+const enqDe = (id) => (/^[AEIOUYÉÈHaeiouyéèh]/.test(enqNom(id)) ? 'd’' : 'de ') + enqNom(id);
+const enqAnim = (M) => ENQ_ANIM.indexOf(M.obj[0]) >= 0;
+const enqOpenQ = () => QUARTIERS.filter((Q) => NPC[Q.id] && qUnlocked(Q) && qOpen(Q));
+const enqInOpen = (x, z) => QUARTIERS.some((Q) => qOpen(Q) && inQ(Q, x, z));
+/* un autre habitant visible, pour le témoin et le troc */
+function enqAutre(id) { const L = Object.keys(NPC).filter((k) => k !== id && NPCG[k] && NPCG[k].visible && !NPCG[k].userData.absent && qUnlocked(qById(k))); return L.length ? enqPick(L) : null; }
+/* un coin libre près d'un point, dans un quartier ouvert, loin des autres cachettes */
+function enqNear(x0, z0, r0, r1, loin) { for (let k = 0; k < 120; k++) { const r = r0 + Math.random() * (r1 - r0), a = Math.random() * Math.PI * 2, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r;
+  if (x < BX0 + 2 || x > BX1 - 2 || z < BZ0 + 2 || z > BZ1 - 2 || (x > RIVER.x0 - 2 && x < RIVER.x1 + 2) || Math.abs(z) < 3 || blocked(x, z, 0.6) || roadAt(x, z) || Math.hypot(x - HILL.x, z - HILL.z) < HILL.r1 - 4 || !enqInOpen(x, z)) continue;
+  if ((loin || []).some((s) => Math.hypot(s.x - x, s.z - z) < 3.5)) continue; return { x, z }; } return null; }
+function enqLmPos(k) { try { const M = MOV[k]; if (M && M.placed !== false && isFinite(M.x)) return [M.x, M.z]; const s = STN[k]; if (s) return [s[0], s[1]]; } catch (e) {} return null; }
+/* les repères qu'on peut proposer : bâtis, et avec un coin libre autour */
+function enqLms() { const out = []; ENQ_LM.forEach((L, i) => { const p = enqLmPos(L[0]); if (!p) return; const s = enqNear(p[0], p[1], 2.5, 8); if (s) out.push({ i, s }); }); return out; }
+function enqSpotQ(Q, loin) { for (let k = 0; k < 6; k++) { const p = findSpot(Q); if (!(loin || []).some((s) => Math.hypot(s.x - p[0], s.z - p[1]) < 3.5)) return { x: p[0], z: p[1] }; } const p = findSpot(Q); return { x: p[0], z: p[1] }; }
+
+/* ---------------- choisir et lancer une enquête ---------------- */
+function enqTypes(id, M) { const m = misS()[id], H = m.enqH || [], chap = M.chap !== undefined, other = !!enqAutre(id), lms = enqLms().length;
+  if (!(S.enqN > 0) && !(S.misDone > 0)) return ['fugueur']; /* la toute première : simple et drôle */
+  let L = ['fugueur', 'temoin', 'devinette'].concat(chap ? [] : ['morceaux', 'troc']);
+  L = L.filter((t) => (t !== 'temoin' && t !== 'troc') || other).filter((t) => t !== 'devinette' || lms >= 3).filter((t) => t !== 'temoin' || lms >= 1);
+  const frais = L.filter((t) => H.indexOf(t) < 0); return frais.length ? frais : L; }
+function enqStart(id, M, ty0) { const m = misS()[id], Q = qById(id), ty = ty0 || enqPick(enqTypes(id, M)), E = { ty, st: 'f', sp: [] }; m.spot = null;
+  const obj = enqMien(M.obj[1]), intro = M.chap !== undefined ? M.say + ' ' : (m.k === 0 ? NPC[id].hi + ' ' : '');
+  let say = '';
+  if (ty === 'fugueur') { E.j = !(S.enqN > 0) && !(S.misDone > 0) ? 1 : 2 + (Math.random() < 0.4 ? 1 : 0); E.sp = [enqSpotQ(Q)];
+    say = M.chap !== undefined ? (enqAnim(M) ? 'Attention, ça court vite !' : 'Attention : une pie rôde dans le coin, et elle adore ce qui brille.') : enqAnim(M) ? enqCap(obj) + ' s’est sauvé ! Il est quelque part dans le quartier. Attention, ça court vite !' : 'J’ai posé ' + obj + ' une minute, et pfft ! Une pie rôde dans le coin, et elle adore ce qui brille. Va voir… mais elle est maligne !'; }
+  else if (ty === 'temoin') { E.w = enqAutre(id); E.st = 'w'; const L = enqLms(); E.lm = L.length ? enqPick(L).i : 0;
+    say = (M.chap !== undefined ? '' : 'J’ai perdu ' + obj + ' ! ') + 'Je n’ai rien vu, mais ' + enqNom(E.w) + ' passe ses journées à regarder par la fenêtre. Va lui demander.'; }
+  else if (ty === 'troc') { E.w = enqAutre(id); E.st = 'w'; const r = Math.random();
+    E.tr = r < 0.3 && S.eggs >= 3 ? ['eggs', 3, 'trois œufs frais', '🥚'] : r < 0.55 && S.wool >= 2 ? ['wool', 2, 'deux pelotes de laine', '🧶'] : ['pain', 3 + Q.tier, (3 + Q.tier) + ' baguettes', '🥖'];
+    say = 'J’ai perdu ' + obj + ', et c’est ' + enqNom(E.w) + ' qui l’a trouvé ! Mais attention : ' + enqNom(E.w) + ' ne rend jamais rien sans rien. Va lui parler.'; }
+  else if (ty === 'devinette') { const L = enqLms().sort(() => Math.random() - 0.5).slice(0, 3); E.ch = L.map((o) => o.i); E.lm = L[0].i; E.sp = [L[0].s]; E.st = 'q'; E.ch.sort(() => Math.random() - 0.5);
+    say = (M.chap !== undefined ? '' : 'J’ai rangé ' + obj + ' quelque part, et impossible de me rappeler où. ') + 'Je me souviens juste d’une chose : « ' + ENQ_LM[E.lm][3] + ' » Tu devines où c’est ?'; }
+  else { const Qs = [Q].concat(enqOpenQ().filter((q) => q !== Q).sort(() => Math.random() - 0.5)).slice(0, 3); while (Qs.length < 3) Qs.push(Q);
+    Qs.forEach((q) => E.sp.push(enqSpotQ(q, E.sp))); const Sx = ENQ_SEC[id] || ENQ_SEC.bourg, got = S.enqSec || {}; E.sec = Sx.findIndex((_, k) => !got[id + k]); if (E.sec < 0) E.sec = Math.floor(Math.random() * Sx.length);
+    say = 'À la place de ' + obj + ', j’ai trouvé ce mot : « Trois morceaux, trois cachettes, et un secret au bout. » Quelqu’un s’amuse avec moi ! Tu m’aides à les trouver ?'; }
+  E.sp.forEach((s) => { s.on = 1; }); if (ty === 'temoin') E.sp = [];
+  m.enq = E; m.seen = true; dirty = true;
+  talk({ who: NPC[id].who, av: NPC[id].av, c: NPC[id].c, say: (intro + say).trim() });
+  toast(ENQ_TY[ty] + ' · ' + enqNom(id), enqTxt(id));
+  if (ty === 'devinette') setTimeout(() => enqRiddle(id), 1600);
+  else setTimeout(() => enqLook(id), 900); }
+/* ce qu'il reste à faire, en une ligne */
+function enqTxt(id) { const m = misS()[id] || {}, E = m.enq, M = missionOf(id); if (!E || !M) return 'Va voir ' + (NPC[id] ? enqNom(id) : '') + ' pour savoir ce qui se passe.';
+  const left = E.sp.filter((s) => s.on).length;
+  if (E.st === 'r') return 'Dernière étape : rapporte ' + M.obj[1] + ' à ' + enqNom(id) + '.';
+  if (E.ty === 'temoin') return E.st === 'w' ? 'Étape 1/3 : interroge ' + enqNom(E.w) + ', le témoin.' : 'Étape 2/3 : fouille près ' + ENQ_LM[E.lm][2] + ' (' + left + ' cachette' + (left > 1 ? 's' : '') + ').';
+  if (E.ty === 'fugueur') return 'Attrape ' + M.obj[1] + ' : ' + (enqAnim(M) ? 'il file vite !' : 'la pie le garde !');
+  if (E.ty === 'morceaux') return 'Morceaux trouvés : ' + (3 - left) + '/3.';
+  if (E.ty === 'devinette') return E.st === 'q' ? 'Étape 1/3 : résous la devinette.' : 'Étape 2/3 : va le chercher près ' + ENQ_LM[E.lm][2] + '.';
+  if (E.ty === 'troc') return E.ask ? 'Étape 1/2 : ' + enqNom(E.w) + ' veut ' + E.tr[2] + ' en échange.' : 'Étape 1/2 : va voir ' + enqNom(E.w) + '.';
+  return ''; }
+/* montrer la prochaine étape à l'écran */
+function enqTarget(id) { const E = (misS()[id] || {}).enq; if (!E) { const g = NPCG[id]; return g ? [g.position.x, g.position.z, 1.2, () => npcTap(id)] : null; }
+  if (E.st === 'r') { const g = NPCG[id]; return [g.position.x, g.position.z, 1.2, () => npcTap(id)]; }
+  if (E.st === 'w') { const g = NPCG[E.w]; return g ? [g.position.x, g.position.z, 1.2, () => enqMeet(id)] : null; }
+  if (E.st === 'q') return null;
+  let b = null; E.sp.forEach((s) => { if (s.on && (!b || Math.hypot(s.x - player.position.x, s.z - player.position.z) < Math.hypot(b.x - player.position.x, b.z - player.position.z))) b = s; }); return b ? [b.x, b.z, 0.6, null] : null; }
+function enqLook(id) { const T = enqTarget(id); if (T) try { camGlide(T[0], T[1], true); } catch (e) {} }
+function enqGo(id) { const E = (misS()[id] || {}).enq; if (E && E.st === 'q') return enqRiddle(id); const T = enqTarget(id); if (!T) return; camTo(T[0], T[1]); goTo(T[0], T[1], T[2], T[3]); }
+
+/* ---------------- les étapes ---------------- */
+function enqTap(id, M) { const m = misS()[id], E = m.enq, N = NPC[id];
+  if (!E) return enqStart(id, M);
+  if (E.st === 'r') { let say = enqPick(ENQ_MERCI);
+    if (E.ty === 'morceaux') { const sec = (ENQ_SEC[id] || ENQ_SEC.bourg)[E.sec], A = S.enqSec || (S.enqSec = {}); A[id + E.sec] = 1; const H = S.clues || (S.clues = []), c = '🗝️ ' + enqNom(id) + ' : « ' + sec + ' »'; if (H.indexOf(c) < 0) H.push(c);
+      say = 'Fais voir les trois morceaux… « ' + sec + ' » Ça alors ! Et ' + M.obj[1] + ' était caché avec le dernier morceau. Je note le secret dans le carnet du village.'; }
+    talk({ who: N.who, av: N.av, c: N.c, say }); return missionDone(id, M); }
+  if (E.st === 'q') return enqRiddle(id);
+  talk({ who: N.who, av: N.av, c: N.c, say: enqPick(['Alors, ça avance ?', 'Tu as du nouveau ?', 'Je compte sur toi !']) + ' ' + enqTxt(id) }); enqLook(id); }
+/* le témoin, ou l'habitant du troc */
+function enqMeet(id) { const m = misS()[id], E = m && m.enq, M = missionOf(id); if (!E || E.st !== 'w' || !M) return; const W = NPC[E.w]; E.t = now(); dirty = true;
+  if (E.ty === 'temoin') { const L = ENQ_LM[E.lm], p = enqLmPos(L[0]) || [player.position.x, player.position.z];
+    for (let k = 0; k < 3; k++) { const s = enqNear(p[0], p[1], 2.5, 8, E.sp); if (s) { s.on = 1; E.sp.push(s); } }
+    if (!E.sp.length) { const s = enqSpotQ(qById(id)); s.on = 1; E.sp.push(s); }
+    E.ok = Math.floor(Math.random() * E.sp.length); E.st = 'f';
+    talk({ who: W.who, av: W.av, c: W.c, say: enqPick(ENQ_VU).replace('{o}', enqNom(id)).replace('{d}', L[2]).replace('{l}', L[1]) });
+    SFX.pick ? SFX.pick(2) : null; setTimeout(() => enqLook(id), 900); return; }
+  const T = E.tr, have = T[0] === 'eggs' ? S.eggs : T[0] === 'wool' ? S.wool : S.pain;
+  if (have >= T[1]) { if (T[0] === 'eggs') S.eggs -= T[1]; else if (T[0] === 'wool') S.wool -= T[1]; else S.pain -= T[1];
+    E.st = 'r'; talk({ who: W.who, av: W.av, c: W.c, say: (E.ask ? 'Ah, tu les as ! ' : 'Je te le rends contre ' + T[2] + '… Tu les as ? ') + 'Marché conclu ! Tiens, rapporte-le à ' + enqNom(id) + '.' });
+    floatAt(player, '-' + T[1] + ' ' + T[3] + '  +' + M.obj[0]); try { SFX.done(); } catch (e) {} buzz(20); return; }
+  E.ask = true; talk({ who: W.who, av: W.av, c: W.c, say: 'Oui, c’est moi qui l’ai ! Mais rien n’est gratuit, mon petit : je te le rends contre ' + T[2] + '. Reviens quand tu les as.' }); }
+/* la devinette : trois endroits, un seul est le bon */
+function enqRiddle(id) { const m = misS()[id], E = m && m.enq, N = NPC[id]; if (!E || E.st !== 'q') return;
+  const opts = E.ch.map((i) => ({ t: '📍 ' + enqCap(ENQ_LM[i][1]), s: E.no && E.no.indexOf(i) >= 0 ? 'Ce n’était pas là.' : 'C’est là ?', btn: 'Là !', ok: !(E.no && E.no.indexOf(i) >= 0), run: () => {
+    if (i === E.lm) { closeSheet(); E.st = 'f'; dirty = true; talk({ who: N.who, av: N.av, c: N.c, say: 'Mais oui ! ' + enqCap(ENQ_LM[i][1]) + ', bien sûr ! Va vite voir.' }); try { SFX.done(); } catch (e) {} setTimeout(() => enqLook(id), 700); return; }
+    (E.no || (E.no = [])).push(i); dirty = true; try { SFX.no(); } catch (e) {} talk({ who: N.who, av: N.av, c: N.c, say: enqPick(['Non… je ne crois pas. Ça ne me dit rien.', 'Hmm, non. Je n’y vais jamais, là-bas !', 'Pas là, j’en suis sûr. Réfléchis encore !']) }); enqRiddle(id); } }));
+  openSheet('🤔 La devinette ' + enqDe(id), '« ' + ENQ_LM[E.lm][3] + ' »', opts.concat([{ t: 'Plus tard', s: 'La devinette t’attendra dans 📜 Missions.', btn: 'Fermer', ok: true, run: closeSheet }])); }
+/* une cachette fouillée */
+function enqHit(id, i) { const m = misS()[id], E = m && m.enq, M = missionOf(id); if (!E || !M || M.kind !== 'enq' || E.st !== 'f') return; const s = E.sp[i]; if (!s || !s.on) return; dirty = true;
+  if (E.ty === 'fugueur') { if (E.j > 0) { E.j--; const n = enqNear(s.x, s.z, 6, 13, []) || enqSpotQ(qById(id), [s]); s.x = n.x; s.z = n.z; floatAt(player, '💨');
+      toast(enqPick(enqAnim(M) ? ENQ_FILE_A : ENQ_FILE_O), E.j ? 'Regarde où il s’est posé, et réessaie.' : 'Encore un effort, il fatigue !'); try { SFX.pick(1); } catch (e) {} buzz(15); setTimeout(() => enqLook(id), 300); return; }
+    return enqFound(id, M); }
+  if (E.ty === 'morceaux') { s.on = 0; const sec = (ENQ_SEC[id] || ENQ_SEC.bourg)[E.sec].split(' '), n = 3 - E.sp.filter((o) => o.on).length, a = Math.round(sec.length * (n - 1) / 3), b = Math.round(sec.length * n / 3);
+    floatAt(player, '📜 ' + n + '/3'); try { SFX.pick(2); } catch (e) {} buzz(15);
+    if (n < 3) return toast('📜 Morceau ' + n + '/3', '« … ' + sec.slice(a, b).join(' ') + ' … »');
+    E.st = 'r'; toast('🗝️ Les trois morceaux !', 'Le mot est complet. Va le lire à ' + enqNom(id) + '.'); return; }
+  if (E.ty === 'temoin' && i !== E.ok) { s.on = 0; const g = E.sp[E.ok], hot = g && Math.hypot(g.x - s.x, g.z - s.z) < 6;
+    floatAt(player, '❌'); try { SFX.no(); } catch (e) {} return toast(enqPick(ENQ_FAUX), hot ? '🔥 Tu chauffes !' : '🥶 Tu refroidis…'); }
+  enqFound(id, M); }
+function enqFound(id, M) { const E = misS()[id].enq; E.sp.forEach((s) => { s.on = 0; }); E.st = 'r'; dirty = true; floatAt(player, M.obj[0] + ' !'); try { SFX.done(); } catch (e) {} buzz(30);
+  try { burst(player.position.x, 1.6, player.position.z, ['#E3A73C', '#F3CF7A', '#FFFDF8'], 12, 4); } catch (e) {}
+  toast('🎉 Trouvé : ' + M.obj[1] + ' !', 'Rapporte-le à ' + enqNom(id) + '.'); }
+
+/* ---------------- branchements dans les missions (3db-missions.js) ---------------- */
+const missionOfE = missionOf; missionOf = function (id) { const M = missionOfE(id); if (M && M.kind === 'find') M.kind = 'enq'; return M; };
+const missionDoneE = missionDone; missionDone = function (id, M) { const m = misS()[id]; if (M && M.kind === 'enq' && m) { const E = m.enq; if (E) { m.enqH = [E.ty].concat(m.enqH || []).slice(0, 2); S.enqN = (S.enqN || 0) + 1; } delete m.enq; } return missionDoneE(id, M); };
+function enqReady(id) { const m = misS()[id]; if (!m || !m.seen || !m.enq) return 1; return m.enq.st === 'r' ? 1 : 0; }
+/* toucher un habitant : d'abord s'il est le témoin (ou le troqueur) d'une enquête en cours, puis sa propre enquête */
+function enqNpc(id) { for (const o of Object.keys(NPC)) { const E = (misS()[o] || {}).enq; if (E && E.st === 'w' && E.w === id && missionOf(o)) { enqMeet(o); return true; } }
+  const M = missionOf(id); if (M && M.kind === 'enq') { enqTap(id, M); return true; } return false; }
+function enqRow(id, Q, N, M) { const m = misS()[id] || {}, E = m.enq, ready = enqReady(id);
+  return { t: (E ? ENQ_TY[E.ty].split(' ')[0] + ' ' : '🔎 ') + M.t, s: N.who.split(',')[0] + ' · ' + qName(Q) + ' · ' + enqTxt(id) + ' · +' + fmt(M.coins) + ' ' + C, btn: ready ? (E ? 'Rendre' : 'Parler') : E && E.st === 'q' ? 'Deviner' : 'Y aller', ok: true,
+    run: () => { closeSheet(); if (ready) { if (!E) { const g = NPCG[id]; camTo(g.position.x, g.position.z); } return npcTap(id); } enqGo(id); } }; }
+
+/* ---------------- les anneaux à l'écran ---------------- */
+const ENQM = [];
+function enqMk() { const f = new THREE.Group(); f.userData.dyn = true; const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 24), new THREE.MeshBasicMaterial({ color: '#F3CF7A', transparent: true, opacity: 0.85, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; f.add(ring); f.visible = false; scene.add(f); const o = { f, l: label(f, 1.2), act: null }; o.l.act = () => { if (o.act) o.act(); }; ENQM.push(o); return o; }
+let enqT = 0;
+function tickEnq(dt, t) { ENQM.forEach((o) => { if (o.f.visible) o.f.children[0].scale.setScalar(1 + 0.12 * Math.sin(t * 5)); });
+  if ((enqT += dt) < 0.25) return; enqT = 0; let n = 0;
+  const use = (x, z, ic, act) => { const o = ENQM[n] || enqMk(); n++; o.f.visible = true; o.f.position.set(x, groundY(x, z), z); setLabel(o.l, ic, 'ready'); o.act = act; };
+  if (S.started && S.city && !VISIT.on) { const px = player.position.x, pz = player.position.z;
+    Object.keys(NPC).forEach((id) => { const m = misS()[id], E = m && m.enq; if (!E) return; const M = missionOf(id); if (!M || M.kind !== 'enq') return;
+      if (E.st === 'w') { const g = NPCG[E.w]; if (!g || !g.visible) return; use(g.position.x, g.position.z, E.ty === 'troc' ? '🤝' : '🔎', () => enqGo(id));
+        if (Math.hypot(px - g.position.x, pz - g.position.z) < 1.6 && now() - (E.t || 0) > 25000) enqMeet(id); return; }
+      if (E.st !== 'f') return;
+      E.sp.forEach((s, i) => { if (!s.on) return; use(s.x, s.z, E.ty === 'morceaux' ? '📜' : E.ty === 'temoin' ? '❔' : M.obj[0], () => { camTo(s.x, s.z); goTo(s.x, s.z, 0.6, null); });
+        if (!P.work && Math.hypot(px - s.x, pz - s.z) < 1.3) startWork('garden', () => enqHit(id, i), [s.x, s.z]); }); }); }
+  for (let k = n; k < ENQM.length; k++) if (ENQM[k].f.visible) { ENQM[k].f.visible = false; setLabel(ENQM[k].l, '', ''); ENQM[k].act = null; } }
+
+if (location.hash === '#debug') window.__enq = { ENQ_LM, ENQ_SEC, enqStart, enqTypes, enqHit, enqMeet, enqRiddle, enqTxt, enqLms };
 
 /* ---------------- the loop ---------------- */
 const clockT = new THREE.Clock(); let lastCoins = -1, guideEl = null, hudT = 1, saveT = 0, loadT = 0, zoneId = '', zoneT = 0;
@@ -11695,7 +11950,7 @@ function step() {
   else if (level() < 3) setLabel(L.chateau, '🔒 Château · niveau 3', 'lock');
   else if (S.cst < 5) setLabel(L.chateau, '🏰 Bâtir · étape ' + (S.cst + 1) + '/5 · ' + CCOST[S.cst] + ' ' + C, S.coins >= CCOST[S.cst] ? 'ready' : '');
   else setLabel(L.chateau, '🏰 Le château', '');
-  tickTourists(dt); tickGarden(t, n); tickOrders(n); tickFarm(t, n, dt); tickCity(n, dt); eco3Tick(dt); tickAmb(dt, t); tickFaune(dt, t, n); tickDucks(dt, t); tickLand(dt); try { tickDV(dt); tickReserve(dt); } catch (e) {} try { tickDecouvertes(dt); } catch (e) { if (!tickDecouvertes.err) { tickDecouvertes.err = 1; console.warn('decouvertes', e); } } try { tickAide(dt); } catch (e) { if (!tickAide.err) { tickAide.err = 1; console.warn('aide', e); } } tickFete(dt, n); tickNpc(dt, t); tickDog(n); tickResidents(dt, t, n);
+  tickTourists(dt); tickGarden(t, n); tickOrders(n); tickFarm(t, n, dt); tickCity(n, dt); eco3Tick(dt); tickAmb(dt, t); tickFaune(dt, t, n); tickDucks(dt, t); tickLand(dt); try { tickDV(dt); tickReserve(dt); } catch (e) {} try { tickTroph(dt); tickEnq(dt, t); } catch (e) { if (!tickEnq.err) { tickEnq.err = 1; console.warn('trophees/enquetes', e); } } try { tickDecouvertes(dt); } catch (e) { if (!tickDecouvertes.err) { tickDecouvertes.err = 1; console.warn('decouvertes', e); } } try { tickAide(dt); } catch (e) { if (!tickAide.err) { tickAide.err = 1; console.warn('aide', e); } } tickFete(dt, n); tickNpc(dt, t); tickDog(n); tickResidents(dt, t, n);
   for (let i = 0; i < loaves.length; i++) loaves[i].visible = i < S.pain; emptySign.visible = S.pain <= 0;
   if (standPop > 0) { standPop = Math.max(0, standPop - dt * 3); const b = Math.sin(standPop * Math.PI); stand.scale.set(1.22 * (1 + 0.12 * b), 1.22 * (1 + 0.2 * b), 1.22 * (1 + 0.12 * b)); }
   setLabel(L.church, MOV.church.placed ? '⛪ L\'église' : '🔒 Église · à bâtir', MOV.church.placed ? '' : 'lock'); setLabel(L.bistrot, !MOV.bistrot.placed ? '🔒 Bistrot · à bâtir' : (S.bitill || 0) >= 1 ? '🪙 +' + Math.floor(S.bitill) + ' · bistrot' : '☕ Le bistrot', !MOV.bistrot.placed ? 'lock' : (S.bitill || 0) >= 1 ? 'coin' : '');
