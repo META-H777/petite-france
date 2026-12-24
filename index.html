@@ -6764,7 +6764,7 @@ $('b-menu').addEventListener('click', () => { if (!barOk()) return; tileSheet('�
   { ic: '📮', t: 'Carte postale', sm: 'de ton village', run: postcardSheet },
   { ic: '📘', t: 'Guide', run: () => guideOpen(0) },
   { ic: '🧩', t: 'Tout s’imbrique', sm: 'moral, propreté, beauté', run: causesSheet },
-  { ic: SND.mute ? '🔇' : '🎵', t: 'Son', sm: SND.mute ? 'coupé' : '', run: sonSheet },
+  { ic: sndMuet() ? '🔇' : '🎵', t: 'Son', sm: !sndMuet() ? '' : (SND.mute || !(SND.vol > 0.02)) && (SND.fx === false || !(SND.fxv > 0.02)) ? 'coupé' : SND.mute || !(SND.vol > 0.02) ? 'musique coupée' : 'bruitages coupés', run: sonSheet },
   { ic: '🔠', t: 'Taille du texte', sm: TXTS[TXT.k][0].toLowerCase(), run: texteSheet },
   { ic: '📱', t: 'Écran', sm: ecrLbl(), run: ecranSheet },
   { ic: '💾', t: 'Sauvegarde', run: saveSheet },
@@ -10478,8 +10478,11 @@ function causesSheet() { const pre = document.createElement('div'); pre.classNam
 const FXF = { piece: 0.35, pose: 0.12, tap: 0.06, juste: 0.2, quete: 1.2, niveau: 2, chantier: 6, cloche: 1.5 }; // délai mini entre deux fois (s)
 const FXP = { tap: 0, pose: 1, juste: 2, piece: 2, chantier: 3, quete: 4, cloche: 5, niveau: 6 }; // le plus important passe
 const FXB = {}, FXT = {}, FXD = { k: '', t: -9 }; let fxBus = null, fxAsked = false, fxTait = false;
+/* 24/12/2026 (Romain : « j'ai toujours pas le son ») : dans l'app iPhone, un fichier son arrive sans code de réussite (code 0, « ok » faux), alors que le fichier est bien là.
+   Le build 27 le jetait : l'app était muette, le site non. Tout fichier son passe donc par ici (essai : tests/app-son.swift, la vraie vue web d'Apple). */
+function sonLit(u) { return fetch(u).then((r) => (r.ok || r.status === 0 ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => (b.byteLength > 0 ? b : Promise.reject('vide'))); }
 function fxLoad() { if (fxAsked || !AC) return; fxAsked = true;
-  Object.keys(FXF).forEach((k) => fetch('./sons/' + k + '.mp3?v=2').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((ab) => new Promise((res, rej) => AC.decodeAudioData(ab, res, rej))).then((b) => { FXB[k] = b; }).catch(() => {})); }
+  Object.keys(FXF).forEach((k) => sonLit('./sons/' + k + '.mp3?v=2').then((ab) => new Promise((res, rej) => AC.decodeAudioData(ab, res, rej))).then((b) => { FXB[k] = b; }).catch(() => {})); }
 function fxVol() { if (fxBus) fxBus.gain.value = (SND.fx === false ? 0 : 1) * SND.fxv; }
 /* ce que le village fait tout seul se fait sans bruit */
 function fxSeul(f) { const a = fxTait; fxTait = true; try { return f(); } finally { fxTait = a; } }
@@ -11273,9 +11276,11 @@ function svLisse(P, r, Z, o) { const cst = (x, z) => svCout(x, z, r, Z, o), out 
   while (a < P.length - 1) { let b = a + 1; for (let m = Math.min(P.length - 1, a + 30); m > a + 1; m--) { const A = P[a], B = P[m], L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.ceil(L / 0.5); let mx = 0, ok = true; for (let q = a; q <= m; q += 2) mx = Math.max(mx, cst(P[q][0], P[q][1])); for (let k = 1; k < n && ok; k++) { const c = cst(A[0] + (B[0] - A[0]) * k / n, A[1] + (B[1] - A[1]) * k / n); if (!c || c > mx + 0.01) ok = false; } if (ok) { b = m; break; } } out.push(P[b]); a = b; }
   const R = []; for (let i = 0; i + 1 < out.length; i++) { const A = out[i], B = out[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.round(L / 0.5)); for (let k = 0; k < n; k++) R.push([A[0] + (B[0] - A[0]) * k / n, A[1] + (B[1] - A[1]) * k / n, (B[0] - A[0]) / (L || 1), (B[1] - A[1]) / (L || 1)]); } const E = out[out.length - 1]; R.push([E[0], E[1], 0, 0]);
   /* on roule à droite : sur la grand-route dans sa file, dans une rue un peu à droite du milieu */
-  let Q = R.map((p, i) => { if (i < 3 || i > R.length - 2) return [p[0], p[1]]; const [x, z, tx, tz] = p, alongX = Math.abs(tx) > 0.9, alongZ = Math.abs(tz) > 0.9; if (!alongX && !alongZ) return [x, z];
+  const La = []; let Q = R.map((p, i) => { if (i < 3 || i > R.length - 2) return [p[0], p[1]]; const [x, z, tx, tz] = p, alongX = Math.abs(tx) > 0.9, alongZ = Math.abs(tz) > 0.9; if (!alongX && !alongZ) return [x, z];
     if (alongX && Math.abs(z) < 1.75) { const n = [x, tx > 0 ? 1.0 : -1.0]; return cst(n[0], n[1]) ? n : [x, z]; }
-    if (Math.abs(z) >= 2.4 && vHas(tileOf(x), tileOf(z)) && vCarriage(x, z)) { /* 21/12/2026 : comme les voitures (3at-circulation.js) : au milieu d'une Rue, dans la file de droite d'une Route à deux voies */ const tr = voieTravers(x, z, alongX); if (!tr) return [x, z]; const lat = voieDe(tr, alongX, alongX ? (tx > 0 ? 1 : -1) : (tz > 0 ? 1 : -1)), n = alongX ? [x, lat] : [lat, z]; return Math.abs(alongX ? lat - z : lat - x) < 2.6 && cst(n[0], n[1]) ? n : [x, z]; } return [x, z]; });
+    if (Math.abs(z) >= 2.4 && vHas(tileOf(x), tileOf(z)) && vCarriage(x, z)) { /* 21/12/2026 : comme les voitures (3at-circulation.js) : au milieu d'une Rue, dans la file de droite d'une Route à deux voies */ let tr = null; for (const d of [0, 1.2, -1.2]) { tr = alongX ? voieTravers(x, z + d, true) : voieTravers(x + d, z, false); if (tr) break; } /* du bord d'une route large, l'autre bord est trop loin pour être vu : on regarde aussi un peu à côté (24/12/2026) */ if (!tr) return [x, z]; const lat = voieDe(tr, alongX, alongX ? (tx > 0 ? 1 : -1) : (tz > 0 ? 1 : -1)), n = alongX ? [x, lat] : [lat, z], bon = Math.abs(alongX ? lat - z : lat - x) < 3.4 && cst(n[0], n[1]); if (bon) La[i] = [alongX ? 1 : 0, lat]; return bon ? n : [x, z]; } return [x, z]; });
+  /* 24/12/2026 : au carrefour, tout droit : il garde sa file d'un côté à l'autre (il revenait à l'autre bord de la rue le temps du croisement) */
+  for (let i = 1; i < Q.length; i++) { if (La[i] || !La[i - 1]) continue; let j = i; while (j < Q.length && !La[j]) j++; const a = La[i - 1], b = La[j]; if (b && j - i < 18 && a[0] === b[0] && Math.abs(a[1] - b[1]) < 1.2) { let ok = true; const N = []; for (let k = i; k < j && ok; k++) { const l = a[1] + (b[1] - a[1]) * (k - i + 1) / (j - i + 1), n = a[0] ? [R[k][0], l] : [l, R[k][1]]; if (!cst(n[0], n[1])) ok = false; N.push(n); } if (ok) for (let k = i; k < j; k++) Q[k] = N[k - i]; } i = j; }
   for (let pass = 0; pass < 5; pass++) Q = Q.map((p, i) => (i < 1 || i > Q.length - 2 ? p : [(Q[i - 1][0] + 2 * p[0] + Q[i + 1][0]) / 4, (Q[i - 1][1] + 2 * p[1] + Q[i + 1][1]) / 4])).map((p, i) => (i < 1 || i > Q.length - 2 || !blocked(p[0], p[1], r * 0.85) ? p : Q[i]));
   return Q; }
 
@@ -11283,13 +11288,13 @@ function svLisse(P, r, Z, o) { const cst = (x, z) => svCout(x, z, r, Z, o), out 
 function svVeh(g, o) { const v = Object.assign({ g, pts: null, P: [], s: 0, L: 0, v: 0, hl: 0.9, hw: 0.4, sp: 7, roues: [], on: false, done: null, fg: { position: new THREE.Vector3() } }, o); g.rotation.order = 'YXZ'; SV.veh.push(v); return v; }
 /* 21/12/2026 : o.poli : un véhicule arrêté (la benne à un bac) ne repart pas nez à nez vers quelqu'un qui arrive : il attend que sa voie soit libre, 20 s au plus */
 function svLibre(v, P) { if (!v.sec && !v.moto && (SEC.st === 'porte' || (SEC.st === 'route' && SEC.v && SEC.v.on))) return false; /* 23/12/2026 : la sirène sonne : la benne et la camionnette attendent que le camion soit passé (vingt secondes au plus) */ const T = trafPose(v, P, { pri: v.sec ? 3 : v.moto ? 0 : 2, essai: true }); if (!T) return false; trafFin(v); TRAF.stat.rails--; return true; }
-function svRoute(v, P, done, o) { if (o && o.poli && !v.seul) { const n = v.diff && v.diff.P === P ? v.diff.n + 1 : 0; let ok = true; if (n < 50) { try { ok = svLibre(v, P); } catch (e) { ok = true; } } if (!ok) { v.diff = { P, done, o, n, t: 0 }; return; } } v.diff = null;
+function svRoute(v, P, done, o) { if (o && o.poli && !v.seul) { const n = v.diff && v.diff.P === P ? v.diff.n + 1 : 0; let ok = true; /* 24/12/2026 : sauf si le camion attend derrière lui : par politesse, chacun attendait l'autre */ if (n < 50 && !TRAF.V.some((T) => T.sv && T.par === v && T.wait > 1.5)) { try { ok = svLibre(v, P); } catch (e) { ok = true; } } if (!ok) { v.diff = { P, done, o, n, t: 0 }; return; } } v.diff = null; if (!(o && o.cote)) v.cote = null;
   const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); v.P = P; v.Ls = L; v.L = L[L.length - 1]; v.s = 0; v.k = 0; v.done = done; v.on = true; v.lent = (o && o.lent) || 0; v.bl = 0; v.hist = []; v.rec = !!(o && o.recule); v.h0 = v.g.rotation.y;
   /* 21/12/2026 : le trajet devient un rail du régulateur (3at-circulation.js) : pompiers en intervention d'abord, puis la benne et la camionnette, puis le vélo */
   try { if (v.seul) trafFin(v); else { const T = trafPose(v, P, { pri: v.sec ? 3 : v.moto ? 0 : 2 }); if (T) T.sv = true; } } catch (e) { if (!svRoute.err) { svRoute.err = 1; console.warn('rail', e); } } }
 function svAt(v, s, out) { const P = v.P, L = v.Ls; if (s <= 0) { out[0] = P[0][0]; out[1] = P[0][1]; return out; } if (s >= v.L) { out[0] = P[P.length - 1][0]; out[1] = P[P.length - 1][1]; return out; } let k = Math.min(v.k || 0, L.length - 2); while (k > 0 && L[k] > s) k--; while (k < L.length - 2 && L[k + 1] < s) k++; v.k = k; const u = (s - L[k]) / ((L[k + 1] - L[k]) || 1); out[0] = P[k][0] + (P[k + 1][0] - P[k][0]) * u; out[1] = P[k][1] + (P[k + 1][1] - P[k][1]) * u; return out; }
 const svA = [0, 0], svB = [0, 0], svC = [0, 0];
-function svRoule(v, dt) { if (v.diff && dt > 0) { const d = v.diff; d.t += dt; if (d.t > 0.4) { d.t = 0; d.P[0] = [v.g.position.x, v.g.position.z]; svRoute(v, d.P, d.done, d.o); } if (v.diff) return; } /* il attend que sa voie se libère */
+function svRoule(v, dt) { if (v.cote && v.cote.ph === 'la') { if (dt > 0) coAttend(v, dt); return; } if (v.cote && !v.on) v.cote = null; if (v.diff && dt > 0) { const d = v.diff; d.t += dt; if (d.t > 0.4) { d.t = 0; d.P[0] = [v.g.position.x, v.g.position.z]; svRoute(v, d.P, d.done, d.o); } if (v.diff) return; } /* il attend que sa voie se libère */
   if (!v.on || !(dt > 0)) return; const g = v.g, e = v.hl * 0.6; let left = v.L - v.s;
   svAt(v, v.s, svA); svAt(v, Math.min(v.L, v.s + e), svB); svAt(v, Math.max(0, v.s - e), svC); let dx = svB[0] - svC[0], dz = svB[1] - svC[1];
   if (dx * dx + dz * dz > 0.02) { const want = Math.atan2(dx, dz) + (v.rec ? Math.PI : 0); let da = Math.atan2(Math.sin(want - g.rotation.y), Math.cos(want - g.rotation.y)); const mx = (0.35 + v.v / (v.hl * 1.1)) * dt; g.rotation.y += Math.max(-mx, Math.min(mx, da * Math.min(1, dt * 9))); v.da = Math.abs(da); }
@@ -11298,12 +11303,12 @@ function svRoule(v, dt) { if (v.diff && dt > 0) { const d = v.diff; d.t += dt; i
   let sp = v.sp * (1 - 0.6 * Math.min(1, vir / 0.9)) * (v.da > 0.7 ? 0.35 : 1); sp = Math.min(sp, Math.max(0.7, Math.sqrt(Math.max(0, left) * 5))); if (v.s < v.lent) sp = Math.min(sp, 2.4); if (v.finLent && left < v.finLent) sp = Math.min(sp, 2);
   const hx = Math.sin(g.rotation.y) * (v.rec ? -1 : 1), hz = Math.cos(g.rotation.y) * (v.rec ? -1 : 1); let vit = sp;
   if (!v.seul) { v.fg.position.set(g.position.x + hx * (v.hl - 0.9), g.position.y, g.position.z + hz * (v.hl - 0.9)); const was = v.v; vit = carSpeed(v, v.fg, sp, hx, hz, dt); v.vanish = 0; if (vit < 0.25) { if (sp > 0.5 && !(v.T && v.T.lim - v.s < 0.6)) v.bl += dt; /* 21/12/2026 : à l'arrêt, la patience ne retombe plus (la benne alterne prudence et essais : elle restait une minute devant un passant immobile) */ } else v.bl = Math.max(0, v.bl - dt * 2); /* retenu par le régulateur, il attend son tour : c'est le régulateur qui tranche */ if (v.bl > 5) { vit = v.v = Math.min(sp, Math.max(was, 1.6)); if (v.bl > 8) v.bl = 0; } } else v.v = vit += 0;
-  const st = Math.max(0, Math.min(left, vit * dt, v.T ? v.T.lim - v.s : 1e9)); v.s += st; if (v.T) v.T.s = v.s; svAt(v, v.s, svA); g.position.x = svA[0]; g.position.z = svA[1]; svSol(v); v.tour = (v.tour || 0) + st; v.roues.forEach((r) => { r.o.rotation.x = (v.rec ? -1 : 1) * v.tour / r.r; });
+  const st = Math.max(0, Math.min(left, vit * dt, v.T ? v.T.lim - v.s : 1e9)); v.s += st; if (v.T) v.T.s = v.s; svAt(v, v.s, svA); g.position.x = svA[0]; g.position.z = svA[1]; svSol(v); coTrace(v); v.tour = (v.tour || 0) + st; v.roues.forEach((r) => { r.o.rotation.x = (v.rec ? -1 : 1) * v.tour / r.r; });
   v.hx = hx; v.hz = hz; if (v.s >= v.L - 0.01) { v.on = false; v.v = 0; const f = v.done; v.done = null; if (f) f(); } }
 /* le véhicule épouse la pente */
 function svSol(v) { const g = v.g, e = v.hl * 0.65, s = Math.sin(g.rotation.y), c = Math.cos(g.rotation.y), ya = groundY(g.position.x + s * e, g.position.z + c * e), yb = groundY(g.position.x - s * e, g.position.z - c * e); g.position.y = (ya + yb) / 2 + (v.y0 || 0); g.rotation.x = -Math.atan2(ya - yb, 2 * e); }
 /* demi-tour : deux manœuvres sur place (marche avant, marche arrière) jusqu'au bon cap */
-function svDemi(v, cap, fin) { v.demi = { cap, fin, t: 0 }; }
+function svDemi(v, cap, fin) { v.tr = []; v.demi = { cap, fin, t: 0 }; }
 /* 21/12/2026 : le demi-tour se fait sans rail : avant chaque pas, on regarde les autres véhicules (deux rectangles qui se recouvrent, 25 cm de marge).
    Si avancer toucherait quelqu'un, on tourne seulement ; si tourner toucherait aussi, on attend la passe suivante (l'autre sens). Avant, le camion des pompiers
    repartait d'un feu en balayant la benne arrêtée à deux mètres. */
@@ -11311,7 +11316,7 @@ function svRectTouche(x1, z1, r1, hl1, hw1, x2, z2, r2, hl2, hw2) { const dx = x
   const s1 = Math.sin(r1), c1 = Math.cos(r1), s2 = Math.sin(r2), c2 = Math.cos(r2), A = [s1, c1, c1, -s1, s2, c2, c2, -s2];
   for (let i = 0; i < 8; i += 2) { const ux = A[i], uz = A[i + 1], d = Math.abs(dx * ux + dz * uz), p1 = hl1 * Math.abs(s1 * ux + c1 * uz) + hw1 * Math.abs(c1 * ux - s1 * uz), p2 = hl2 * Math.abs(s2 * ux + c2 * uz) + hw2 * Math.abs(c2 * ux - s2 * uz); if (d > p1 + p2) return false; } return true; }
 function svDemiGene(v, x, z, r) { const hl = (v.hl || 2) + 0.25, hw = (v.hw || 0.8) + 0.25, T = (c) => { const g = c.g; return g !== v.g && g.visible && g.scale.x > 0.5 && svRectTouche(x, z, r, hl, hw, g.position.x, g.position.z, g.rotation.y, c.hl || 0.975, c.hw || 0.49); };
-  try { for (const c of cars) if (T(c)) return true; for (const c of vcars) if (T(c)) return true; for (const o of SV.veh) if (o !== v && !o.moto && o.g.parent && (o.sec ? !secDedans() : (o.on || o.pose || o.demi)) && T(o)) return true; } catch (e) {} return false; }
+  try { for (const c of cars) if (T(c)) return true; for (const c of vcars) if (T(c)) return true; for (const o of SV.veh) if (o !== v && (!o.moto || o.on) && o.g.parent && (o.sec ? !secDedans() : (o.on || o.pose || o.demi || o.cote)) && T(o)) return true; } catch (e) {} return false; }
 function svDemiTick(v, dt) { const D = v.demi; if (!D) return false; D.t += dt; const g = v.g, da = Math.atan2(Math.sin(D.cap - g.rotation.y), Math.cos(D.cap - g.rotation.y)); if (Math.abs(da) < 0.25 || D.t > 9) { v.demi = null; D.fin(); return true; }
   const av = Math.sin(D.t * 2.4), w = 1.15 * Math.min(1, Math.abs(av) + 0.25), r = g.rotation.y + Math.sign(da) * Math.min(Math.abs(da), w * dt), x = g.position.x + Math.sin(r) * av * 1.5 * dt, z = g.position.z + Math.cos(r) * av * 1.5 * dt;
   if (!blocked(x, z, v.hw + 0.15) && !svDemiGene(v, x, z, r)) { g.rotation.y = r; g.position.x = x; g.position.z = z; v.tour = (v.tour || 0) + av * 1.5 * dt; }
@@ -11362,7 +11367,7 @@ function secTenue(g) { const r = g.userData.viv; if (!r || r.tenue) return; r.te
   const v = baked((b) => { [[0.7, 0.245], [0.98, 0.215]].forEach((q) => { const t = mesh(new THREE.CylinderGeometry(q[1], q[1] + 0.005, 0.06, 14, 1), '#F2D24E', 0, q[0], 0, b); t.scale.z = 1.03; }); box(0.22, 0.4, 0.16, '#E8B92E', 0, 0.68, -0.31, b); }); v.raycast = () => {}; r.m.add(v); r.m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
 
 /* le départ : appelé par impSend quand on touche « Appeler les pompiers » */
-function secGo(I) { const v = secBuild(), g = v.g; v.busy = true; v.rep = 0; SEC.I = I; SEC.t = 0; SEC.seq++; I.hp = 1; const p = casPt(CAS.x[0], -1.15); g.position.set(p[0], 0, p[1]); g.rotation.y = caserneG.rotation.y; v.y0 = 0.08; svSol(v); g.visible = true; SEC.st = 'porte'; SEC.gyro.fa.visible = true; v.seul = true; v.hold = 0;
+function secGo(I) { const v = secBuild(), g = v.g; v.busy = true; v.rep = 0; v.cote = null; v.tr = []; SEC.I = I; SEC.t = 0; SEC.seq++; I.hp = 1; const p = casPt(CAS.x[0], -1.15); g.position.set(p[0], 0, p[1]); g.rotation.y = caserneG.rotation.y; v.y0 = 0.08; svSol(v); g.visible = true; SEC.st = 'porte'; SEC.gyro.fa.visible = true; v.seul = true; v.hold = 0;
   const M = secMan(); M.visible = false; try { const D = NPCG.faubourg; if (D) D.userData.absent = true; } catch (e) {} }
 function secPorteOuverte() { return CAS.o > 0.97; }
 function secTrajet() { const v = SEC.v, I = SEC.I, a = casPt(CAS.x[0], -1.15), b = casPt(CAS.x[0], 3.4), c = casPt(CAS.x[0], 4.6), o = I.obj.position, fp = secTaille(I); let R = null;
@@ -11393,7 +11398,7 @@ function secVise(M, x, z, dt) { const a = Math.atan2(x - M.position.x, z - M.pos
 function secTrace(M) { const T = TUY.trace, l = T[T.length - 1]; if (!l || Math.hypot(l[0] - M.position.x, l[1] - M.position.z) > 0.7) { T.push([M.position.x, M.position.z]); } }
 function secFinI() { const I = SEC.I; if (I && I.st !== 'done') impDone(I, 'svc'); SEC.I = null; }
 function tickSecours(dt) { const pl = !!(MOV.caserne && MOV.caserne.placed); CAS.g.visible = pl; const v = SEC.v;
-  { const veut = SEC.st === 'porte' || SEC.st === 'rentre' || (SEC.st === 'route' && v.s < 7.5) || (SEC.st === 'retour' && (v.L - v.s < 14)) ? 1 : 0; if (CAS.o !== veut) { CAS.o = veut > CAS.o ? Math.min(1, CAS.o + dt / 1.7) : Math.max(0, CAS.o - dt / 2); casPorte(CAS.L, CAS.o); } }
+  { const veut = SEC.st === 'porte' || SEC.st === 'rentre' || (SEC.st === 'route' && !v.cote && v.s < 7.5) || (SEC.st === 'retour' && !v.cote && (v.L - v.s < 14)) ? 1 : 0; if (CAS.o !== veut) { CAS.o = veut > CAS.o ? Math.min(1, CAS.o + dt / 1.7) : Math.max(0, CAS.o - dt / 2); casPorte(CAS.L, CAS.o); } }
   if (!v || SEC.st === 'repos') return; SEC.t += dt; const g = v.g, G = SEC.gyro, I = SEC.I, M = SEC.man, tt = now() / 1000; if (dt > 0) SEC.n = (SEC.n || 0) + dt;
   if (G) { const on = SEC.st !== 'rentre' && SEC.st !== 'retour' && SEC.st !== 'demi'; G.fa.visible = on; G.fa.rotation.y = tt * 7; G.dm.color.set(on && Math.floor(tt * 5) % 2 ? '#9CC3FF' : '#3A7BFF'); }
   if (M.visible) secTenue(M);
@@ -11418,7 +11423,7 @@ function tickSecours(dt) { const pl = !!(MOV.caserne && MOV.caserne.placed); CAS
       if (!R) { /* plus de route du tout (une maison posée entre-temps) : il rentre hors de vue, jamais à travers les murs */ secEtat('rentre'); break; } let P = R.pts.slice(); P.push(a); for (let k = 1; k <= 8; k++) P.push([a[0] + (b[0] - a[0]) * k / 8, a[1] + (b[1] - a[1]) * k / 8]);
       const q = P[Math.min(P.length - 1, 5)], cap = Math.atan2(q[0] - P[0][0], q[1] - P[0][1]); svDemi(v, cap, () => { P[0] = [g.position.x, g.position.z]; svRoute(v, P, () => { secEtat('rentre'); }); v.finLent = 7; secEtat('retour'); }); secEtat('demi'); } break;
     case 'demi': svDemiTick(v, dt); break;
-    case 'retour': if (v.L - v.s < 8.5 && CAS.o < 0.97) { v.v = 0; } else svRoule(v, dt); if (SEC.t > 90) { v.on = false; secEtat('rentre'); } break;
+    case 'retour': if (v.cote) SEC.t -= dt; if (!v.cote && v.L - v.s < 8.5 && CAS.o < 0.97) { v.v = 0; } else svRoule(v, dt); if (SEC.t > 90) { v.on = false; secEtat('rentre'); } break;
     case 'rentre': if (SEC.t < 0.1) { const p = casPt(CAS.x[0], -1.15); g.position.x = p[0]; g.position.z = p[1]; svSol(v); } if (SEC.t > 0.6) { SEC.st = 'ferme'; SEC.t = 0; } break;
     case 'ferme': if (CAS.o <= 0.01) { g.visible = false; v.busy = false; v.finLent = 0; SEC.st = 'repos'; try { const D = NPCG.faubourg; if (D) D.userData.absent = false; } catch (e) {} } break; }
   /* le tuyau suit les mains */
@@ -13389,7 +13394,7 @@ function benEssai(J, e) { const it = e[1], g = e[2], T = HOUSE_T[it.m], r = it.r
 const benNote = (t) => { if (window.__ben) (BEN.journal = BEN.journal || []).push(t); };
 const benEtat = (st) => { BEN.st = st; BEN.e = 0; };
 function benDepart() { const J = BEN.job, C = benBuild(), g = C.g, P = J.legs[0].pts, B = bebert; BEN.legs = J.legs; BEN.sortie = J.sortie; BEN.job = null; BEN.k = 0; BEN.t = 0; BEN.n++;
-  g.position.set(P[0][0], 0, P[0][1]); g.rotation.set(0, Math.atan2(P[1][0] - P[0][0], P[1][1] - P[0][1]), 0); g.scale.setScalar(1); svSol(C.v); g.visible = true; C.v.pose = true; C.v.demi = null;
+  g.position.set(P[0][0], 0, P[0][1]); g.rotation.set(0, Math.atan2(P[1][0] - P[0][0], P[1][1] - P[0][1]), 0); g.scale.setScalar(1); svSol(C.v); g.visible = true; C.v.pose = true; C.v.demi = null; C.v.cote = null; C.v.tr = [];
   BEN.legs.forEach((L, k) => { if (L.bac) L.B = benBac(k % 3 === 2, L.bac, L.cap + (k % 2 ? 0.2 : -0.15)); });
   BEN.b = true; BEN.sur = false; BEN.q = []; BEN.tient = null; BEN.lift = null; BEN.dm = null; BEN.gene = 0; BEN.passe = 0; BEN.apres = 0; BEN.home = [B.position.x, B.position.z, B.rotation.y]; B.userData.nav = null;
   svRoute(C.v, P, () => benEtat('rdv'), { lent: 0 }); C.v.finLent = 6; benEtat('vient');
@@ -13470,9 +13475,9 @@ function benDevant(cap) { const C = AV.C, moi = BEN.C.v, p = BEN.C.g.position, c
 function benDemi(cap, go) { BEN.dm = { cap, go: () => { BEN.apres = 3.5; go(); } }; benEtat('demi'); }
 function benAutour(r) { const C = AV.C, moi = BEN.C.v, p = BEN.C.g.position; for (let i = 0; i < C.length; i++) { const c = C[i]; if (c === moi || !c.g || !c.g.visible) continue; if (Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z) < r + (c.hl || 0.9) * 0.7) return true; }
   for (const o of HUMANS) { if (o === bebert || !o.visible || !o.parent) continue; const dx = o.position.x - p.x, dz = o.position.z - p.z; if (dx * dx + dz * dz < 2.6 * 2.6 && Math.abs(o.position.y - p.y) < 1.4) return true; } return false; }
-function benGare() { const C = BEN.C; C.g.visible = false; C.v.on = false; C.v.diff = null; C.v.pose = false; C.v.demi = null; BEN.legs.forEach((L) => { if (L.B) L.B.fin = true; }); benEtat('fin'); }
+function benGare() { const C = BEN.C; C.g.visible = false; C.v.on = false; C.v.diff = null; C.v.cote = null; C.v.pose = false; C.v.demi = null; BEN.legs.forEach((L) => { if (L.B) L.B.fin = true; }); benEtat('fin'); }
 /* tout s'arrête (l'éboueur n'est plus là, la partie change) : la benne disparaît, Bébert reprend sa charrette */
-function benStop() { const C = BEN.C, B = bebert; if (C) { C.g.visible = false; C.v.on = false; C.v.diff = null; C.v.pose = false; C.v.demi = null; } BEN.legs.forEach((L) => { if (L.B) { L.B.g.visible = false; BEN.pool.push(L.B); L.B = null; } }); BEN.legs = [];
+function benStop() { const C = BEN.C, B = bebert; if (C) { C.g.visible = false; C.v.on = false; C.v.diff = null; C.v.cote = null; C.v.pose = false; C.v.demi = null; } BEN.legs.forEach((L) => { if (L.B) { L.B.g.visible = false; BEN.pool.push(L.B); L.B = null; } }); BEN.legs = [];
   if (B && BEN.b) { try { geste(B, null, null); } catch (e) {} if (BEN.home && (BEN.sur || blocked(B.position.x, B.position.z, 0.1))) { B.position.set(BEN.home[0], groundY(BEN.home[0], BEN.home[1]), BEN.home[1]); B.rotation.y = BEN.home[2]; } else B.position.y = groundY(B.position.x, B.position.z); B.userData.nav = null; }
   BEN.b = false; BEN.sur = false; BEN.q = []; BEN.tient = null; BEN.lift = null; BEN.job = null; BEN.dm = null; BEN.gene = 0; BEN.passe = 0; BEN.apres = 0; benEtat('repos'); BEN.next = 600; }
 
@@ -13481,7 +13486,7 @@ function benBebert() { if (bebert || !met('cantonnier')) return; bebert = person
 function tickBenne(dt) { if (!S.started || !S.city || !cityReady || !(dt > 0)) return; if (!bebert && BEN.st === 'repos' && BEN.next < 120) benBebert(); const B = bebert, ok = met('cantonnier') && !!B;
   if (BEN.st === 'repos') { if (!met('cantonnier') || lifeNight() || BUILD || VISIT.on) return; BEN.next -= dt; if (!ok || !B.visible) return; if (BEN.next > 0) return; BEN.next = 600; if (!benPrepare()) { BEN.next = 150; return; } benEtat('etude'); return; }
   if (BEN.st === 'etude') { const J = BEN.job; if (!ok || !J) { BEN.job = null; benEtat('repos'); return; } if (!J.fin) { try { benEtude(); } catch (e) { J.fin = true; } return; } if (J.legs.length < 2) { BEN.job = null; benEtat('repos'); BEN.next = 240; return; } try { const q = J.legs[0].pts[0]; if (BEN.e < 20 && !trafLibre(q[0], q[1], 7)) return; } catch (e) {} /* 21/12/2026 : une voiture passe juste là où la benne entre : elle attend son tour */ benDepart(); return; }
-  BEN.t += dt; BEN.e += dt; if (BEN.apres > 0) BEN.apres -= dt; const C = BEN.C, v = C.v; if (!ok || VISIT.on || BEN.t > 300) { benStop(); return; }
+  const C = BEN.C, v = C.v; if (!v.cote) { BEN.t += dt; BEN.e += dt; } /* rangée pour laisser passer les pompiers : sa tournée n'en est pas écourtée */ if (BEN.apres > 0) BEN.apres -= dt; if (!ok || VISIT.on || BEN.t > 300) { benStop(); return; }
   C.gy.visible = Math.sin(BEN.t * 9) > -0.2; benBacs(dt);
   switch (BEN.st) {
     case 'vient': { v.sp = 5.6 * benPrudence(dt); svRoule(v, dt); const d = Math.hypot(C.g.position.x - B.position.x, C.g.position.z - B.position.z); if (d < 12) { geste(B, 'saluer', []); macTourne(B, Math.atan2(C.g.position.x - B.position.x, C.g.position.z - B.position.z), dt); } else geste(B, 'balai', 'balai'); if (BEN.e > 90) benStop(); break; }
@@ -13896,7 +13901,8 @@ function tickVues(dt, t) { const k = VUE.on; if (!k) return; const c = FPV.cam; 
    - Le filet. Attendre que la voie se libère est normal : tant que celui qui vous retient avance, on patiente (trafFige = 0). Ce qui se dénoue, c'est d'attendre
      quelqu'un qui n'avancera pas : deux véhicules qui s'attendent l'un l'autre (la voiture la plus récente rentre dans une cour, elle s'efface), ou un véhicule
      arrêté sur la voie (la benne à un bac : la voiture patiente 5 m derrière, puis rentre ; les pompiers et le vélo prennent une autre rue, 3af-secours.js).
-     Un véhicule de service ne s'efface jamais ; en dernier recours seulement, il passe en force (TRAF.stat.forces : 0 sur les parties d'essai).
+     Un véhicule de service ne s'efface jamais ; deux véhicules de service nez à nez : le moins pressé se range sur le bord ou recule (coDenoue, 3br-ranger.js) ;
+     en dernier recours seulement, il passe en force (TRAF.stat.forces).
    - Le départ. Une voiture qui sort d'une cour ou d'une place de parking ne reçoit son rail que si tout ce qu'elle doit traverser pour partir est libre (o.essai) ;
      la marche arrière d'une sortie de place se demande d'un bloc avec la suite (o.rec).
    Les passants ne changent pas : les voitures freinent toujours pour eux (carSpeed, 3m-confort.js).
@@ -13989,7 +13995,7 @@ function trafTick(dt) { const V = TRAF.V, B = TRAF.B, C = TRAF.C; B.clear(); C.c
   for (const T of V) { const E = T.ent, s = T.s, back = 2 * T.hl + 4; while (T.i0 < E.length && E[T.i0][1] < s - back) T.i0++; for (let i = T.i0; i < E.length && E[i][1] <= s; i++) if (E[i][2] >= s && !B.has(E[i][0])) B.set(E[i][0], T); }
   for (const c of cars) if (c.g.visible && !c.T && c.phase !== 'shop' && c.phase !== 'back' && c.g.scale.x > 0.5) trafRect(c.g, 0.975, 0.49, c); /* garée sur sa place, elle n'est pas sur la voie */
   for (const c of vcars) if (c.g.visible && !c.T && c.g.scale.x > 0.5) trafRect(c.g, 0.975, 0.49, c);
-  for (const v of SV.veh) if (v.g.visible && !v.T && (v.sec ? !secDedans() : v.moto ? v.on : (v.on || v.pose))) trafRect(v.g, v.hl, v.hw, v); /* le vélo posé contre le trottoir ne compte pas : v.g est alors le livreur, qui marche (un passant) */
+  for (const v of SV.veh) if (v.g.visible && !v.T && (v.sec ? !secDedans() : v.moto ? v.on || v.cote : (v.on || v.pose || v.cote))) trafRect(v.g, v.hl, v.hw, v); /* le vélo posé contre le trottoir ne compte pas : v.g est alors le livreur, qui marche (un passant) */
   /* 2. chacun son tour : les pompiers en intervention, puis les plus anciens */
   V.sort((p, q) => q.pri - p.pri || p.n - q.n); TRAF.sale = false;
   for (let i = 0; i < V.length; i++) trafAutorise(V[i], dt);
@@ -14015,6 +14021,8 @@ function trafAutorise(T, dt) { const c = T.c, v = c.v || 0, hl = T.hl, B = TRAF.
       if (h) { const l = E[k][1] - 0.5; if (l < lim) { lim = l; par = h; motif = 'file'; } break; } C.set(key, T); } }
   /* une voiture des rues ne vient pas se coller à un véhicule à l'arrêt (la benne à un bac, les pompiers devant un feu) : elle s'arrête 5 m avant */
   if (T.rue) { const E = T.ent, loin = Math.min(lim + 6, T.s + frein + 14); let k = T.i0; while (k < E.length && E[k][1] <= T.s) k++; for (; k < E.length && E[k][1] <= loin; k++) { const h = B.get(E[k][0]); if (h && !h.ent && h !== c && h.hl && trafTouche(T, E[k], h)) { const l = E[k][1] - 5; if (l < lim) { lim = l; par = h; motif = 'arrêt'; } break; } } }
+  /* 24/12/2026 : le camion qui rentre, la benne, la camionnette ne viennent pas non plus se coller à un véhicule de service au travail : 6 m, de quoi se ranger ensuite */
+  else if (T.sv && !c.moto && !c.cote && !(c.sec && SEC.st === 'route')) { const E = T.ent, loin = Math.min(lim + 7, T.s + frein + 16); let k = T.i0; while (k < E.length && E[k][1] <= T.s) k++; for (; k < E.length && E[k][1] <= loin; k++) { const h = B.get(E[k][0]); if (h && h !== c && h !== T && (h.ent ? h.sv && h.c.hl > 1.5 && !h.c.cote && railOppose(T, E[k][1], h, h.s) : h.hl > 1.5 && trafTouche(T, E[k], h))) { const l = E[k][1] - 6; if (l < lim) { lim = l; par = h; motif = 'arrêt'; } break; } } }
   if (T.force > 0) { T.force -= dt; lim = T.L; motif = 'forcé'; }
   T.lim = Math.max(T.s, lim); T.par = par ? (par.c || par) : null; T.motif = motif;
   /* le filet. Attendre que la voie se libère est normal ; ce qui ne l'est pas, c'est d'attendre quelqu'un qui n'avancera pas (trafFige). */
@@ -14023,7 +14031,7 @@ function trafAutorise(T, dt) { const c = T.c, v = c.v || 0, hl = T.hl, B = TRAF.
   const f = attend ? trafFige(T) : 0; T.fige = f; if (f) T.bloc += dt; else T.bloc = Math.max(0, T.bloc - dt * 2); if (!attend) return;
   const cede = !T.sv, Q = par && par.ent ? par : null, force = () => { T.force = 4; T.bloc = 0; T.wait = 0; TRAF.stat.forces++; };
   if (T.pri >= 3 && T.wait > 4 && Q && !Q.sv) { trafCede(Q); T.wait = 1; } /* devant les pompiers en intervention, la voiture se range */
-  else if (f === 1) { if (cede) { if (T.bloc > (Q && !Q.sv && Q.n > T.n ? 6 : 3)) trafCede(T); } else if (Q && !Q.sv) { if (T.bloc > 3) trafCede(Q); } else if (T.bloc > 10) force(); } /* ils s'attendent l'un l'autre : la voiture la plus récente rentre dans une cour */
+  else if (f === 1) { if (cede) { if (T.bloc > (Q && !Q.sv && Q.n > T.n ? 6 : 3)) trafCede(T); } else if (Q && !Q.sv) { if (T.bloc > 3) trafCede(Q); } else if (T.bloc > 0.5 && coDenoue(T, Q)) { if (T.bloc > 25) force(); } else if (T.bloc > 10) force(); } /* ils s'attendent l'un l'autre : la voiture la plus récente rentre dans une cour */
   else if (f >= 2) { if (T.bloc > (T.rue ? 9 : cede ? 20 : 45)) { if (cede) trafCede(T); else force(); } } /* derrière un véhicule arrêté (la benne à un bac, les pompiers devant un feu) : on patiente, la voiture finit par rentrer */
   else if (T.wait > 60) { if (cede) trafCede(T); else force(); } }
 /* pourquoi il attend : 0 celui qui le retient avance (il suffit d'attendre) · 1 ils s'attendent l'un l'autre · 2 une voiture arrêtée, sans rail · 3 un véhicule de service au travail */
@@ -14033,7 +14041,7 @@ function trafCede(T) { if (!T.sv && !T.c.vanish) { T.c.vanish = 1; TRAF.stat.ced
 /* la place est-elle libre ? La benne et la camionnette entrent au bout de la grand-route : pas sur une voiture qui passe. */
 function trafLibre(x, z, r) { for (const c of cars) if (c.g.visible && c.phase !== 'shop' && Math.hypot(c.g.position.x - x, c.g.position.z - z) < r) return false;
   for (const c of vcars) if (c.g.visible && Math.hypot(c.g.position.x - x, c.g.position.z - z) < r) return false;
-  for (const v of SV.veh) if (v.g.visible && !v.moto && (v.on || v.pose) && Math.hypot(v.g.position.x - x, v.g.position.z - z) < r + (v.hl || 1)) return false; return true; }
+  for (const v of SV.veh) if (v.g.visible && !v.moto && (v.on || v.pose || v.cote) && Math.hypot(v.g.position.x - x, v.g.position.z - z) < r + (v.hl || 1)) return false; return true; }
 function trafDegage(x, z, r) { for (const c of cars) if (c.T && c.g.visible && Math.hypot(c.g.position.x - x, c.g.position.z - z) < r) trafCede(c.T); for (const c of vcars) if (c.T && c.g.visible && Math.hypot(c.g.position.x - x, c.g.position.z - z) < r) trafCede(c.T); }
 /* deux véhicules dans la même zone (un rail posé alors que l'autre y était déjà) : la voiture la plus récente cède */
 function trafConflit(T, O) { const X = T.sv ? O : O.sv ? T : T.n > O.n ? T : O; trafCede(X); }
@@ -16475,7 +16483,7 @@ function rgGene(U, x, z, cap) { if (!U || !U.on) return false; RG_FAUX.position.
 /* la carrosserie posée là touche-t-elle un mur, une haie, un lampadaire ? */
 function rgMur(x, z, cap) { const h = [Math.sin(cap), Math.cos(cap)]; for (const a of [-0.9, 0, 0.9]) for (const b of [-0.42, 0.42]) if (blocked(x + h[0] * a - h[1] * b, z + h[1] * a + h[0] * b, 0.02)) return true; return false; }
 /* tous les autres véhicules que l'on voit rouler ou stationner */
-function rgAutres(c) { const L = []; for (const o of cars) if (o !== c && o.g.visible && o.phase !== 'shop' && o.g.scale.x > 0.5) L.push(o); for (const o of vcars) if (o !== c && o.g.visible && o.g.scale.x > 0.5) L.push(o); for (const v of SV.veh) if (v !== c && v.g.visible && (v.sec ? !secDedans() : v.moto ? v.on : (v.on || v.pose || v.demi))) L.push(v);
+function rgAutres(c) { const L = []; for (const o of cars) if (o !== c && o.g.visible && o.phase !== 'shop' && o.g.scale.x > 0.5) L.push(o); for (const o of vcars) if (o !== c && o.g.visible && o.g.scale.x > 0.5) L.push(o); for (const v of SV.veh) if (v !== c && v.g.visible && (v.sec ? !secDedans() : v.moto ? v.on || v.cote : (v.on || v.pose || v.demi || v.cote))) L.push(v);
   /* celle qui va se garer tient déjà sa place : deux voitures choisissaient parfois la même */ for (const o of cars.concat(vcars)) { const G = o !== c && o.gar, T = G && G.ph === 'va' && o.g.visible && o.T; if (!T || !(T.P.length > 1)) continue; const e = T.P[T.P.length - 1]; L.push({ g: { position: new THREE.Vector3(e[0], 0, e[1]), rotation: { y: G.cap }, visible: true, scale: o.g.scale }, hl: 0.975, hw: 0.49 }); }
   return L; }
 /* cherche où se ranger : devant d'abord, à droite d'abord ; sinon en reculant. U : celui qu'on laisse passer (null : on stationne) */
@@ -16574,6 +16582,40 @@ if (RG.on) {
       if (!c.sort && T.L - T.s < 11 && (c.gT = (c.gT || 0) - dt) <= 0) { c.gT = 0.35; if (rgRange(T, null, true)) continue; }
       if (T.s >= T.L - 0.05) { if (c.sort) { c.sorti = 1; continue; } /* rien pour se garer : elle attend au bout de la rue et repart */ trafFin(c); c.v = 0; const cp = g.rotation.y; c.gar = { ph: 'la', T0: { P: [], Ls: [], L: 0 }, s1: 0, off: 0, cap: cp, U: null, t: 0, essai: 0, fin: true, att: 2 }; } } };
 }
+
+/* ================= deux véhicules de service nez à nez (Romain, 24/12/2026 : « Oui, corrige », la benne et les pompiers) =================
+   Une rue du village n'a qu'une voie de 2,4 m ; la benne et le camion en demandent 2,8. Quand le camion rentrait à la caserne pendant la tournée, ils restaient nez à nez,
+   puis passaient l'un à travers l'autre au bout de dix secondes (trafAutorise, « force »). Maintenant le moins pressé (le vélo, la camionnette, la benne, puis le camion) se range :
+   il avance ou recule de quelques mètres, monte sur le bord, laisse passer, revient dans sa voie et reprend son trajet. Le passage en force ne sert plus que si rien n'est possible. */
+const CO_AV = [4.4, 5.6, 7.2, 9.5, 12, 3.4], CO_AR = [-4.4, -5.6, -7.2, -9.5, -12, -15, -19, -24, -30, -3.4], CO_OFF = [1.55, 1.75, 2];
+const coRang = (v) => (v.moto ? 0 : v.mac ? 1 : v.ben ? 2 : 3);
+/* d'où il vient : un point tous les 50 cm, pour pouvoir reculer sur ses propres traces */
+function coTrace(v) { if (v.cote || v.rec) return; const p = v.g.position, L = v.tr || (v.tr = []), l = L[L.length - 1], d = l ? Math.hypot(l[0] - p.x, l[1] - p.z) : 9; if (d > 2.5) L.length = 0; if (d > 0.5) { L.push([p.x, p.z]); if (L.length > 90) L.shift(); } }
+function coMur(v, x, z, cap) { const sx = Math.sin(cap), sz = Math.cos(cap), n = Math.max(2, Math.ceil(2 * v.hl / 0.7)); for (let i = 0; i <= n; i++) { const a = -v.hl + 2 * v.hl * i / n; for (const b of [-v.hw, 0, v.hw]) if (blocked(x + sx * a - sz * b, z + sz * a + sx * b, 0.02)) return true; } return false; }
+/* le trajet entier : ses traces, puis ce qui lui reste à faire ; [rail, abscisse où il est] */
+function coRail(v) { const p = v.g.position, P = (v.tr || []).slice(), a = v.g.rotation.y, h = [Math.sin(a), Math.cos(a)]; while (P.length && Math.hypot(P[P.length - 1][0] - p.x, P[P.length - 1][1] - p.z) < 0.3) P.pop(); if (P.length && Math.hypot(P[P.length - 1][0] - p.x, P[P.length - 1][1] - p.z) > 2) P.length = 0;
+  if (P.length < 12) { const q = P[0] || [p.x, p.z]; let hx = h[0], hz = h[1]; if (P.length > 2) { const l = Math.hypot(P[2][0] - q[0], P[2][1] - q[1]) || 1; hx = (P[2][0] - q[0]) / l; hz = (P[2][1] - q[1]) / l; } for (let k = 1; k <= 16; k++) { const x = q[0] - hx * k * 0.5, z = q[1] - hz * k * 0.5; if (!vCarriage(x, z) && !(Math.abs(z) < 1.75)) break; P.unshift([x, z]); } }
+  const n = P.length; P.push([p.x, p.z]); if (v.T || v.on) for (let k = 0; k < v.P.length; k++) if (v.Ls[k] > v.s + 0.2) P.push(v.P[k]); const T = railFais(P); T.hl = v.hl; T.hw = v.hw; return [T, T.Ls[n]]; }
+/* de la voie au bord : l'écart est pris sur les trois premiers quarts, la fin est droite (sinon l'arrière restait en travers de la voie) */
+function coCourbe(T, a, b, oa, ob) { const n = Math.max(5, Math.ceil(Math.abs(b - a) / 0.4)), P = []; for (let k = 0; k <= n; k++) { const u = k / n, s = a + (b - a) * u, w = Math.min(1, u / 0.72), o = oa + (ob - oa) * w * w * (3 - 2 * w), cap = railCap(T, s, 0.6); if (cap === null) return null; railAt(T, s, rgA); P.push([rgA[0] - Math.cos(cap) * o, rgA[1] + Math.sin(cap) * o]); } return P; }
+function coObstacles(v) { const L = rgAutres(v); try { if (BEN.b) for (const l of BEN.legs) if (l.B && l.B.g.visible) L.push({ g: l.B.g, hl: 0.15, hw: 0.15 }); } catch (e) {} return L; } /* les bacs sortis sur le trottoir aussi */
+function coPlace(v, U, deja) { const [T, s0] = deja ? [deja.T, deja.s1] : coRail(v), o0 = deja ? deja.off : 0, au = coObstacles(v), F = { g: RG_FAUX, hl: v.hl, hw: v.hw }; if (T.P.length < 3) return null; let best = null;
+  for (const ds of CO_AV.concat(CO_AR)) { const s1 = s0 + ds; if (s1 < 0.2 || s1 > T.L - 0.2) continue; const cap = railCap(T, s1, 0.7); if (cap === null) continue; railAt(T, s1, rgA); const rx = rgA[0], rz = rgA[1];
+    for (const of of [0].concat(CO_OFF)) for (const cote of of ? [1, -1] : [1]) { const off = of * cote, x = rx - Math.cos(cap) * off, z = rz + Math.sin(cap) * off, prix = Math.abs(ds) + (ds < 0 ? 3 : 0) + (cote < 0 ? 1 : 0) + of; if (best && prix >= best.prix) continue;
+      if (coMur(v, x, z, cap)) continue; RG_FAUX.position.set(x, 0, z); RG_FAUX.rotation.y = cap; if (trafTouche(U, [0, U.s, Math.min(U.L, U.s + 70)], F)) continue;
+      const P = coCourbe(T, s0, s1, o0, off); if (!P) continue; let non = false; for (let k = 2; k < P.length && !non; k += 2) { const c = railCap(T, s0 + (s1 - s0) * k / P.length, 0.6); non = coMur(v, P[k][0], P[k][1], c === null ? cap : c); } if (non) continue;
+      const M = railFais(P); M.hl = v.hl; M.hw = v.hw; for (const q of au) if (Math.hypot(q.g.position.x - rx, q.g.position.z - rz) < Math.abs(ds) + 8 && trafTouche(M, [0, 0.4, M.L], q)) { non = true; break; } if (non) continue;
+      best = { P, T, s0, s1, off, cap, prix, rec: ds < 0 }; } }
+  return best; }
+/* il se range : son trajet est gardé, avec ce qu'il devait faire en arrivant */
+function coRange(v, U) { const deja = v.cote; if (!RG.on || (deja && (deja.ph !== 'la' || deja.n > 3)) || v.demi || v.seul || (!v.on && !deja) || !U || !U.on) return false; if ((v.coT || 0) > TRAF.h) return false; v.coT = TRAF.h + 0.8; let q = null; try { q = coPlace(v, U, deja); } catch (e) { if (!coRange.err) { coRange.err = 1; console.warn('côté', e); } } if (!q) return false;
+  const C = { ph: 'va', T: q.T, s1: q.s1, off: q.off, cap: q.cap, U: U.c, done: deja ? deja.done : v.done, fl: deja ? deja.fl : v.finLent, t: 0, e: 0, n: deja ? deja.n + 1 : 1 }; v.done = null; v.finLent = 0; v.cote = C; svRoute(v, q.P, () => { C.ph = 'la'; C.t = 0; v.v = 0; }, { recule: q.rec, lent: 99, cote: true }); if (v.T) v.T.force = 14; /* le chemin vient d'être vérifié */ TRAF.stat.cotes = (TRAF.stat.cotes || 0) + 1; return true; }
+/* rangé : il attend que l'autre soit passé, puis revient dans sa voie */
+function coAttend(v, dt) { const C = v.cote; C.t += dt; v.v = 0; { const a = v.g.rotation, da = Math.atan2(Math.sin(C.cap - a.y), Math.cos(C.cap - a.y)); if (Math.abs(da) > 0.01) { a.y += Math.max(-0.7 * dt, Math.min(0.7 * dt, da)); svSol(v); } } /* il finit de se mettre droit */ if ((C.e += dt) < 0.4) return; C.e = 0; const u = C.U, U = u && u.T, p = v.g.position; if (C.t < 40 && U && U.on && u.on && !u.cote) { if (U.parR === v && U.wait > 1.5 && C.t > 2 && coRange(v, U)) return; /* il gêne encore : un peu plus loin */ for (let s = U.s; s < Math.min(U.L, U.s + 60); s += 1.5) { railAt(U, s, rgA); if (Math.abs(rgA[0] - p.x) + Math.abs(rgA[1] - p.z) < 6) return; } }
+  const T = C.T, s2 = Math.min(T.L - 0.1, C.s1 + 5), P = s2 - C.s1 > 1 ? coCourbe(T, C.s1, s2, C.off, 0) : null, R = P || [[p.x, p.z]]; R[0] = [p.x, p.z]; for (let k = 0; k < T.P.length; k++) if (T.Ls[k] > s2 + 0.2) R.push(T.P[k]); if (R.length < 2) R.push(T.P[T.P.length - 1]);
+  if (C.t < 55) { let ok = true; try { ok = svLibre(v, R); } catch (e) {} if (!ok) return; } const L = []; for (let k = 0; k < T.P.length && T.Ls[k] < C.s1; k++) L.push(T.P[k]); v.tr = Math.abs(C.off) < 0.1 ? L : []; v.cote = null; v.coT = TRAF.h + 2; v.finLent = C.fl; svRoute(v, R, C.done, { lent: 3 }); }
+/* le régulateur : T et Q sont deux véhicules de service qui s'attendent ; le moins pressé se range, l'autre seulement s'il n'y arrive pas */
+function coDenoue(T, Q) { if (!RG.on || !Q || !Q.sv || !T.sv) return false; const a = T.c, b = Q.c; if (a.cote || b.cote) return true; const moi = coRang(a) < coRang(b) || (coRang(a) === coRang(b) && T.n > Q.n); if (moi) return coRange(a, Q); return T.bloc > 4 && a.sec && SEC.st === 'retour' ? coRange(a, Q) : T.bloc > 4 && !a.sec ? coRange(a, Q) : false; }
 /* ================= les vraies portes (Romain, 23/12/2026) =================
    « J'ai suivi un écolier qui est rentré chez lui, qui a traversé le mur puis a disparu. »
    Tout le monde visait le milieu de la façade, alors que les portes sont presque toujours sur le côté : on passait à travers le mur.
@@ -19180,8 +19222,9 @@ const MJEU = { petanque: 'jeux', chamboule: 'jeux', velo: 'jeux', poterie: 'jeux
 // mode : quartier (par défaut : le lieu et le moment), heure (la vraie heure), une (toujours la même)
 const SND = { mute: false, vol: MSON, fxv: MBRUIT, mode: 'quartier' }; try { const lu = JSON.parse(localStorage.getItem('pf-son') || 'null'); // le réglage du joueur, relu à chaque ouverture
   if (lu) { Object.assign(SND, lu); if (lu.v !== 2) { /* réglage d'avant les nouvelles musiques : on redescend au volume doux ; une musique coupée le reste, on le dit une fois */
-    SND.vol = Math.min(MSON, +lu.vol >= 0 ? +lu.vol : MSON); SND.fxv = Math.min(MBRUIT, +lu.fxv >= 0 ? +lu.fxv : MBRUIT); SND.air = { bourg: 'matin', quais: 'eau', hauts: 'nuit' }[lu.air] || 'campagne'; if (lu.mute) SND.nouv = 1; } } } catch (e) {}
-SND.v = 2; muted = !!SND.mute; sndSave();
+    SND.vol = Math.min(MSON, +lu.vol >= 0 ? +lu.vol : MSON); SND.fxv = Math.min(MBRUIT, +lu.fxv >= 0 ? +lu.fxv : MBRUIT); SND.air = { bourg: 'matin', quais: 'eau', hauts: 'nuit' }[lu.air] || 'campagne'; } if (!(lu.v >= 3)) { delete SND.nouv; if (sndMuet()) SND.nouv = 3; } } } catch (e) {} /* muet d'une façon ou d'une autre (coupé, ou volume à zéro) : on propose de remettre le son, trois lancements au plus */
+SND.v = 3; muted = !!SND.mute; sndSave();
+function sndMuet() { return !!SND.mute || SND.fx === false || !(SND.vol > 0.02) || !(SND.fxv > 0.02); }
 function sndSave() { try { localStorage.setItem('pf-son', JSON.stringify(SND)); } catch (e) {} }
 const MUS = { tr: null, wait: 0, cand: null, candT: 0, der: null, rang: {}, t: 0, ouv: false, viv: 0, bloc: 0 }; let mBus = null; try { MUS.ouv = !!sessionStorage.getItem('pf-ouv'); } catch (e) {} // l'ouverture : une fois par lancement de l'app
 const musicLieu = () => { const x = GOD ? target.x : player.position.x, z = GOD ? target.z : player.position.z, Q = typeof quartierAt === 'function' ? quartierAt(x, z) : null; return (Q && MQ[Q.id]) || 'matin'; };
@@ -19201,7 +19244,7 @@ function musicDec() { const O = window.OfflineAudioContext || window.webkitOffli
 const musicPause = (r) => (r === 'jeu' ? 2 : r === 'fete' ? 8 : 25 + Math.random() * 20); // le silence après un morceau, en secondes
 function musicPlay(k, r) { const tr = MUS.tr = { k, r, src: null, g: null }; MUS.der = k; MUS.cand = null; MUS.rang[r] = (MUS.rang[r] || 0) + 1; if (k === 'ouverture') { MUS.ouv = true; try { sessionStorage.setItem('pf-ouv', '1'); } catch (e) {} }
   if (!mBus) { mBus = AC.createGain(); mBus.gain.value = 0; mBus.connect(AC.destination); } musicVol();
-  fetch('./musique/' + k + '.mp3?v=2').then((x) => (x.ok ? x.arrayBuffer() : Promise.reject(x.status))).then((ab) => (MUS.tr === tr ? new Promise((res, rej) => musicDec().decodeAudioData(ab, res, rej)) : null)).then((buf) => {
+  sonLit('./musique/' + k + '.mp3?v=2').then((ab) => (MUS.tr === tr ? new Promise((res, rej) => musicDec().decodeAudioData(ab, res, rej)) : null)).then((buf) => {
     if (!buf || MUS.tr !== tr) return; const s = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime; s.buffer = buf; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1); s.connect(g); g.connect(mBus);
     s.onended = () => { MUS.viv = Math.max(0, MUS.viv - 1); try { s.disconnect(); g.disconnect(); s.buffer = null; } catch (e) {} if (MUS.tr === tr) { MUS.tr = null; MUS.wait = musicPause(tr.r); } }; tr.src = s; tr.g = g; s.start(); MUS.viv++; MUS.bloc = 0; }).catch(() => { if (MUS.tr === tr) { MUS.tr = null; MUS.wait = 30; } }); }
 function musicStop(f, w) { const tr = MUS.tr; MUS.tr = null; MUS.cand = null; MUS.wait = f + 0.3 + (w || 0); if (!tr || !tr.src) return; try { const t = AC.currentTime, g = tr.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + f); tr.src.stop(t + f + 0.05); } catch (e) {} }
@@ -19218,15 +19261,19 @@ function tickMusic(dt) { if (!MUSIC_ON || !S.started || !AC || SND.mute || AC.st
 document.addEventListener('visibilitychange', () => { if (!AC || !MUSIC_ON) return; if (document.hidden) AC.suspend().catch(() => {}); else if (S.started) AC.resume().catch(() => {}); });
 /* le téléphone peut garder le son en attente (jeu relancé tout seul, appel reçu) : le premier toucher le rend */
 ['touchend', 'click'].forEach((ev) => window.addEventListener(ev, () => { if (AC && S.started && !document.hidden && !VEILLE.on && AC.state !== 'running' && AC.state !== 'closed') AC.resume().catch(() => {}); }, { capture: true, passive: true }));
-/* la musique était coupée avant le 24/12 : elle le reste, et une fiche, une seule fois, propose d'écouter les nouvelles */
-function tickNouv(dt) { if (!SND.nouv || !S.started || (tickNouv.t = (tickNouv.t || 0) + dt) < 8) return; tickNouv.t = 6; if (!SND.mute) { delete SND.nouv; sndSave(); return; }
+/* le son était coupé avant le 24/12 : il le reste, et une fiche propose de le remettre. Fermée ou « Plus tard », elle revient au lancement suivant, trois fois au plus
+   (Romain, 24/12 : « j'ai pas le son dans le jeu sur mon tel » : elle ne passait qu'une fois, et ne disait rien des bruitages coupés ni d'un volume à zéro) */
+function tickNouv(dt) { if (!SND.nouv || tickNouv.vu || !S.started || (tickNouv.t = (tickNouv.t || 0) + dt) < 8) return; tickNouv.t = 6; if (!sndMuet()) { delete SND.nouv; sndSave(); return; }
   if (!$('sheet').hidden || BUILD || PLC || VISIT.on || FPV.on || VUE.on || CHM.on || P.work || (S.tour || 0) < 1 || document.querySelector('.modal:not([hidden])') || document.body.classList.contains('uc-open') || (window.__bot && window.__bot.manual)) return;
-  delete SND.nouv; sndSave(); DEC.cd = Math.max(DEC.cd, 40); decFiche({ t: '🎵 De nouvelles musiques', s: 'Tu avais coupé la musique. Elle a été refaite, toute douce, en arrière-plan.', pas: [['🌅', 'Un air, dix musiques', 'Le matin, la campagne, l’eau, les bois, le château, le soir, la nuit, la fête et les petits jeux.'], ['🤫', 'Des silences aussi', 'Un morceau joue, puis le village se tait un moment.']], bt: 'Écouter', go: () => { SND.mute = false; muted = false; sndSave(); try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} musicMaj(); } }); }
+  tickNouv.vu = 1; SND.nouv = Math.min(3, SND.nouv) - 1; if (!(SND.nouv > 0)) delete SND.nouv; sndSave(); DEC.cd = Math.max(DEC.cd, 40); const mus = SND.mute || !(SND.vol > 0.02), br = SND.fx === false || !(SND.fxv > 0.02);
+  decFiche({ t: '🎵 De nouvelles musiques', s: (mus && br ? 'Chez toi, la musique et les bruitages sont coupés.' : mus ? 'Chez toi, la musique est coupée.' : 'Chez toi, les bruitages sont coupés.') + ' Tout a été refait, en plus doux.', pas: [['🌅', 'Un air, dix musiques', 'Le matin, la campagne, l’eau, les bois, le château, le soir, la nuit, la fête et les petits jeux.'], ['🔔', 'Des bruitages plus doux', 'Un son répond à ton geste. Le village, lui, travaille sans bruit.']], bt: 'Remettre le son', go: sndRemet }); }
+/* tout remettre, au volume doux du départ s'il était à zéro */
+function sndRemet() { SND.mute = false; muted = false; SND.fx = true; if (!(SND.vol > 0.02)) SND.vol = MSON; if (!(SND.fxv > 0.02)) SND.fxv = MBRUIT; delete SND.nouv; sndSave(); try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} fxVol(); musicMaj(); setTimeout(() => { try { fxPlay('juste', 0.8); } catch (e) {} }, 250); }
 if (location.hash === '#debug') window.__mus = { MUS, SND, MQ, MLIEU, AIRS, musicWhere, get AC() { return AC; }, get bus() { return mBus; } };
 const MODES = { quartier: '🗺️ Selon le lieu et le moment', heure: '🕰️ Selon l’heure qu’il est', une: '🎼 Une musique au choix' };
 // la fenêtre « Son et musique » (Menu) : couper, régler le volume
 function sonSheet() { const box = document.createElement('div'); box.className = 'sonbox';
-  box.innerHTML = '<button type="button" class="btn wide" id="son-mute"></button><label class="sonlab">Volume de la musique <b id="son-v"></b></label><input type="range" id="son-r" min="0" max="100" step="5"><button type="button" class="btn wide" id="son-fx" style="margin-top:12px"></button><label class="sonlab">Volume des bruitages <b id="son-fv"></b></label><input type="range" id="son-fr" min="0" max="100" step="5"><div class="sonlab" style="margin-top:10px">Quelle musique ?</div><div class="sonmodes"></div><div class="sonmodes" id="son-airs" style="margin-top:8px"></div><p class="sonp" id="son-p"></p>';
+  box.innerHTML = '<button type="button" class="btn wide" id="son-mute"></button><label class="sonlab">Volume de la musique <b id="son-v"></b></label><input type="range" id="son-r" min="0" max="100" step="5"><button type="button" class="btn wide" id="son-fx" style="margin-top:12px"></button><label class="sonlab">Volume des bruitages <b id="son-fv"></b></label><input type="range" id="son-fr" min="0" max="100" step="5"><div class="sonlab" style="margin-top:10px">Quelle musique ?</div><div class="sonmodes"></div><div class="sonmodes" id="son-airs" style="margin-top:8px"></div><p class="sonp" id="son-p"></p><p class="sonp" id="son-aide">🔈 Tu n’entends rien ? Le mode silencieux du téléphone coupe aussi le son du jeu. Enlève-le, puis monte le volume avec les boutons sur le côté.</p>';
   const mb = box.querySelector('#son-mute'), r = box.querySelector('#son-r'), v = box.querySelector('#son-v'), md = box.querySelector('.sonmodes'), mp = box.querySelector('#son-p');
   const HELP = { quartier: 'Chaque coin du village a sa musique, sur le même air. Le soir, la nuit, la fête et les petits jeux ont la leur. Entre deux morceaux, le village se tait un moment.', heure: 'Le matin, l’après-midi, le soir ou la nuit, selon l’heure qu’il est chez toi.', une: 'Choisis ta musique : elle revient tout le temps, quel que soit l’endroit.' };
   const ai = box.querySelector('#son-airs'); Object.keys(AIRS).forEach((k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.a = k; b.textContent = AIRS[k]; b.addEventListener('click', () => { SND.air = k; SND.mode = 'une'; sndSave(); musicMaj(); show(); }); ai.appendChild(b); });
