@@ -943,7 +943,7 @@ function isLeaf(o) { const g = o.geometry, pr = g && g.parameters; if (!pr || (g
   o.getWorldScale(leafS); if (pr.radius * Math.max(leafS.x, leafS.y, leafS.z) < 0.45) return false; o.getWorldPosition(leafV); return leafV.y - groundY(leafV.x, leafV.z) > 1.2; }
 const leafHash = (x, z) => { const v = Math.sin(Math.floor(x / 2.5) * 12.9898 + Math.floor(z / 2.5) * 78.233) * 43758.5453; return 0.05 + 0.95 * (v - Math.floor(v)); };
 // things the player places keep their own meshes: they get twin materials that follow the weather too
-const MATW = {}, DYNLEAF = [], TREEPOS = [];
+const MATW = {}, DYNLEAF = [], TREEPOS = [], CYPRES = [];
 function ambAdopt(g) { g.updateMatrixWorld(true); const fam = STYLE_READY ? furnitureAt(g.position.x, g.position.z) : null; g.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.material || !o.material.userData || !o.material.userData.c || MAT[o.material.userData.c] !== o.material) return;
   let c = o.material.userData.c; const lf = isLeaf(o), gl = c === '#CFE6EE'; if (fam && (c === IRON || c === PGREEN)) c = fam; // street furniture takes the colour chosen for the quarter
   const k = c + (lf ? 'L' : gl ? 'G' : '');
@@ -989,7 +989,7 @@ function tree(x, z, s, kind) {
   else if (kind === 'fruit') { cyl(0.14 * s, 0.2 * s, 1.0 * s, '#8A5A30', 0, 0, 0, g, 6); mesh(daBoule(1.0 * s, 1), '#6E9E43', 0, 1.8 * s, 0, g).scale.y = 0.85;
     for (let k = 0; k < 6; k++) { const a = k * 1.05 + s; mesh(SPH, k % 2 ? '#D9483B' : '#E8B94A', Math.cos(a) * 0.85 * s, 1.6 * s + (k % 3) * 0.3 * s, Math.sin(a) * 0.85 * s, g).scale.setScalar(1.6); } }
   else { cyl(0.18 * s, 0.25 * s, 1.2 * s, '#8A5A30', 0, 0, 0, g, 6); mesh(daBoule(1.1 * s, 1), rnd() > 0.5 ? '#6E9E43' : '#5E8F3E', 0, 1.9 * s, 0, g).scale.y = 0.92; mesh(daBoule(0.72 * s, 1), '#7FAE4E', 0.55 * s, 2.5 * s, 0.3 * s, g); mesh(daBoule(0.6 * s, 1), '#86B454', -0.6 * s, 2.3 * s, -0.25 * s, g); }
-  if (kind !== 'cypres' && (x || z)) TREEPOS.push([x, z, s]);
+  if (x || z) (kind === 'cypres' ? CYPRES : TREEPOS).push([x, z, s]);
   solid(x, z, 0.3 * s);
 }
 /* ---- Parisian street furniture: cast iron, gilded touches, glowing lanterns ---- */
@@ -2170,6 +2170,56 @@ let gareSheet = () => {}, gareStart = () => {};
   setInterval(() => { try { sync(); } catch (e) {} }, 500);
   window.__gare = { pax: PAX, mdl: MDL, ruin: RUIN, set: (n) => { S.gst = n; S.gbuild = 0; sync(); }, sync, finish: () => { S.gbuild = 1; sync(); } };
 }
+/* ---- 27/12/2026 : le croissant doré et le panneau de chantier, refaits d'après les visuels fournis par Romain ----
+   Deux objets en bois peint, sans texture : une seule forme fondue par objet, couleurs aux sommets, une seule matière (VPEINT).
+   La forme du panneau est partagée par tous les quartiers fermés. */
+/* « peint » : la direction artistique (3be-da.js) n'y dessine ni briques ni petites tuiles, ces objets ont déjà leur relief */
+const VPEINT = ambPatch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 'peint');
+const PEINTRE = () => { const P = [], C = [], col = {}, c3 = (c) => col[c] || (col[c] = new THREE.Color(c));
+  const tri = (a, b, c, k) => { P.push(...a, ...b, ...c); const q = c3(k); for (let i = 0; i < 3; i++) C.push(q.r, q.g, q.b); };
+  const quad = (a, b, c, d, k) => { tri(a, b, c, k); tri(a, c, d, k); };
+  /* une forme toute faite, placée par une matrice ; k : une couleur, ou une fonction (normale de la face) → couleur */
+  const forme = (geo, m, k) => { const g = geo.index ? geo.toNonIndexed() : geo; if (m) g.applyMatrix4(m); const A = g.attributes.position, v = (i) => [A.getX(i), A.getY(i), A.getZ(i)];
+    for (let i = 0; i < A.count; i += 3) tri(v(i), v(i + 1), v(i + 2), k); };
+  const bloc = (w, h, d, k, x, y, z, ry) => forme(new THREE.BoxGeometry(w, h, d), new THREE.Matrix4().makeRotationY(ry || 0).setPosition(x, y, z), k);
+  const fin = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); g.computeBoundingSphere(); return g; };
+  return { tri, quad, forme, bloc, fin }; };
+/* le croissant : sept rouleaux qui se recouvrent du ventre vers les pointes, le rabat en triangle au milieu, le dessous plus pâle */
+function geoCroissant() { const T = PEINTRE(), N = 14, PI2 = Math.PI * 2;
+  const large = (f) => { const d = Math.abs(Math.atan2(Math.sin(f - 0.55), Math.cos(f - 0.55))); return Math.max(0, 1 - d / 2.05); }; /* 1 sur le dos, 0 au creux : c'est ce qui dessine le triangle du rabat */
+  const bord = [() => 0, (f) => 0.025 + 0.36 * large(f), (f) => 0.42 + 0.19 * large(f), (f) => 0.72 + 0.1 * large(f), () => 1];
+  const pt = (s, f, k, sg) => { const a = s * 2.12, R = 0.4 - 0.05 * s * s, r = (0.065 + 0.185 * Math.pow(Math.cos(s * Math.PI / 2), 0.85)) * k, d = R + Math.cos(f) * r;
+    return [sg * Math.sin(a) * d, Math.sin(f) * r * 0.95, 0.1 - Math.cos(a) * d]; };
+  const CROUTE = ['#DFA447', '#E8B254', '#D6953C'], OURLET = '#F6D27A', PLI = '#8A5228', PALE = '#E9BC72';
+  const PROFIL = [[[0, 1.04], [0.5, 1.04], [0.82, 1.08], [1, 1.03]], [[0, 0.86], [0.35, 0.97], [0.74, 1.05], [1, 1]], [[0, 0.84], [0.38, 0.98], [0.74, 1.08], [1, 1.02]], [[0, 0.82], [0.35, 1], [0.8, 0.86], [0.97, 0.5]]];
+  [1, -1].forEach((sg) => { const an = []; PROFIL.forEach((L, i) => L.forEach((q, j) => { const A = []; for (let n = 0; n < N; n++) { const f = n / N * PI2; A.push(pt(bord[i](f) + (bord[i + 1](f) - bord[i](f)) * q[0], f, q[1], sg)); } an.push({ A, i, j }); }));
+    for (let a = 1; a < an.length; a++) { const p = an[a - 1], q = an[a]; for (let n = 0; n < N; n++) { const m = (n + 1) % N, f = (n + 0.5) / N * PI2, dessous = Math.sin(f) < -0.55;
+      const k = q.j === 0 ? PLI : dessous ? PALE : q.i < 3 && q.j === 3 ? OURLET : q.i > 0 && q.j === 1 ? '#C27C2E' : CROUTE[(n * 5 + a * 3) % 3];
+      if (sg > 0) T.quad(p.A[n], p.A[m], q.A[m], q.A[n], k); else T.quad(p.A[n], q.A[n], q.A[m], p.A[m], k); } }
+    const d = an[an.length - 1].A, b = pt(1, 0, 0, sg); for (let n = 0; n < N; n++) { const m = (n + 1) % N; if (sg > 0) T.tri(d[n], d[m], b, '#DD9C35'); else T.tri(d[m], d[n], b, '#DD9C35'); } });
+  return T.fin(); }
+/* le panneau : la planche crème (le texte est posé dessus par 3da-quartiers.js) reste entièrement libre ; cadre, toit de tuiles et bande rayée des deux côtés */
+const PANNEAU = { w: 5, h: 2.85, y: 3.2, z: 0.09 }; /* la planche : largeur, hauteur, hauteur du milieu, demi-épaisseur */
+function geoPanneau() { const T = PEINTRE(), F = PANNEAU, bas = F.y - F.h / 2, haut = F.y + F.h / 2, X = F.w / 2 + 0.15, M4 = () => new THREE.Matrix4();
+  const B1 = '#96693F', B2 = '#A97A4C', B3 = '#7A5234', OR = '#E3A73C', NOIR = '#3A3340', T1 = '#B4674C', T2 = '#A75C44', T3 = '#BE755A';
+  T.bloc(F.w, F.h, F.z * 2 - 0.03, '#F4E9D3', 0, F.y, 0);
+  [-X, X].forEach((x) => { T.bloc(0.3, haut + 0.2, 0.34, B2, x, (haut + 0.2) / 2, 0); T.bloc(0.42, 0.52, 0.46, B1, x, bas - 0.2, 0); T.bloc(0.42, 0.36, 0.46, B1, x, haut + 0.02, 0);
+    [0.24, -0.24].forEach((z) => { T.bloc(0.13, 0.13, 0.06, OR, x, bas - 0.2, z); T.bloc(0.13, 0.13, 0.06, OR, x, haut + 0.02, z); }); T.bloc(0.24, 0.2, 1.05, B3, x, haut + 0.24, 0); });
+  T.bloc(F.w, 0.4, 0.28, B1, 0, bas - 0.2, 0); T.bloc(F.w, 0.2, 0.3, B3, 0, haut + 0.1, 0);
+  /* la bande de chantier, sous la planche */
+  [1, -1].forEach((sz) => { const z = 0.146 * sz, y0 = bas - 0.33, y1 = bas - 0.09, x0 = -F.w / 2 + 0.06, n = 16, l = (F.w - 0.12) / n, bx = (x) => Math.max(x0, Math.min(-x0, x));
+    for (let i = 0; i <= n; i++) { const a = [bx(x0 + (i - 1) * l), y0, z], b = [bx(x0 + i * l), y0, z], c = [bx(x0 + (i + 1) * l), y1, z], d = [bx(x0 + i * l), y1, z], k = i % 2 ? OR : NOIR; if (sz > 0) T.quad(a, b, c, d, k); else T.quad(b, a, d, c, k); } });
+  /* le toit : huit tuiles rondes par pente, et le faîtage */
+  const nT = 8, lt = (F.w + 1.1) / nT, yF = haut + 0.86, yB = haut + 0.36, zB = 0.86, S = 5;
+  [1, -1].forEach((sz) => { for (let i = 0; i < nT; i++) { const x = (i + 0.5) * lt - nT * lt / 2, k = [T1, T3, T2][(i * 2 + (sz > 0 ? 0 : 1)) % 3], P = (j, e, r) => { const a = Math.PI * j / S; return [x - sz * Math.cos(a) * r, (e ? yB : yF) + Math.sin(a) * r * 0.85, e ? zB * sz : 0.02 * sz]; };
+    for (let j = 0; j < S; j++) { T.quad(P(j, 0, lt * 0.53), P(j, 1, lt * 0.52), P(j + 1, 1, lt * 0.52), P(j + 1, 0, lt * 0.53), k); T.quad(P(j, 1, lt * 0.52), P(j, 1, lt * 0.38), P(j + 1, 1, lt * 0.38), P(j + 1, 1, lt * 0.52), '#8E4A36'); }
+    T.quad([x - sz * lt / 2, yB - 0.02, zB * sz * 0.97], [x - sz * lt / 2, yF - 0.02, 0], [x + sz * lt / 2, yF - 0.02, 0], [x + sz * lt / 2, yB - 0.02, zB * sz * 0.97], B3); } });
+  const rond = (r, l, x, k) => T.forme(new THREE.CylinderGeometry(r, r, l, 8), M4().makeRotationZ(Math.PI / 2).setPosition(x, yF + 0.17, 0), k);
+  rond(0.17, F.w + 1, 0, T1); [-1, -0.5, 0, 0.5, 1].forEach((q) => rond(q % 1 ? 0.2 : q ? 0.24 : 0.2, Math.abs(q) === 1 ? 0.42 : 0.16, q * (F.w / 2 + 0.36), T2));
+  /* au pied : trois madriers et trois briques creuses */
+  [[-1.95, 0.13, 0.62, '#B9804A'], [-1.9, 0.13, 0.95, '#C99258'], [-1.95, 0.39, 0.78, '#D3A06A']].forEach((q, i) => T.bloc(1.35, 0.24, 0.3, q[3], q[0], q[1], q[2], 0.12 - i * 0.05));
+  [[1.62, 0.17, 0.72], [2.32, 0.17, 0.72], [1.97, 0.51, 0.72]].forEach((q, i) => { T.bloc(0.64, 0.33, 0.42, i === 1 ? T2 : i ? T3 : T1, q[0], q[1], q[2]); const z = q[2] + 0.216; [-0.18, 0, 0.18].forEach((d) => { const x = q[0] + d; T.quad([x - 0.05, q[1] - 0.09, z], [x + 0.05, q[1] - 0.09, z], [x + 0.05, q[1] + 0.09, z], [x - 0.05, q[1] + 0.09, z], '#7E3A28'); }); });
+  return T.fin(); }
 
 /* ---------------- people: one baked mesh each, so a crowd stays cheap on a phone ---------------- */
 function bakeGroup(g) {
@@ -2307,7 +2357,8 @@ const buzz = (ms) => { try { if (navigator.vibrate && !muted && !QUIET) navigato
 // golden croissants to pick up all over the village
 const CSPOTS = [[-74, 3.4], [-86, -4], [-60, 10], [-52, -4.4], [-46, 10], [-30, -4], [-25, -12], [-14, 3.6], [-4, 4.2], [8, 4.2], [20, 8], [32, 13], [26, 20], [40, 4], [50, 4.6], [58, -4.6], [34, -16], [24, -28], [-94, 1.6], [-80, 15]];
 const croissant = new THREE.Group(); croissant.userData.dyn = true; scene.add(croissant);
-{ mesh(new THREE.TorusGeometry(0.3, 0.13, 6, 10, Math.PI), '#F2B544', 0, 0, 0, croissant); const gl = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 20), new THREE.MeshBasicMaterial({ color: '#FFE9A8', transparent: true, opacity: 0.7, depthWrite: false })); gl.rotation.x = -Math.PI / 2; gl.position.y = -0.82; croissant.add(gl); }
+{ const pain = mesh(geoCroissant(), VPEINT, 0, 0, 0, croissant); pain.rotation.x = 0.6; /* penché vers l'avant : on reconnaît sa forme sous tous les angles */
+  const gl = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.57, 28), new THREE.MeshBasicMaterial({ color: '#FFE9A8', transparent: true, opacity: 0.55, depthWrite: false })); gl.rotation.x = -Math.PI / 2; gl.position.y = -0.82; croissant.add(gl); }
 let croNext = 0, croOn = false;
 const HITM = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
 Object.keys(crew).forEach((k) => { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.6, 8), HITM); h.position.y = 1.3; crew[k].add(h); });
@@ -7020,18 +7071,24 @@ const LLAB = ILOTS.map((I) => { const a = new THREE.Object3D(); a.position.set(I
 const QLAB = QUARTIERS.map((Q) => { const a = new THREE.Object3D(); a.position.set(Q.cx, groundY(Q.cx, Q.cz), Q.cz); scene.add(a); const l = label(a, 3); setLabel(l, '', ''); l.act = () => (qOpen(Q) ? renameQuartier(Q) : openQuartier(Q)); return l; });
 /* B1 (Romain, 11/12/2026) : « quartiers verrouillés : nom + cadenas peu visible ». Un vrai panneau de chantier planté au milieu de chaque quartier fermé :
    le nom, ce qu'il faut pour l'ouvrir (habitants ou écus d'or). On le touche pour ouvrir le quartier ; il disparaît une fois le quartier ouvert. */
-const QSIGN = QUARTIERS.map((Q, k) => { if (k === 0) return null; const cv = document.createElement('canvas'); cv.width = 512; cv.height = 384; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
-  const g = group(Q.cx, Q.cz, Math.PI / 4, 'qsign', k), mt = new THREE.MeshBasicMaterial({ map: tx });
-  [0, Math.PI].forEach((ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.9), mt); p.position.set(0, 3.55, ry ? -0.05 : 0.05); p.rotation.y = ry; g.add(p); });
-  box(5.3, 4, 0.08, '#6B4A2B', 0, 1.55, 0, g); [-2.2, 2.2].forEach((x) => cyl(0.11, 0.11, 5.6, '#8A5A30', x, 0, 0, g, 6));
-  [-0.9, 0.9].forEach((x) => { const c = mesh(new THREE.ConeGeometry(0.3, 0.8, 10), '#E8792B', x * 3.1, 0.4, 0.8, g); c.castShadow = true; }); /* deux plots de chantier au pied */
+const QSF = { corps: geoPanneau(), face: new THREE.PlaneGeometry(PANNEAU.w, PANNEAU.h), W: 600, H: 342 }; /* une seule forme pour tous les panneaux (2e-objets.js) */
+/* les deux polices du jeu : Fraunces pour les titres, Nunito pour le reste ; les icônes sont celles des menus. Une toile n'attend pas les polices : on redessine quand elles sont là */
+QSF.TITRE = '700 #px Fraunces, Georgia, serif'; QSF.TEXTE = '900 #px Nunito, sans-serif'; QSF.IC = {};
+const qSignRedessine = () => QSIGN.forEach((S2) => { if (S2) S2.key = ''; });
+['cadenas', 'ecu'].forEach((n) => { const i = QSF.IC[n] = new Image(); i.onload = () => qSignRedessine(); i.src = './icones3d/' + n + '.webp'; });
+if (document.fonts && document.fonts.load) Promise.all(['TITRE', 'TEXTE'].map((k) => document.fonts.load(QSF[k].replace('#', 40), 'CHANTIER Été œ'))).then(() => qSignRedessine(), () => {});
+const QSIGN = QUARTIERS.map((Q, k) => { if (k === 0) return null; const cv = document.createElement('canvas'); cv.width = QSF.W; cv.height = QSF.H; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const g = group(Q.cx, Q.cz, Math.PI / 4, 'qsign', k), mt = ambPatch(new THREE.MeshLambertMaterial({ map: tx, emissive: '#FFFFFF', emissiveMap: tx, emissiveIntensity: 0.3 }), 'peint nosnow'); /* éclairé comme le village, encore lisible la nuit */
+  mesh(QSF.corps, VPEINT, 0, 0, 0, g); [0, Math.PI].forEach((ry) => { const p = new THREE.Mesh(QSF.face, mt); p.position.set(0, PANNEAU.y, ry ? -PANNEAU.z : PANNEAU.z); p.rotation.y = ry; g.add(p); });
   const rc = [Q.cx, Q.cz, 2.2, 2.2]; rects.push(rc); return { g, cv, tx, rc, key: '' }; });
-function qSignDraw(S2, Q, lk) { const g = S2.cv.getContext('2d'), W = 512, H = 384; g.clearRect(0, 0, W, H);
-  g.fillStyle = '#FFFDF8'; g.fillRect(0, 0, W, H); for (let i = -2; i < 14; i++) { g.fillStyle = i % 2 ? '#1E1A26' : '#F3B53C'; g.beginPath(); g.moveTo(i * 44, 0); g.lineTo(i * 44 + 44, 0); g.lineTo(i * 44 + 4, 86); g.lineTo(i * 44 - 40, 86); g.closePath(); g.fill(); }
-  g.fillStyle = '#1E1A26'; g.fillRect(0, 86, W, 6); g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '900 50px Georgia, serif'; g.fillStyle = '#C9302C'; g.fillText('CHANTIER', W / 2, 130);
-  const nm = qName(Q); let px = 60; do { g.font = '900 ' + px + 'px Nunito, sans-serif'; px -= 2; } while (g.measureText(nm).width > W - 30 && px > 26); g.fillStyle = '#1E1A26'; g.fillText(nm, W / 2, 200);
-  const l3 = lk ? '🔒 ' + lk : '🗝️ ' + fmt(qCost(Q)) + ' écus'; px = 52; do { g.font = '900 ' + px + 'px Nunito, sans-serif'; px -= 2; } while (g.measureText(l3).width > W - 30 && px > 24); g.fillStyle = lk ? '#5A5364' : '#3E6B45'; g.fillText(l3, W / 2, 290);
+function qSignDraw(S2, Q, lk) { const g = S2.cv.getContext('2d'), W = QSF.W, H = QSF.H;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#F4E9D3'; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.setTransform(1, 0, 0, 1.2, 0, 0); /* la vue plongeante écrase les lettres : on les dessine un cinquième plus hautes, elles paraissent justes à l'écran */
+  const taille = (t, px, f, max) => { do { g.font = f.replace('#', px); px -= 2; } while (g.measureText(t).width > max && px > 26); };
+  g.font = QSF.TEXTE.replace('#', 27); if ('letterSpacing' in g) g.letterSpacing = '7px'; g.fillStyle = '#A94F36'; g.fillText('CHANTIER', W / 2 + 3, 61); if ('letterSpacing' in g) g.letterSpacing = '0px';
+  const nm = qName(Q); taille(nm, 78, QSF.TITRE, W - 60); g.fillStyle = '#4A3426'; g.fillText(nm, W / 2, 130);
+  const l3 = lk || fmt(qCost(Q)) + ' écus', ic = QSF.IC[lk ? 'cadenas' : 'ecu'], li = ic.naturalWidth ? 62 : 0; taille(l3, 46, QSF.TEXTE, W - 70 - li); const lt = g.measureText(l3).width, x0 = (W - lt - li) / 2;
+  g.fillStyle = lk ? '#6B4F3A' : '#3E6B45'; g.fillText(l3, x0 + li + lt / 2, 215); if (li) { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ic, x0 - 6, 215 * 1.2 - 32, 56, 62); }
   S2.tx.needsUpdate = true; }
 /* 11/12/2026 (Romain : « un panneau dans la colline, à moitié dans le château ») : le panneau ne se plante plus au centre du quartier,
    mais sur un bout de terrain libre et plat : loin des bâtiments, des arbres, des rues et de la rivière, du côté du village pour qu'on le voie.
@@ -7042,8 +7099,13 @@ function qSignFree(x, z) { if (blocked(x, z, 3.2) || (x > RIVER.x0 - 3.5 && x < 
   if (isRoad(x, z)) return false; const y0 = groundY(x, z); for (const d of [[2.8, 0], [-2.8, 0], [0, 2.8], [0, -2.8]]) if (Math.abs(groundY(x + d[0], z + d[1]) - y0) > 0.45) return false;
   for (const t of TREEPOS) if (Math.abs(t[0] - x) < 3.5 + t[2] && Math.abs(t[1] - z) < 3.5 + t[2] && Math.hypot(t[0] - x, t[1] - z) < 3 + t[2]) return false;
   return true; }
+/* 27/12/2026 : un arbre ou un autre panneau devant le texte ? La vue vient de +x +z : on préfère une place dégagée de ce côté */
+const QS_GRANDS = /peuplier|cypres|platane|tilleul|pommier|marronnier|cerisier|saule|chene|bouleau|pin_|figuier|magnolia/;
+function qSignCache(x, z, S2) { const devant = (a, b, r) => { const dx = a - x, dz = b - z, u = (dx + dz) * 0.7071, v = Math.abs(dx - dz) * 0.7071; return u > 0 && u < 9 && v < 2.6 + r; };
+  for (const L of [TREEPOS, CYPRES]) for (const t of L) if (devant(t[0], t[1], t[2])) return 30; for (const it of (S.city && S.city.items) || []) if (it.t === 'd' && QS_GRANDS.test(it.k) && devant(it.x, it.z, 1)) return 30;
+  for (const s of QSIGN) if (s && s !== S2 && s.g.visible && s.at && (devant(s.at[0], s.at[1], 2.6) || Math.hypot(s.at[0] - x, s.at[1] - z) < 12)) return 30; return 0; }
 function qSignPlace(S2, Q) { const rc = S2.rc; rc[0] += 1e5; let best = null, bs = 1e9;
-  try { for (let x = Q.x0 + 4; x <= Q.x1 - 4; x += 2) for (let z = Q.z0 + 4; z <= Q.z1 - 4; z += 2) { const d = Math.hypot(x - QS_O[0], z - QS_O[1]); if (d < bs && qSignFree(x, z)) { bs = d; best = [x, z]; } } } catch (e) {}
+  try { for (let x = Q.x0 + 4; x <= Q.x1 - 4; x += 2) for (let z = Q.z0 + 4; z <= Q.z1 - 4; z += 2) { let d = Math.hypot(x - QS_O[0], z - QS_O[1]); if (d < bs && qSignFree(x, z)) { d += qSignCache(x, z, S2); if (d < bs) { bs = d; best = [x, z]; } } } } catch (e) {}
   if (!best) best = [Q.cx, Q.cz]; rc[0] = best[0]; rc[1] = best[1]; S2.g.position.set(best[0], groundY(best[0], best[1]), best[1]); S2.at = best; if (typeof grid !== 'undefined') grid = null; }
 let qsChk = 0;
 function qSignTick() { const chk = (qsChk = (qsChk + 1) % 20) === 0; QUARTIERS.forEach((Q, k) => { const S2 = QSIGN[k]; if (!S2) return; const open = qOpen(Q); if (S2.g.visible === open) { S2.g.visible = !open; if (open) S2.rc[0] = Q.cx + 5000; else S2.at = null; if (typeof grid !== 'undefined') grid = null; }
@@ -15256,7 +15318,7 @@ function daPatch(sh, f) { const has = (k) => f.indexOf(k) >= 0;
   if (has('bord')) { sh.vertexShader = 'attribute float aBord; varying float vBord;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vBord = aBord;\n#include <project_vertex>'); sh.fragmentShader = '#define DA_BORD\nvarying float vBord;\n' + sh.fragmentShader; }
   if (has('linge')) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', 'transformed.z += position.y * position.y * (0.06 + 0.5 * uWind) * (0.5 * uWind + sin(uPh * 1.9 + pfW0.x * 1.3 + pfW0.z * 1.7 + position.x)); transformed.y *= 1.0 - 0.06 * uWind;\n#include <project_vertex>');
   let F = sh.fragmentShader.replace('void main() {', DA_HEAD + 'void main() {');
-  const feuille = has('leaf'), sol = has('tint') && !feuille; F = F.replace('/*DA*/', () => (feuille ? DA_FEUILLE : '') + (sol ? DA_SOL : has('eau') ? '' : has('rue') ? DA_RUE : has('pre') || has('ble') ? '' : has('linge') ? DA_TISSU : DA_MATIERE) + (has('nosnow') ? '' : DA_NEIGE) + (has('pre') || has('ble') ? 'normal = normalize(vNormal);\n' : '') + (has('pin') ? DA_PIN : ''));
+  const feuille = has('leaf'), sol = has('tint') && !feuille; F = F.replace('/*DA*/', () => (feuille ? DA_FEUILLE : '') + (sol ? DA_SOL : has('eau') ? '' : has('rue') ? DA_RUE : has('pre') || has('ble') || has('peint') ? '' : has('linge') ? DA_TISSU : DA_MATIERE) + (has('nosnow') ? '' : DA_NEIGE) + (has('pre') || has('ble') ? 'normal = normalize(vNormal);\n' : '') + (has('pin') ? DA_PIN : ''));
   F = F.replace('#include <opaque_fragment>', `if (daEau > 0.0) outgoingLight += daEau * pow(0.5 + 0.5 * sin(uDaT * 2.3 + vPfW.x * 5.0 + vPfW.z * 3.0), 3.0) * vec3(1.0, 0.93, 0.78) * 1.1 * (1.0 - uNight * 0.8);
   if (daVerre > 0.5) { outgoingLight += vec3(0.05, 0.075, 0.1) * (1.0 - uNight); }
   if (daNeige > 0.5 && uSnow > 0.3) { vec2 dq = vPfW.xz * 7.0; float dh = daH(floor(dq)); outgoingLight += step(0.985, dh) * (1.0 - smoothstep(0.05, 0.3, length(fract(dq) - 0.5))) * pow(0.5 + 0.5 * sin(uDaT * (0.8 + dh * 2.0) + dh * 90.0), 6.0) * 0.8 * (1.0 - uNight); }
@@ -18922,7 +18984,7 @@ function step() {
       if (S.gate > 0 && Math.hypot(px - GATEP[0], pz - GATEP[1]) < 2.8) collectGate();
       if (!croOn && n > croNext) { let sp = null; for (let k = 0; k < 10 && !sp; k++) { const c = CSPOTS[Math.floor(Math.random() * CSPOTS.length)], d = Math.hypot(px - c[0], pz - c[1]); if (d > 7 && d < 30) sp = c; } if (sp) { croissant.position.set(sp[0], groundY(sp[0], sp[1]) + 0.9, sp[1]); croOn = true; } else croNext = n + 3000; }
       croissant.visible = croOn;
-      if (croOn) { croissant.rotation.y = t * 2.2; croissant.position.y = groundY(croissant.position.x, croissant.position.z) + 0.9 + 0.12 * Math.sin(t * 3);
+      if (croOn) { croissant.rotation.y = Math.PI / 4 + 0.95 * Math.sin(t * 1.6); /* il se balance face à la vue : de dos, on ne voyait qu'une boule */ croissant.position.y = groundY(croissant.position.x, croissant.position.z) + 0.9 + 0.12 * Math.sin(t * 3); croissant.children[1].position.y = -0.78 - 0.12 * Math.sin(t * 3); /* l'anneau reste au sol */
         if (Math.hypot(px - croissant.position.x, pz - croissant.position.z) < 1.2) { croOn = false; croNext = n + 9000 + Math.random() * 9000; led('🥐 Croissants trouvés', 5); S.coins += 5; S.croissants = (S.croissants || 0) + 1; gain(2); SFX.coin(); buzz(20); burst(croissant.position.x, croissant.position.y, croissant.position.z, ['#F2B544', '#FFE9A8'], 14, 5); floatAt(croissant, 'Croissant doré ! +5 ' + C); }
         else if (Math.hypot(px - croissant.position.x, pz - croissant.position.z) > 45) croOn = false; }
     } fxTait = false; if (!P.goal && AC && FXT.piece > 0 && AC.currentTime - FXT.piece < 0.1) P.envoi = 0; /* une seule pièce par déplacement */
