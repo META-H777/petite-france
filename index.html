@@ -16424,6 +16424,14 @@ if (OBS.on) { const g0 = grassRows; grassRows = function (ms) { if (ms || grid !
   if (/[?&]herbetest/.test(location.search)) { const f0 = obsLibre; obsLibre = function (x, z, pad) { const r = f0(x, z, pad); if (r !== null) { freeVite = null; const v = free(x, z, pad); freeVite = obsLibre; OBS.vus = (OBS.vus || 0) + 1; if (v !== r) OBS.faux = (OBS.faux || 0) + 1; } return r; }; } }
 // la même réponse que free(), en ne lisant que la case du point
 function obsLibre(x, z, pad) { if (!(pad <= 1) || !(x >= OBS.X && z >= OBS.Z && x < OBS.x1 && z < OBS.z1)) return null; const c = Math.floor((z - OBS.Z) / OBS.C) * OBS.W + Math.floor((x - OBS.X) / OBS.C), L = OBS.L, S1 = OBS.S, R1 = OBS.R, M = SOLR.m; for (let k = OBS.deb[c], f = OBS.deb[c + 1]; k < f; k++) { const q = L[k]; if (q < 0) { const i = ~q * 3; if (Math.hypot(x - S1[i], z - S1[i + 1]) < S1[i + 2] + pad) return false; } else { const i = q * 4; if (Math.abs(x - R1[i]) < R1[i + 2] + 0.3 && Math.abs(z - R1[i + 1]) < R1[i + 3] + 0.3 && !(SOLG && rects[q].it && M && M.has(rects[q].it))) return false; } } return true; }
+/* 27/12/2026 (Romain : « que ce soit la mairie ou le poulailler, je n'arrive pas à les poser, une petite partie de la zone s'affiche en rouge ») :
+   pendant une pose, plOwn() écarte les murs du bâtiment tenu pour qu'il ne se gêne pas lui-même. Le rangement ci-dessus gardait leur ancienne place dès qu'un habitant avait fait recalculer un chemin :
+   le bâtiment se croyait posé sur ses propres murs, et « Poser » ne faisait rien. Le même écart est maintenant appliqué au rangement, puis retiré. */
+if (OBS.on) { const p0 = plOwn; plOwn = function (s) { const C = (s.t === 'mp' || s.t === 'p') && MOV[s.k] ? MOV[s.k].cols.map((e) => e.c) : s.t === 'mi' && s.col ? [s.col] : [];
+  if (!C.length || !obsPret(OBS.X, OBS.Z, 0)) { const b = p0(s); return () => { b(); OBS.sale = true; }; }
+  const n = OBS.refaits, L = []; C.forEach((c) => { let i = rects.indexOf(c); if (i >= 0) L.push([OBS.R, i * 4]); else if ((i = solids.indexOf(c)) >= 0) L.push([OBS.S, i * 3]); });
+  const b = p0(s); L.forEach((e) => { e.push(e[0][e[1]]); e[0][e[1]] += 5000; });
+  return () => { b(); if (OBS.refaits === n) L.forEach((e) => { e[0][e[1]] = e[2]; }); else { OBS.nS = -1; OBS.sale = true; } }; }; }
 /* ================= une partie qui ne se casse pas (22/12/2026, cahier V2 section 11) =================
    1. L'horloge du téléphone recule (voyage sans réseau, réglage à la main) : les caisses des commerces passaient sous zéro, les chantiers et les fournées attendaient des jours, et la copie de secours,
       « plus récente », pouvait reprendre la place de la partie. Quand la partie vient du futur de plus de deux minutes, toutes ses dates futures reviennent d'autant : chacun retrouve le temps qui lui restait.
